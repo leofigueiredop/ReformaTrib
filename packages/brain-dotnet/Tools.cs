@@ -1,0 +1,501 @@
+using System.ComponentModel;
+using System.Text.Json;
+using ModelContextProtocol.Server;
+using Rnv.McpBrain.Sql;
+
+namespace Rnv.McpBrain;
+
+[McpServerToolType]
+public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
+{
+    [McpServerTool(Name = "sapb1_read_tax_code", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lê código de imposto com composição completa: OSTC + família (OTFC/TFC1 com nomes de tipo) + alíquotas (OSTA). Use para consultar códigos existentes antes de criar novos.")]
+    public async Task<string> ReadTaxCode(
+        [Description("ID do tenant/cliente. Opcional — usa o primeiro conectado.")] string? tenantId = null,
+        [Description("Código específico (ex: \"5102002R\"). Se omitido, lista os primeiros 200.")] string? code = null,
+        [Description("Incluir composição da família (TFC1).")] bool includeFamily = true,
+        [Description("Incluir alíquotas OSTA com vigência.")] bool includeRates = true,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                var q = TaxCodes.ListTaxCodes(d, schema);
+                var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+                return Util.Json(rows);
+            }
+
+            var codeQ = TaxCodes.GetTaxCode(d, schema);
+            var codeRows = await relay.QueryAsync(tenantId, codeQ.Sql, new List<object?> { code }, ct);
+            if (codeRows.Count == 0) return $"Código \"{code}\" não encontrado.";
+
+            var first = codeRows[0];
+            var result = new Dictionary<string, object?> { ["taxCode"] = first };
+            var tfcId = Util.AsNumber(first, "TfcId");
+
+            if (includeFamily && tfcId is > 0)
+            {
+                var famQ = TaxCodes.GetTaxCodeFamilyWithNames(d, tfcId.Value, schema);
+                result["family"] = await relay.QueryAsync(tenantId, famQ.Sql, famQ.Params, ct);
+            }
+
+            if (includeRates)
+            {
+                var rateQ = TaxCodes.GetTaxCodeRates(d, schema);
+                result["rates"] = await relay.QueryAsync(tenantId, rateQ.Sql, new List<object?> { code }, ct);
+            }
+
+            return Util.Json(result);
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_read_determination", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lê regras de determinação (TCD1→TCD2→TCD3→TCD5). Mostra quais códigos são usados em quais condições e suas vigências.")]
+    public async Task<string> ReadDetermination(
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("Filtra por código de imposto.")] string? taxCode = null,
+        [Description("Filtra linhas TCD3 por TCD2 específico.")] long? tcd2Id = null,
+        [Description("Incluir detalhes TCD5 para cada linha.")] bool includeDetails = false,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            if (!string.IsNullOrEmpty(taxCode))
+            {
+                var q = Determinations.GetDeterminationByTaxCode(d, schema);
+                var rows = await relay.QueryAsync(tenantId, q.Sql, new List<object?> { taxCode }, ct);
+
+                if (includeDetails && rows.Count > 0)
+                {
+                    var detQ = Determinations.GetTcd5Details(d, schema);
+                    foreach (var row in rows)
+                        row["details"] = await relay.QueryAsync(tenantId, detQ.Sql, new List<object?> { Util.AsNumber(row, "Tcd3Id") }, ct);
+                }
+                return Util.Json(rows);
+            }
+
+            // TS truthy check: tcd2Id === 0 falls through to the full tree.
+            if (tcd2Id is not null && tcd2Id != 0)
+            {
+                var q = Determinations.GetDeterminationByTcd2(d, schema);
+                var rows = await relay.QueryAsync(tenantId, q.Sql, new List<object?> { tcd2Id }, ct);
+                return Util.Json(rows);
+            }
+
+            var treeQ = Determinations.GetDeterminationTree(d, schema);
+            var treeRows = await relay.QueryAsync(tenantId, treeQ.Sql, treeQ.Params, ct);
+            return Util.Json(treeRows);
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+}
+
+[McpServerToolType]
+public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
+{
+    [McpServerTool(Name = "sapb1_write_tax_code", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Cria código de imposto (OSTC + família OTFC/TFC1). confirm=\"NO\" para preview, confirm=\"YES\" para executar.")]
+    public async Task<string> WriteTaxCode(
+        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Código do imposto (ex: \"RT510003\"). Máx 8 chars.")] string code,
+        [Description("Nome descritivo.")] string name,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("Alíquota padrão (ex: 19.5).")] double rate = 0,
+        [Description("ID da família OTFC existente. Se omitido, cria nova.")] long? tfcId = null,
+        [Description("\"Y\" ou \"N\" — válido para contas a receber.")] string validForAR = "Y",
+        [Description("\"Y\" ou \"N\" — válido para contas a pagar.")] string validForAP = "Y",
+        [Description("JSON array de linhas TFC1: [{\"dispOrder\":1,\"typeId\":33,\"fmlId\":22},...].")] string? familyLines = null,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+        var sqls = new List<string>();
+        var allParams = new List<List<object?>>();
+
+        try
+        {
+            try
+            {
+                var existsQ = TaxCodes.CheckTaxCodeExists(d, schema);
+                var existsCheck = await relay.QueryAsync(tenantId, existsQ.Sql, new List<object?> { code }, ct);
+                if (existsCheck.Count > 0 && Util.AsNumber(existsCheck[0], "Cnt") is > 0)
+                    return $"Código \"{code}\" já existe.";
+            }
+            catch { /* pre-check is best-effort (TS swallows) */ }
+
+            var insQ = Writes.InsertTaxCode(d, schema);
+            sqls.Add(insQ.Sql);
+            allParams.Add(new List<object?> { code, name, rate, tfcId ?? 0L, validForAR, validForAP });
+
+            if ((tfcId is null || tfcId == 0) && !string.IsNullOrEmpty(familyLines))
+            {
+                List<(long DispOrder, long TypeId, long FmlId)> lines;
+                try
+                {
+                    using var doc = JsonDocument.Parse(familyLines);
+                    var root = doc.RootElement.Clone();
+                    lines = new List<(long, long, long)>();
+                    foreach (var el in root.EnumerateArray())
+                        lines.Add((JsonNum(el, "dispOrder"), JsonNum(el, "typeId"), JsonNum(el, "fmlId")));
+                }
+                catch (JsonException)
+                {
+                    return "Erro: familyLines deve ser JSON válido.";
+                }
+
+                var newTfcId = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() % 100000;
+                var famQ = Writes.InsertTaxFamily(d, schema);
+                sqls.Add(famQ.Sql);
+                allParams.Add(new List<object?> { newTfcId, code });
+
+                foreach (var line in lines)
+                {
+                    var lineQ = Writes.InsertTaxCodeFamily(d, schema);
+                    sqls.Add(lineQ.Sql);
+                    allParams.Add(new List<object?> { newTfcId, line.DispOrder, line.TypeId, line.FmlId });
+                }
+
+                sqls.Add(Writes.UpdateTaxCodeFamilyRef(d, schema));
+                allParams.Add(new List<object?> { newTfcId, code });
+            }
+
+            if (confirm == "NO")
+            {
+                var preview = string.Join("\n\n",
+                    sqls.Select((s, i) => $"-- Step {i + 1}\n-- Params: {Util.CompactJson(allParams[i])}\n{s}"));
+                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "NO", sqls, allParams.SelectMany(x => x).ToList());
+                return $"PREVIEW (confirm=NO):\n\n{preview}\n\nPara executar, reenvie com confirm=\"YES\".";
+            }
+
+            var results = new List<Dictionary<string, object?>>();
+            try
+            {
+                for (var i = 0; i < sqls.Count; i++)
+                {
+                    var r = await relay.MutateAsync(tenantId, sqls[i], allParams[i], ct);
+                    results.Add(new Dictionary<string, object?> { ["step"] = i + 1, ["sql"] = sqls[i], ["rowsAffected"] = r });
+                }
+                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, allParams.SelectMany(x => x).ToList(), results);
+                return $"Código \"{code}\" criado.\n\n{Util.Json(results)}";
+            }
+            catch (Exception ex)
+            {
+                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, null, null, ex.Message);
+                return $"Erro: {ex.Message}";
+            }
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_write_determination", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Cria ou atualiza linha de determinação (TCD3 com vigência + código). confirm=\"NO\" para preview.")]
+    public async Task<string> WriteDetermination(
+        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("INSERT para nova linha, UPDATE para alterar.")] string action,
+        [Description("Data início vigência (YYYY-MM-DD).")] string efctFrom,
+        [Description("Código de imposto.")] string taxCode,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("ID do TCD2 (obrigatório para INSERT).")] long? tcd2Id = null,
+        [Description("ID do TCD3 (obrigatório para UPDATE).")] long? tcd3Id = null,
+        [Description("Data fim vigência (YYYY-MM-DD). Vazio = indeterminado.")] string efctTo = "",
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        if (action == "INSERT" && (tcd2Id is null || tcd2Id == 0)) return "Erro: tcd2Id obrigatório para INSERT.";
+        if (action == "UPDATE" && (tcd3Id is null || tcd3Id == 0)) return "Erro: tcd3Id obrigatório para UPDATE.";
+
+        var previewExtra = "";
+        if (tcd2Id is not null && tcd2Id != 0)
+        {
+            try
+            {
+                var existingQ = Determinations.GetDeterminationByTcd2(d, schema);
+                var existing = await relay.QueryAsync(tenantId, existingQ.Sql, new List<object?> { tcd2Id }, ct);
+                if (existing.Count > 0) previewExtra = $"\n\nVigências existentes para este TCD2:\n{Util.Json(existing)}";
+            }
+            catch { /* pre-read is best-effort (TS swallows) */ }
+        }
+
+        var q = action == "INSERT" ? Writes.InsertDeterminationLine(d, schema) : Writes.UpdateDeterminationLine(d, schema);
+        var sqlParams = action == "INSERT"
+            ? new List<object?> { tcd2Id, efctFrom, string.IsNullOrEmpty(efctTo) ? "" : efctTo, taxCode }
+            : new List<object?> { taxCode, efctFrom, string.IsNullOrEmpty(efctTo) ? "" : efctTo, tcd3Id };
+
+        if (confirm == "NO")
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_determination", "NO", q.Sql, sqlParams);
+            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}{previewExtra}\n\nPara executar, reenvie com confirm=\"YES\".";
+        }
+
+        try
+        {
+            var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
+            Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r });
+            return $"{action} TCD3 executado. rowsAffected: {r}";
+        }
+        catch (Exception ex)
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, null, null, ex.Message);
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_write_rate", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Insere alíquota com vigência (OSTA). confirm=\"NO\" para preview.")]
+    public async Task<string> WriteRate(
+        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Código da alíquota (StaCode).")] string code,
+        [Description("Nome descritivo.")] string name,
+        [Description("Alíquota (ex: 0.9 para 0.9%).")] double rate,
+        [Description("ID do tipo (OSTT.AbsId — ex: 33=CBS, 34=IBS UF).")] long typeId,
+        [Description("Data de vigência (YYYY-MM-DD).")] string effectiveDate,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+        var q = Writes.InsertRate(d, schema);
+        var sqlParams = new List<object?> { code, name, rate, typeId, effectiveDate };
+
+        if (confirm == "NO")
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_rate", "NO", q.Sql, sqlParams);
+            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}\n\nPara executar, reenvie com confirm=\"YES\".";
+        }
+
+        try
+        {
+            var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
+            Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r });
+            return $"Alíquota \"{code}\" inserida. rowsAffected: {r}";
+        }
+        catch (Exception ex)
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, null, null, ex.Message);
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_write_default_rate", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Insere ou atualiza linha de AliquotaPadrao (virada 2027). confirm=\"NO\" para preview.")]
+    public async Task<string> WriteDefaultRate(
+        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("INSERT para nova linha, UPDATE para alterar.")] string action,
+        [Description("ID do tipo (1-5).")] long typeId,
+        [Description("Alíquota (ex: 0.9 para 0.9%).")] double rate,
+        [Description("Data início vigência (YYYY-MM-DD).")] string startDate,
+        [Description("Data fim vigência (YYYY-MM-DD).")] string endDate,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("Código de imposto (obrigatório para INSERT).")] string? taxCode = null,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        if (action == "INSERT" && string.IsNullOrEmpty(taxCode)) return "Erro: taxCode obrigatório para INSERT.";
+
+        var q = action == "INSERT" ? DefaultRates.InsertDefaultRate(d, schema) : DefaultRates.UpdateDefaultRate(d, schema);
+        var sqlParams = action == "INSERT"
+            ? new List<object?> { typeId, taxCode, rate, startDate, endDate }
+            : new List<object?> { rate, startDate, endDate, typeId };
+
+        if (confirm == "NO")
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "NO", q.Sql, sqlParams);
+            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}\n\nPara executar, reenvie com confirm=\"YES\".";
+        }
+
+        try
+        {
+            var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r });
+            return $"{action} AliquotaPadrao executado. rowsAffected: {r}";
+        }
+        catch (Exception ex)
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, null, null, ex.Message);
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    private static long JsonNum(JsonElement el, string name)
+    {
+        if (!el.TryGetProperty(name, out var p)) return 0;
+        if (p.ValueKind == JsonValueKind.Number) return p.TryGetInt64(out var l) ? l : (long)p.GetDouble();
+        if (p.ValueKind == JsonValueKind.String && long.TryParse(p.GetString(), out var s)) return s;
+        return 0;
+    }
+}
+
+[McpServerToolType]
+public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
+{
+    [McpServerTool(Name = "sapb1_read_formulas", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lê fórmulas OFML/FML1 com variáveis e dependências. Use para entender a cadeia de cálculo (ICMS→IPI/PIS/COFINS→CBS/IBS).")]
+    public async Task<string> ReadFormulas(
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("ID da fórmula (ex: 22=ICMS, 61=CBS). Se omitido, lista todas.")] long? fmlId = null,
+        [Description("Incluir variáveis FML1.")] bool includeVariables = true,
+        [Description("Incluir famílias que usam esta fórmula.")] bool includeUsage = false,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            if (fmlId is null || fmlId == 0)
+            {
+                var q = Formulas.ListFormulas(d, schema);
+                var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+                return Util.Json(rows);
+            }
+
+            var fmlQ = Formulas.GetFormula(d, schema);
+            var fmlRows = await relay.QueryAsync(tenantId, fmlQ.Sql, new List<object?> { fmlId }, ct);
+            if (fmlRows.Count == 0) return $"Fórmula {fmlId} não encontrada.";
+
+            var result = new Dictionary<string, object?> { ["formula"] = fmlRows[0] };
+
+            if (includeVariables)
+            {
+                var varQ = Formulas.GetFormulaVariables(d, schema);
+                result["variables"] = await relay.QueryAsync(tenantId, varQ.Sql, new List<object?> { fmlId }, ct);
+            }
+
+            if (includeUsage)
+            {
+                var useQ = Formulas.GetFormulaUsage(d, schema);
+                result["usedBy"] = await relay.QueryAsync(tenantId, useQ.Sql, new List<object?> { fmlId }, ct);
+            }
+
+            return Util.Json(result);
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_read_default_rates", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lê alíquotas padrão globais com vigência (5 linhas: CBS, IBS-UF, etc). Usado na virada 2027.")]
+    public async Task<string> ReadDefaultRates(
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("ID do tipo (1=Fixa, 2=Padrão, 3=Sem Alíquota, 4=Uniforme Nacional, 5=Uniforme Setorial).")] long? typeId = null,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            var byType = typeId is not null && typeId != 0;
+            var q = byType ? DefaultRates.GetDefaultRate(d, schema) : DefaultRates.ListDefaultRates(d, schema);
+            var rows = await relay.QueryAsync(tenantId, q.Sql, byType ? new List<object?> { typeId } : q.Params, ct);
+            return Util.Json(rows);
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_read_cst_classification", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lê CST e cClassTrib com percentuais de redução (pRedIBS, pRedCBS).")]
+    public async Task<string> ReadCstClassification(
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("Incluir linhas com cClassTrib e percentuais.")] bool includeLines = true,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            var q = includeLines ? CstClassification.GetCstClassificationLines(d, schema) : CstClassification.ListCstClassifications(d, schema);
+            var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+            return Util.Json(rows);
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+
+    [McpServerTool(Name = "sapb1_inspect_schema", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lista colunas de tabelas SAP B1 para validar nomes antes de operações. Use para verificar estrutura real.")]
+    public async Task<string> InspectSchema(
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("Nome da tabela (ex: \"OSTC\", \"TCD3\"). Se omitido, lista todas.")] string? table = null,
+        CancellationToken ct = default)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            var q = !string.IsNullOrEmpty(table)
+                ? Schema.GetSpecificTableColumns(d, table, schema)
+                : Schema.GetTableColumns(d, schema);
+            var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+
+            if (!string.IsNullOrEmpty(table) && rows.Count == 0)
+                return $"Tabela \"{table}\" não encontrada ou sem colunas.";
+
+            return Util.Json(rows);
+        }
+        catch (Exception ex)
+        {
+            return $"Erro: {ex.Message}";
+        }
+    }
+}

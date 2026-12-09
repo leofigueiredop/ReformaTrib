@@ -1,31 +1,17 @@
-FROM node:20-alpine
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY packages/brain-dotnet/Rnv.McpBrain.csproj ./packages/brain-dotnet/
+RUN dotnet restore ./packages/brain-dotnet/Rnv.McpBrain.csproj
+COPY packages/brain-dotnet/ ./packages/brain-dotnet/
+RUN dotnet publish ./packages/brain-dotnet/Rnv.McpBrain.csproj -c Release -o /app --no-restore
 
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
-
-# Copia package.json raiz e dos packages
-COPY package.json tsconfig.base.json ./
-COPY packages/shared/package.json ./packages/shared/
-COPY packages/brain/package.json ./packages/brain/
-COPY packages/agent/package.json ./packages/agent/
-
-# Instala dependências (inclui devDependencies para build)
-RUN npm ci || npm install
-
-# Copia código fonte
-COPY packages/ ./packages/
-
-# Build
-RUN npm run build
-
-# Remove devDependencies após build
-RUN npm prune --omit=dev
-
-# Expõe porta
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app ./
+# Port 3010 matches the existing Coolify service mapping (was the Node brain's port) so the
+# in-place swap needs no port/domain reconfiguration in Coolify.
+ENV ASPNETCORE_URLS=http://0.0.0.0:3010
 EXPOSE 3010
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3010/api/status', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
-
-# Start
-CMD ["node", "packages/brain/dist/index.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD curl -fsS http://localhost:3010/api/status || exit 1
+ENTRYPOINT ["dotnet", "Rnv.McpBrain.dll"]

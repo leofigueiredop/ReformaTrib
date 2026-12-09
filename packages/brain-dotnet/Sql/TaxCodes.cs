@@ -1,0 +1,65 @@
+namespace Rnv.McpBrain.Sql;
+
+using static Rnv.McpBrain.Sql.D;
+
+public static class D
+{
+    public static string T(DbDialect d, string table, string? schema) => d.QuoteTable(schema, table);
+    public static string C(DbDialect d, string name) => d.QuoteId(name);
+}
+
+public static class TaxCodes
+{
+    public static QuerySpec ListTaxCodes(DbDialect d, string? schema, int limit = 200)
+    {
+        var ostc = T(d, "OSTC", schema);
+        var top = d.Top(limit);
+        var lim = d.Name == "hana" ? $" LIMIT {limit}" : "";
+        return new QuerySpec(
+            $"SELECT {top}{C(d, "Code")}, {C(d, "Name")}, {C(d, "Rate")}, {C(d, "TfcId")}, {C(d, "ValidForAR")}, {C(d, "ValidForAP")} FROM {ostc} ORDER BY {C(d, "Code")}{lim}",
+            new List<object?>());
+    }
+
+    public static QuerySpec GetTaxCode(DbDialect d, string? schema)
+    {
+        var ostc = T(d, "OSTC", schema);
+        return new QuerySpec(
+            $"SELECT {C(d, "Code")}, {C(d, "Name")}, {C(d, "Rate")}, {C(d, "TfcId")}, {C(d, "ValidForAR")}, {C(d, "ValidForAP")} FROM {ostc} WHERE {C(d, "Code")} = {d.Param(0)}",
+            new List<object?>());
+    }
+
+    public static QuerySpec GetTaxCodeFamily(DbDialect d, string? schema)
+    {
+        var tfc1 = T(d, "TFC1", schema);
+        return new QuerySpec(
+            $"SELECT {C(d, "AbsId")}, {C(d, "DispOrder")}, {C(d, "TypeId")}, {C(d, "FmlId")} FROM {tfc1} WHERE {C(d, "AbsId")} = {d.Param(0)} ORDER BY {C(d, "DispOrder")}",
+            new List<object?>());
+    }
+
+    // Fidelity: filters OSTA."Code" while the caller binds the OSTC tax code (documented quirk — reproduced, not fixed).
+    public static QuerySpec GetTaxCodeRates(DbDialect d, string? schema)
+    {
+        var osta = T(d, "OSTA", schema);
+        var ostt = T(d, "OSTT", schema);
+        return new QuerySpec(
+            $"SELECT a.{C(d, "Code")}, a.{C(d, "Name")}, a.{C(d, "Rate")}, a.{C(d, "Type")}, a.{C(d, "EfctDate")}, t.{C(d, "Name")} AS {C(d, "TypeName")} FROM {osta} a LEFT JOIN {ostt} t ON t.{C(d, "AbsId")} = a.{C(d, "Type")} WHERE a.{C(d, "Code")} = {d.Param(0)} ORDER BY a.{C(d, "Type")}, a.{C(d, "EfctDate")}",
+            new List<object?>());
+    }
+
+    public static QuerySpec GetTaxCodeFamilyWithNames(DbDialect d, long tfcId, string? schema)
+    {
+        var tfc1 = T(d, "TFC1", schema);
+        var ostt = T(d, "OSTT", schema);
+        return new QuerySpec(
+            $"SELECT f.{C(d, "DispOrder")}, f.{C(d, "TypeId")}, t.{C(d, "Name")} AS {C(d, "TypeName")}, f.{C(d, "FmlId")} FROM {tfc1} f LEFT JOIN {ostt} t ON t.{C(d, "AbsId")} = f.{C(d, "TypeId")} WHERE f.{C(d, "TfcId")} = {d.Param(0)} ORDER BY f.{C(d, "DispOrder")}",
+            new List<object?> { tfcId });
+    }
+
+    public static QuerySpec CheckTaxCodeExists(DbDialect d, string? schema)
+    {
+        var ostc = T(d, "OSTC", schema);
+        return new QuerySpec(
+            $"SELECT COUNT(*) AS {C(d, "Cnt")} FROM {ostc} WHERE {C(d, "Code")} = {d.Param(0)}",
+            new List<object?>());
+    }
+}

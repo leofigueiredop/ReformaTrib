@@ -1,0 +1,64 @@
+using Microsoft.AspNetCore.SignalR;
+
+namespace Rnv.McpBrain;
+
+// Dispatches work to a connected agent and awaits the typed result (replaces the Node pending-map).
+public sealed class AgentRelay
+{
+    private readonly IHubContext<AgentHub> _hub;
+    private readonly AgentRegistry _registry;
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+
+    public AgentRelay(IHubContext<AgentHub> hub, AgentRegistry registry)
+    {
+        _hub = hub;
+        _registry = registry;
+    }
+
+    private ISingleClientProxy Target(string? tenantId)
+    {
+        var agent = _registry.Resolve(tenantId)
+            ?? throw new McpBrainException($"Nenhum agent conectado{(string.IsNullOrEmpty(tenantId) ? "" : $" para tenant \"{tenantId}\"")}");
+        return _hub.Clients.Client(agent.ConnectionId);
+    }
+
+    public async Task<IReadOnlyList<Dictionary<string, object?>>> QueryAsync(string? tenantId, string sql, IReadOnlyList<object?>? ps, CancellationToken ct)
+    {
+        var res = await Invoke<QueryResult>(tenantId, "RunQuery", new QueryRequest(sql, ps), ct);
+        if (!string.IsNullOrEmpty(res.Error)) throw new McpBrainException(res.Error);
+        return res.Rows ?? Array.Empty<Dictionary<string, object?>>();
+    }
+
+    public async Task<int> MutateAsync(string? tenantId, string sql, IReadOnlyList<object?>? ps, CancellationToken ct)
+    {
+        var res = await Invoke<MutateResult>(tenantId, "RunMutate", new MutateRequest(sql, ps), ct);
+        if (!string.IsNullOrEmpty(res.Error)) throw new McpBrainException(res.Error);
+        return res.RowsAffected ?? 0;
+    }
+
+    public async Task<SlRelayResult> RelayAsync(string? tenantId, SlRelayRequest req, CancellationToken ct)
+    {
+        var res = await Invoke<SlRelayResult>(tenantId, "RunSlRelay", req, ct);
+        if (!string.IsNullOrEmpty(res.Error)) throw new McpBrainException(res.Error);
+        return res;
+    }
+
+    private async Task<T> Invoke<T>(string? tenantId, string method, object payload, CancellationToken ct)
+    {
+        var target = Target(tenantId);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(DefaultTimeout);
+        try
+        {
+            return await target.InvokeAsync<T>(method, payload, timeout.Token);
+        }        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new McpBrainException($"Timeout: agent não respondeu {method} em {DefaultTimeout.TotalMilliseconds:0}ms");
+        }
+    }
+}
+
+public sealed class McpBrainException : Exception
+{
+    public McpBrainException(string message) : base(message) { }
+}
