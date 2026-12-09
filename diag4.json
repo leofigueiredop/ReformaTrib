@@ -1,0 +1,710 @@
+[
+ {
+  "name": "ostc_reforma",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 587,
+    "COM_IBSCBS": 273,
+    "TOCADOS_APOS_JUL25": 367
+   }
+  ]
+ },
+ {
+  "name": "ostc_cfops",
+  "ok": true,
+  "rows": [
+   {
+    "CFOPS_SAIDA": 50,
+    "CFOPS_ENTRADA": 49
+   }
+  ]
+ },
+ {
+  "name": "cols_ibscbs_tabelas",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "ADO1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "AliquotaItem",
+    "COLUMN_NAME": "AliquotaCBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaItem",
+    "COLUMN_NAME": "AliquotaIBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaItem",
+    "COLUMN_NAME": "AliquotaIBSMun"
+   },
+   {
+    "TABLE_NAME": "AliquotaItem",
+    "COLUMN_NAME": "AliquotaIBSUF"
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs",
+    "COLUMN_NAME": "AliquotaCBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs",
+    "COLUMN_NAME": "AliquotaIBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs",
+    "COLUMN_NAME": "AliquotaIBSMun"
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs",
+    "COLUMN_NAME": "AliquotaIBSUF"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm",
+    "COLUMN_NAME": "AliquotaCBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm",
+    "COLUMN_NAME": "AliquotaIBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm",
+    "COLUMN_NAME": "AliquotaIBSMun"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm",
+    "COLUMN_NAME": "AliquotaIBSUF"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao",
+    "COLUMN_NAME": "AliquotaCBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao",
+    "COLUMN_NAME": "AliquotaIBS"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao",
+    "COLUMN_NAME": "AliquotaIBSMun"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao",
+    "COLUMN_NAME": "AliquotaIBSUF"
+   },
+   {
+    "TABLE_NAME": "CIN1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "CPI1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "CPV1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "CSI1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "CSV1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "DLN1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "DPI1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "DPO1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "DRF1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "IEI1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "IGE1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "IGN1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "INV1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "AliqCBS"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "AliqIbsMun"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "AliqIbsUF"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "BaseCBS"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "BaseIbsMun"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "BaseIbsUF"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "ValorCBS"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "ValorIbsMun"
+   },
+   {
+    "TABLE_NAME": "MovFiscal",
+    "COLUMN_NAME": "ValorIbsUF"
+   },
+   {
+    "TABLE_NAME": "OEI1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "PCH1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "PDN1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "POR1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "PQT1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "PRQ1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "PRR1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "PisCofinsF100DocumentSetting",
+    "COLUMN_NAME": "ContribSocialApurId"
+   },
+   {
+    "TABLE_NAME": "PisCofinsF100LcmSetting",
+    "COLUMN_NAME": "ContribSocialApurId"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM210",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM211",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM215",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM220",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM610",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM611",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM615",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "PisCofinsM620",
+    "COLUMN_NAME": "CodigoContribSocial"
+   },
+   {
+    "TABLE_NAME": "QUT1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "RDN1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "RDR1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "RIN1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "RPC1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "RPD1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "RRR1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "SFC1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "SFI1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "SettingCompany",
+    "COLUMN_NAME": "ConsiderarValorDoCBS"
+   },
+   {
+    "TABLE_NAME": "SettingCompany",
+    "COLUMN_NAME": "ConsiderarValorDoIBS"
+   },
+   {
+    "TABLE_NAME": "SettingCompanyLog",
+    "COLUMN_NAME": "ConsiderarValorDoCBS"
+   },
+   {
+    "TABLE_NAME": "SettingCompanyLog",
+    "COLUMN_NAME": "ConsiderarValorDoIBS"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclass",
+    "COLUMN_NAME": "IndCredPresIBSZFM"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclass",
+    "COLUMN_NAME": "IndIBSCBS"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclass",
+    "COLUMN_NAME": "IndIBSCBSMono"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclassLinha",
+    "COLUMN_NAME": "pRedCBS"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclassLinha",
+    "COLUMN_NAME": "pRedIBS"
+   },
+   {
+    "TABLE_NAME": "WTQ1",
+    "COLUMN_NAME": "DistribSum"
+   },
+   {
+    "TABLE_NAME": "WTR1",
+    "COLUMN_NAME": "DistribSum"
+   }
+  ]
+ },
+ {
+  "name": "crd7_cols",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "CardCode"
+   },
+   {
+    "COLUMN_NAME": "Address"
+   },
+   {
+    "COLUMN_NAME": "TaxId0"
+   },
+   {
+    "COLUMN_NAME": "TaxId1"
+   },
+   {
+    "COLUMN_NAME": "TaxId2"
+   },
+   {
+    "COLUMN_NAME": "TaxId3"
+   },
+   {
+    "COLUMN_NAME": "TaxId4"
+   },
+   {
+    "COLUMN_NAME": "TaxId5"
+   },
+   {
+    "COLUMN_NAME": "TaxId6"
+   },
+   {
+    "COLUMN_NAME": "TaxId7"
+   },
+   {
+    "COLUMN_NAME": "TaxId8"
+   },
+   {
+    "COLUMN_NAME": "TaxId9"
+   },
+   {
+    "COLUMN_NAME": "CNAEId"
+   },
+   {
+    "COLUMN_NAME": "TaxId10"
+   },
+   {
+    "COLUMN_NAME": "TaxId11"
+   },
+   {
+    "COLUMN_NAME": "AddrType"
+   },
+   {
+    "COLUMN_NAME": "ECCNo"
+   },
+   {
+    "COLUMN_NAME": "CERegNo"
+   },
+   {
+    "COLUMN_NAME": "CERange"
+   },
+   {
+    "COLUMN_NAME": "CEDivis"
+   },
+   {
+    "COLUMN_NAME": "CEComRate"
+   },
+   {
+    "COLUMN_NAME": "LogInstanc"
+   },
+   {
+    "COLUMN_NAME": "SefazDate"
+   },
+   {
+    "COLUMN_NAME": "TaxId12"
+   },
+   {
+    "COLUMN_NAME": "TaxId13"
+   },
+   {
+    "COLUMN_NAME": "AToRetrNFe"
+   },
+   {
+    "COLUMN_NAME": "TaxId14"
+   }
+  ]
+ },
+ {
+  "name": "crd7_lacunas",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 382497,
+    "SEM_CNPJ": 379915
+   }
+  ]
+ },
+ {
+  "name": "crd1_lacunas",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 358460,
+    "SEM_UF": 7731,
+    "SEM_IE": 358460,
+    "SEM_CODIMP": 358460
+   }
+  ]
+ },
+ {
+  "name": "cclasstr_preenchido_2026",
+  "ok": true,
+  "rows": [
+   {
+    "LINHAS_2026": 1211108,
+    "SEM_CCLASSTR": 1211063
+   }
+  ]
+ },
+ {
+  "name": "cclasstr_valores",
+  "ok": true,
+  "rows": [
+   {
+    "CCLASSTR": null,
+    "N": 447327
+   }
+  ]
+ },
+ {
+  "name": "b1_version_cinf",
+  "ok": true,
+  "rows": [
+   {
+    "Version": 1000270,
+    "CompnyName": "MELO PET SHOP - COMERCIO DE RACOES LTDA",
+    "Flags": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "InfoL1": null,
+    "InfoL2": null,
+    "InfoA1": null,
+    "InfoA2": null,
+    "ACTStamp": 0,
+    "ADMStamp": 0,
+    "RTTStamp": 0,
+    "CINFStamp": 0,
+    "LawsSet": "BR",
+    "EnblVatGrp": "C",
+    "EnblVTGPmn": "N",
+    "VatOOS_O": null,
+    "VatOOS_I": null,
+    "VatStnd_O": null,
+    "VatStnd_I": null,
+    "VatExmpt_O": null,
+    "VatExmpt_I": null,
+    "VatHalf_O": null,
+    "VatHalf_I": null,
+    "VatZrRt_O": null,
+    "VatZrRt_I": null,
+    "MaxActGrps": 10,
+    "EnblDctSrc": "N",
+    "EnblRCN": "N",
+    "EnblCorINV": "N",
+    "EnblCshRep": "N",
+    "EnblIRTRep": "N",
+    "EnblTrnRep": "N",
+    "EnblVPMRep": "N",
+    "EnblACTRep": "N",
+    "EnblFTZ": "N",
+    "EnblSlfPCH": "N",
+    "EnblPCHUpd": "N",
+    "EnblRsvINV": "Y",
+    "EnblRTDnld": "N",
+    "RTTDnldAdr": null,
+    "ZPrcCode": "Centr_z",
+    "EnblExpns": "Y",
+    "EnblRtrRep": null,
+    "IsEC": null,
+    "EnblCshDsc": "Y",
+    "EnblLostCD": null,
+    "NumActLvls": 10,
+    "EnblRealRD": "Y",
+    "EnblVTGNoD": "N",
+    "EnblGLManP": null,
+    "EnblOptVIP": null,
+    "EnblActCrC": "Y",
+    "EnblFrnAct": null,
+    "EnblECAct": null,
+    "EnblECRpt": null,
+    "EnblRound": "Y",
+    "EnblPrVatS": null,
+    "EnblYrTrns": "N",
+    "EnblActTtl": null,
+    "EnblDocWrn": null,
+    "ActSegNum": 0,
+    "EnbSgmnAct": "N",
+    "SizeOfSeg0": 0,
+    "SizeOfSeg1": 0,
+    "SizeOfSeg2": 0,
+    "SizeOfSeg3": 0,
+    "SizeOfSeg4": 0,
+    "SizeOfSeg5": 0,
+    "SizeOfSeg6": 0,
+    "SizeOfSeg7": 0,
+    "SizeOfSeg8": 0,
+    "SizeOfSeg9": 0,
+    "Rprt1099": "N",
+    "MultiAddss": "Y",
+    "EnbDunning": "Y",
+    "EnbQtyEDln": null,
+    "Itw1Date": null,
+    "Itw1Time": null,
+    "Itw1Count": null,
+    "EnbPayRef": null,
+    "EnblDfrTax": "N",
+    "EnblClsPr": null,
+    "EnblTaxEL": null,
+    "EnableBOE": "Y",
+    "EnableWHT": "Y",
+    "EnblEquVat": "N",
+    "EnblFAsset": null,
+    "EnblDoubt": "Y",
+    "RateBase": "P",
+    "BOEStatClo": null,
+    "ARDocsInWT": null,
+    "BISBnkCnt": null,
+    "BISRBnkCd": null,
+    "BISRBnkAc": null,
+    "BISRBranch": null,
+    "EnblBPConn": null,
+    "EnblVATDat": null,
+    "EnblStAgRp": null,
+    "EnblCARepo": null,
+    "EnblMatRev": null,
+    "EnblMBPRec": null,
+    "CshDscGros": "N",
+    "EnblTaxInv": null,
+    "EnblCorAct": null,
+    "EnblRuDIP": "Y",
+    "EnblCurDec": null,
+    "EnblPayMtd": null,
+    "EnblBaseUn": null,
+    "EnblVATAna": null,
+    "EnblExREnh": null,
+    "VATGrpCal": null,
+    "MaxChoose": 0,
+    "EnblInfla": null,
+    "EnblLAWHT": null,
+    "EnblRTWHT": null,
+    "ChkQunty": "N",
+    "SriMngSys": "A",
+    "BtchMngSys": "R",
+    "SriCreatIn": "N",
+    "EnblFolio": null,
+    "EnblDocSbT": null,
+    "IepsPayer": "N",
+    "DaysOrdCnc": 30,
+    "EnblLATaxS": null,
+    "PercOfAcq": "0.000000",
+    "MinBaseDoc": "0.000000",
+    "EnblDpmJdt": null,
+    "EnblDownP": "Y",
+    "EnblNDdctC": "Y",
+    "DocNmMtd": null,
+    "DoFilter": "N",
+    "EnblOnPDCh": "Y",
+    "EnblOnWnCr": "Y",
+    "EnblDefInx": null,
+    "EnblMxComm": "Y",
+    "EnblIndxOp": null,
+    "EnblSbtCVo": null,
+    "MinAmntOAP": "0.000000",
+    "CredSumm": null,
+    "PostdChk": "Y",
+    "PostdCred": "N",
+    "CredVend": null,
+    "WkoStatus": null,
+    "DispTrByDf": "Y",
+    "stampTax": null,
+    "MinAmntAL": "0.000000",
+    "BlockZeroQ": "Y",
+    "AutoCrIns": "N",
+    "EnbRepomo": null,
+    "RFCValidat": null,
+    "MxDcsInPmt": 0,
+    "RelStkNoPr": "N",
+    "CashDisc": "N",
+    "EnableSMS": null,
+    "EnblIndic": "Y",
+    "EnbFedTax": "Y",
+    "EnblCounty": "Y",
+    "Language": 29,
+    "ChkIntgUpd": "Y",
+    "ChkIntgCre": "Y",
+    "BisBnkAcKy": null,
+    "EnbZeroDec": "N",
+    "EnbDecWord": "Y",
+    "ChkWrdOnly": "N",
+    "EnBnkStmnt": "Y",
+    "CalcVatGrp": "N",
+    "TaxSysType": "B",
+    "ESEnabled": "Y",
+    "RateTotal": "N",
+    "CompanyHis": {
+     "type": "Buffer",
+     "data": [
+      89
+     ]
+    },
+    "EnblAssVal": "N",
+    "CompanySta": "V",
+    "eFRTActLvs": null,
+    "TaxGrpType": "C",
+    "InstallNo": "0090987187",
+    "IsOldPA": "N",
+    "EnbNegDoc": "Y",
+    "Algo": 2,
+    "ArcComp": "N",
+    "UpdatedTF": "N",
+    "DARDBGUID": null,
+    "NegStoLv": "I",
+    "SPNEnabled": "Y",
+    "PrsWkCntEb": "F",
+    "DashbdEb": "Y",
+    "BoxEffDate": null,
+    "LogInstanc": 0,
+    "UpdateDate": "2026-02-13T00:00:00",
+    "UserSign2": 1,
+    "SnapShotId": 0,
+    "CreatedBy": "N",
+    "B1SgtEb": "Y",
+    "IsHConEnv": "H",
+    "B1BuzzEb": "N",
+    "IMCEEnable": "N",
+    "DKeyId": "",
+    "ResetDData": "N",
+    "ConvDifAct": "Y",
+    "BasEffDate": null,
+    "oldFxAss": "N",
+    "MaxRowsCFL": 0,
+    "ColSel": null,
+    "EnblSPEDUF": "Y",
+    "DpmAffTot": "Y",
+    "AliasUpd": "uoaz8EloN/Un1w/FzgReTiCapIooXI6HExNvLFWVVXV6onN/hkNrew==",
+    "TrailDays": null,
+    "TestComp": "N",
+    "DashConf": null,
+    "SideEnable": "Y",
+    "IsPALInit": "Y",
+    "PANAVer": 1000270,
+    "ExpEnable": "Y",
+    "LastSsrDat": "2025-06-30T11:36:47",
+    "LastSsrHsh": "D9B701D58105D4451E5F5D3AB13FC122",
+    "B1iTimeOut": 30,
+    "CpRfshEnbl": "N",
+    "CpRfshIntv": 300,
+    "EnbMBFilt": "Y",
+    "CompnyGUID": "F7788695-0DCB-4595-B7C3-4E885396C34F",
+    "ShutTime": null,
+    "Migrated": "N",
+    "Code": 1
+   }
+  ]
+ },
+ {
+  "name": "add-ons_tabelas_tx",
+  "ok": true,
+  "rows": [
+   {
+    "N": 0
+   }
+  ]
+ },
+ {
+  "name": "tabelas_tx_lista",
+  "ok": true,
+  "rows": []
+ }
+]

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MService — diagnóstico da reforma tributária para 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#F3F5F1;--tinta:#16201D;--grafite:#56625C;--fio:#D2D8D2;--branco:#FFFFFF;
+  --acento:#1D4E63;--acento-suave:#E3EDF1;--atencao:#8A5200;--critico:#B3261E;--pendente:#5F6B76;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --texto:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 17px/1.65 var(--texto)}
+.page{max-width:1080px;margin:0 auto;padding-left:24px;padding-right:24px}
+a{color:var(--acento);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+.topo{background:var(--tinta);color:#fff;font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.topo .page{display:flex;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.capa{padding-top:52px;padding-bottom:8px}
+.selo{display:inline-flex;align-items:center;gap:9px;font:500 11.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acento);border:1.5px solid currentColor;border-radius:3px;padding:7px 10px}
+.selo::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+h1{margin:22px 0 8px;font:800 clamp(32px,5vw,58px)/1.02 var(--display);letter-spacing:-.035em}
+.ambiente{margin:0 0 30px;font:400 14.5px/1.5 var(--display);color:var(--grafite)}
+.tese{margin:0 0 14px;font:700 clamp(22px,3.2vw,36px)/1.2 var(--display);letter-spacing:-.02em;max-width:980px}
+.lead{margin:0;max-width:860px;font-size:19px;line-height:1.6}
+.fichas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:36px 0 0;background:var(--branco);border:1px solid var(--tinta)}
+.ficha{padding:16px 18px 18px;border-left:1px solid var(--fio);min-width:0}
+.ficha:first-child{border-left:0}
+.rotulo{font:500 11px/1.35 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--grafite)}
+.valor{margin-top:10px;font:700 clamp(24px,3.1vw,38px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.detalhe{margin-top:8px;font:400 13.5px/1.45 var(--display);color:var(--grafite)}
+.regua{margin-top:36px}
+.regua .leg{display:flex;justify-content:space-between;gap:4px 20px;flex-wrap:wrap;margin-bottom:12px;font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--grafite)}
+.regua .leg b{color:var(--tinta);font-weight:500}
+.trilho{position:relative;display:flex;height:22px;border:1px solid var(--tinta);background:var(--branco)}
+.dia{flex:1 1 0;min-width:0;background:var(--acento);transform-origin:center bottom;animation:diaEntra .3s ease-out both;animation-delay:calc(var(--i)*18ms)}
+.dia+.dia{border-left:1px solid var(--branco)}
+.dia.folga{background:var(--fio)}
+.dia.hoje{background:var(--tinta)}
+@keyframes diaEntra{from{opacity:0;transform:scaleY(.25)}to{opacity:1;transform:none}}
+.marca{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--tinta);box-shadow:0 0 0 1px var(--branco)}
+.marca.hoje{left:-1px}
+.marca.senado{left:56.5%}
+.marca.fim{right:-1px}
+.prazo{position:relative;height:24px;margin-top:9px;font:400 12.5px/1.35 var(--display);color:var(--grafite)}
+.prazo span{position:absolute;left:56.5%;transform:translateX(-50%);white-space:nowrap}
+.prazo b{margin-right:4px;color:var(--tinta);font:700 14px/1.3 var(--display)}
+.dias{display:flex;flex-wrap:wrap;gap:4px 20px;font:400 13px/1.5 var(--display);color:var(--grafite)}
+.dias i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:1px solid var(--tinta)}
+.dias .d-hoje{background:var(--tinta)}
+.dias .d-util{background:var(--acento)}
+.dias .d-folga{background:var(--fio)}
+.sumario{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;padding:16px 0;border-top:1px solid var(--fio);border-bottom:1px solid var(--fio);font:500 13.5px/1.5 var(--display)}
+.sumario a{text-decoration:none;color:var(--tinta);border-bottom:1px solid var(--fio)}
+.sumario a:hover{color:var(--acento);border-color:var(--acento)}
+.bloco{display:grid;grid-template-columns:172px minmax(0,1fr);gap:30px;padding:44px 0 46px;border-bottom:1px solid var(--fio)}
+.bloco:last-of-type{border-bottom:0}
+.bloco>aside{text-align:right}
+.bloco>aside>div{position:sticky;top:16px}
+.carimbo{display:inline-block;font:500 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:6px 8px;border:1.5px solid currentColor;border-radius:3px}
+.c-med{color:var(--acento)}
+.c-oficial{color:var(--tinta)}
+.c-relato{color:var(--atencao)}
+.c-pend{color:var(--critico);border-style:dashed}
+.fonte{margin-top:12px;font:400 12.5px/1.5 var(--display);color:var(--grafite)}
+h2{margin:0 0 14px;font:700 clamp(22px,2.7vw,30px)/1.2 var(--display);letter-spacing:-.02em}
+h3{margin:30px 0 10px;font:700 17px/1.4 var(--display)}
+p{margin:0 0 14px}
+p.menor{font-family:var(--display);font-size:14.5px;color:var(--grafite)}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+li::marker{color:var(--acento)}
+strong{font-weight:600}
+code{font:500 .88em/1.4 var(--mono);background:var(--branco);border:1px solid var(--fio);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+.tabela{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font:400 14.5px/1.5 var(--display)}
+th{text-align:left;font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--grafite);padding:10px 12px;border-bottom:2px solid var(--tinta);vertical-align:bottom}
+td{padding:13px 12px;border-bottom:1px solid var(--fio);vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:3px;white-space:nowrap}
+.p-baixo{background:var(--acento-suave);color:var(--acento)}
+.p-medio{background:#FBF1E2;color:var(--atencao)}
+.p-alto{background:#FBEAE8;color:var(--critico)}
+.p-nao{background:#E7EAEC;color:var(--pendente)}
+.aviso{margin:18px 0;padding:16px 18px;border-left:4px solid var(--acento);background:var(--acento-suave)}
+.aviso.crit{border-color:var(--critico);background:#FBEAE8}
+.aviso.rel{border-color:var(--atencao);background:#FBF1E2}
+.aviso .tit{margin-bottom:6px;font:700 15.5px/1.4 var(--display)}
+.aviso p:last-child{margin-bottom:0}
+.aviso blockquote{margin:0;font-size:17.5px;line-height:1.6}
+.quadro{margin:18px 0;background:var(--branco);border:1px solid var(--tinta);border-top:4px solid var(--acento)}
+.quadro .qcab{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--fio);font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--grafite)}
+.quadro .qcab b{color:var(--tinta);font-weight:500}
+.quadro .qcorpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.quadro .qcol{padding:18px;border-left:1px solid var(--fio)}
+.quadro .qcol:first-child{border-left:0}
+.quadro .qcol p{font-family:var(--display);font-size:14.5px}
+.graf{display:flex;align-items:stretch;gap:8px;height:230px;margin:22px 0 4px;padding-top:28px;border-bottom:2px solid var(--tinta)}
+.mes{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.mes .sem{background:var(--critico)}
+.mes .com{background:var(--acento)}
+.mes .pct{position:absolute;top:-24px;left:0;right:0;text-align:center;font:500 11.5px/1 var(--display);font-variant-numeric:tabular-nums}
+.meses{display:flex;gap:8px;margin-top:6px;font:500 12px/1.4 var(--display);color:var(--grafite)}
+.meses span{flex:1 1 0;text-align:center}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font:400 13.5px/1.5 var(--display);color:var(--grafite)}
+.legenda i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}
+.passos{list-style:none;margin:20px 0 0;padding:0;counter-reset:p}
+.passos li{position:relative;margin-left:17px;padding:0 0 24px 46px;border-left:2px solid var(--fio);counter-increment:p}
+.passos li:last-child{padding-bottom:0;border-color:transparent}
+.passos li::before{content:counter(p);position:absolute;left:-17px;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--tinta);color:#fff;font:700 15px/32px var(--display);text-align:center}
+.passos .t{display:block;margin:3px 0 4px;font:700 16.5px/1.4 var(--display)}
+.passos li>p,.passos li>ul{font-size:16px}
+.alvo{background:var(--acento-suave)}
+.rodape{margin-top:10px;padding:28px 0 72px;border-top:3px solid var(--tinta);font:400 14px/1.6 var(--display);color:var(--grafite)}
+.rodape b{color:var(--tinta)}
+.rodape ul{padding-left:18px}
+.rodape li{margin-bottom:6px}
+@media screen and (max-width:860px){
+  .fichas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ficha:nth-child(3){border-left:0}
+  .ficha:nth-child(n+3){border-top:1px solid var(--fio)}
+  .quadro .qcorpo{grid-template-columns:minmax(0,1fr)}
+  .quadro .qcol:first-child{border-left:0;border-bottom:1px solid var(--fio)}
+}
+@media screen and (max-width:760px){
+  body{font-size:16px}
+  .bloco{grid-template-columns:minmax(0,1fr);gap:14px;padding:34px 0}
+  .bloco>aside{text-align:left}
+  .bloco>aside>div{position:static}
+  .fonte{margin-top:8px}
+  .lead{font-size:17.5px}
+  .graf{height:180px;gap:4px}
+  .graf .pct{font-size:10px}
+  .meses{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  @page{size:A4;margin:11mm 12mm}
+  html{zoom:.74}
+  .bloco{grid-template-columns:140px minmax(0,1fr);gap:22px}
+  table{font-size:13.5px}
+  th{padding:7px 9px}
+  td{padding:9px 9px}
+  body{background:var(--papel);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:none}
+  .topo{background:var(--tinta);color:#fff}
+  .capa{padding-top:34px;padding-bottom:4px}
+  h1{font-size:46px}
+  .tese{font-size:29px}
+  .lead{font-size:18px;max-width:none}
+  .fichas{margin-top:26px}
+  .regua{margin-top:26px}
+  .sumario{margin-top:20px}
+  .bloco{padding:26px 0 28px;border-bottom-color:var(--fio)}
+  .bloco>aside>div{position:static}
+  h2{font-size:25px;break-after:avoid}
+  h3{font-size:17px;margin:22px 0 8px;break-after:avoid}
+  .fichas,.regua,.quadro,.aviso,.graf,.legenda,.passos li,tr,.tabela thead{break-inside:avoid}
+  .tabela{overflow:visible;margin:12px 0}
+  thead{display:table-header-group}
+  .passos{margin-top:14px}
+  .rodape{padding:22px 0 6px}
+  .dia{animation:none}
+  .selo,.carimbo,.pill,.aviso,.quadro,.trilho,.dia,.marca,.alvo,.fichas,.topo,.passos li::before,.graf .mes,.graf .pct{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="topo"><div class="page"><span>Relatório de diagnóstico · Reforma tributária 2027</span><span>Leitura somente · emitido em 09/12/2026</span></div></div>
+
+<header class="capa page">
+  <span class="selo">Medido na base de testes</span>
+  <h1>MService</h1>
+  <p class="ambiente">Add-on fiscal Skill Triple One · SAP Business One 9.2 · banco SQL Server 2008 R2</p>
+  <p class="tese">O add-on está instalado e gravando. A base de testes não tem nenhuma alíquota de referência carregada, e a produção ainda não foi medida.</p>
+  <p class="lead">Todos os números deste relatório vêm da base de testes. Nela, o add-on criou seus campos em 159 tabelas e mantém 224 tabelas próprias com dados, mas a tabela de alíquotas de referência está vazia e 1.803 códigos de imposto já foram usados em documentos. Antes de qualquer alteração, o mesmo roteiro precisa rodar na produção.</p>
+
+  <div class="fichas">
+    <div class="ficha"><div class="rotulo">Notas de saída</div><div class="valor">92.183</div><div class="detalhe">base de testes</div></div>
+    <div class="ficha"><div class="rotulo">Linhas de imposto</div><div class="valor">2.638.706</div><div class="detalhe">classificação na linha vazia, como se esperava</div></div>
+    <div class="ficha"><div class="rotulo">Códigos de imposto usados</div><div class="valor">1.803</div><div class="detalhe">20 deles com 9 alíquotas distintas</div></div>
+    <div class="ficha"><div class="rotulo">Linhas na tabela de alíquotas de referência</div><div class="valor">0</div><div class="detalhe">tabela do add-on; nada para 2027</div></div>
+  </div>
+
+<div class="regua" role="img" aria-label="De 09/12/2026 a 01/01/2027 há 23 dias: o de hoje, 15 dias úteis de trabalho e 7 dias de fim de semana ou feriado. O prazo do Senado para fixar a alíquota da CBS termina em 22/12.">
+    <div class="leg" aria-hidden="true"><span><b>09/12/2026</b> · hoje</span><span>15 dias úteis de trabalho até a virada</span><span><b>01/01/2027</b> · CBS plena</span></div>
+    <div class="trilho" aria-hidden="true">
+      <span class="dia hoje" style="--i:0"></span>
+      <span class="dia" style="--i:1"></span>
+      <span class="dia" style="--i:2"></span>
+      <span class="dia folga" style="--i:3"></span>
+      <span class="dia folga" style="--i:4"></span>
+      <span class="dia" style="--i:5"></span>
+      <span class="dia" style="--i:6"></span>
+      <span class="dia" style="--i:7"></span>
+      <span class="dia" style="--i:8"></span>
+      <span class="dia" style="--i:9"></span>
+      <span class="dia folga" style="--i:10"></span>
+      <span class="dia folga" style="--i:11"></span>
+      <span class="dia" style="--i:12"></span>
+      <span class="dia" style="--i:13"></span>
+      <span class="dia" style="--i:14"></span>
+      <span class="dia" style="--i:15"></span>
+      <span class="dia folga" style="--i:16"></span>
+      <span class="dia folga" style="--i:17"></span>
+      <span class="dia folga" style="--i:18"></span>
+      <span class="dia" style="--i:19"></span>
+      <span class="dia" style="--i:20"></span>
+      <span class="dia" style="--i:21"></span>
+      <span class="dia" style="--i:22"></span>
+      <span class="marca hoje"></span><span class="marca senado"></span><span class="marca fim"></span>
+    </div>
+    <div class="prazo" aria-hidden="true"><span><b>22/12</b>prazo do Senado para a alíquota da CBS</span></div>
+    <div class="dias" aria-hidden="true"><span><i class="d-hoje"></i>hoje</span><span><i class="d-util"></i>15 dias úteis</span><span><i class="d-folga"></i>7 dias de fim de semana ou feriado</span></div>
+  </div>
+
+  
+
+  <nav class="sumario" aria-label="Sumário">
+    <a href="#resumo">Resumo</a>
+    <a href="#medido">O que foi medido</a>
+    <a href="#atencao">O que precisa de atenção</a>
+    <a href="#descricao">Descrição × alíquota</a>
+    <a href="#fazer">O que fazer até a virada</a>
+    <a href="#esforco">Esforço por frente</a>
+    <a href="#addons">Skill × Invent</a>
+    <a href="#automatizar">Automatizar ou não</a>
+    <a href="#receita">O que a Receita definiu</a>
+    <a href="#videos">Os dois vídeos</a>
+    <a href="#metodo">Método e pendências</a>
+  </nav>
+</header>
+
+<main class="page">
+
+<section class="bloco" id="resumo">
+  <aside><div><span class="carimbo c-med">Medido na base de testes</span><div class="fonte">Consultas somente leitura em 09/12/2026, executadas pelo consultor no SSMS. A produção não foi medida.</div></div></aside>
+  <div>
+    <h2>Em resumo</h2>
+    <ul>
+      <li><strong>O add-on está instalado e gravando:</strong> 224 tabelas próprias com dados e campos da reforma em 159 tabelas, tudo na base de testes.</li>
+      <li><strong>Nada está carregado para 2027:</strong> a tabela de alíquotas de referência do add-on tem 0 linhas.</li>
+      <li><strong>1.803 códigos de imposto já foram usados em documentos.</strong> É esse o universo a revisar, e não o cadastro inteiro.</li>
+      <li><strong>O erro relatado pelo consultor tem correspondente aqui:</strong> nomes que citam uma alíquota e um total que é a soma de outras linhas; 20 códigos com 9 alíquotas distintas.</li>
+      <li><strong>O campo de classificação na linha do documento estar vazio não é achado.</strong> O que vale é o cadastro do código de imposto, que não foi medido.</li>
+      <li><strong>A produção não foi medida e nenhum XML autorizado foi aberto.</strong> Antes de qualquer decisão de valor, o roteiro precisa rodar na produção.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" id="medido">
+  <aside><div><span class="carimbo c-med">Medido na base de testes</span><div class="fonte">Base de testes (ZTesteMservice), 09/12/2026. T-SQL somente leitura, executado pelo consultor no SSMS.</div></div></aside>
+  <div>
+    <h2>O que foi medido</h2>
+    <p>Todos os números desta tabela vêm da base de testes. Nenhum deles descreve a produção.</p>
+    <div class="tabela"><table>
+      <thead><tr><th>Item</th><th>Medição</th><th>Leitura</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Notas de saída</strong> (<code>OINV</code>)</td><td class="num">92.183</td><td>É o volume de documentos que existe na base de testes. Não é o que a empresa emitiu.</td></tr>
+        <tr><td><strong>Linhas de imposto</strong> (<code>TAX1</code>)</td><td class="num">2.638.706</td><td>É a tabela onde as alíquotas emitidas foram lidas. Cada linha guarda um imposto de uma linha de documento.</td></tr>
+        <tr><td><strong>Códigos de imposto distintos usados</strong></td><td class="num">1.803</td><td>É o universo a revisar. Não é o cadastro inteiro.</td></tr>
+        <tr><td><strong>Linhas na tabela de alíquotas</strong> (<code>OSTA</code>)</td><td class="num">1.171</td><td>São linhas de alíquota, não códigos. Não foi conferido se correspondem um a um aos códigos.</td></tr>
+        <tr><td><strong>Tabelas próprias do add-on</strong> (<code>@SKILL_*</code>)</td><td class="num">224 com dados · 493 vazias</td><td>As 224 tabelas com dados somam 857.351 linhas. O add-on está instalado e gravando.</td></tr>
+        <tr><td><strong>Tabelas com campos da reforma do add-on</strong></td><td class="num">159</td><td>Os campos <code>U_Sk*</code> e <code>U_SKILL_*</code> existem nas tabelas de documento e de item, entre outras.</td></tr>
+        <tr><td><strong>Classificação na linha do documento</strong> (<code>TAX1.U_SkCTrib</code> e <code>U_SkCTribR</code>)</td><td class="num">0 de 2.638.706</td><td>Era esperado que estivesse vazio nos documentos mais antigos. Não é achado. A classificação fica no cadastro do código de imposto, que não foi medido.</td></tr>
+        <tr><td><strong>Data de validade na linha</strong> (<code>TAX1.ValueDate</code>)</td><td class="num">100% nulo</td><td>A linha de imposto não registra qual validade foi aplicada. Por isso, o teste de validade por data tem de ser feito emitindo documentos. Não é defeito.</td></tr>
+        <tr><td><strong>Tabela de alíquotas de referência do add-on</strong> (<code>@SKILL_IBPT_ALIQ</code>)</td><td class="num">0 linhas</td><td>Nada está carregado para 2027 na base de testes.</td></tr>
+        <tr><td><strong>Colunas do add-on no cadastro de alíquotas</strong> (<code>OSTA</code>)</td><td class="num">11 colunas <code>U_Sk*</code></td><td>Incluem <code>U_SkCTrib</code>. Quantas estão preenchidas não foi medido: os blocos 11.1 a 11.3 não retornaram resultado.</td></tr>
+        <tr><td><strong>Classificação no documento e no item</strong> (<code>U_SKILL_CTIBSCBS</code>)</td><td>Existe</td><td>O campo existe nas tabelas de linha de documento (<code>*_1</code>) e no cadastro de item (<code>SITM</code>/<code>UITM</code>). O preenchimento não foi medido.</td></tr>
+        <tr><td><strong>Campos de usuário no cadastro de item</strong> (<code>OITM</code>)</td><td class="num">277</td><td>Mostra o tamanho da personalização do cadastro de item. Não é achado.</td></tr>
+        <tr><td><strong>Códigos mais usados com final R</strong></td><td class="num"><code>5102014R</code> 32.764<br><code>2102030R</code> 25.296<br><code>1102009R</code> 23.716<br><code>6102013R</code> 20.360</td><td>Linhas de imposto de cada código. O sufixo R não diz o que o código calcula.</td></tr>
+        <tr><td><strong>Códigos com 9 alíquotas distintas para o mesmo tipo de imposto</strong></td><td class="num">20 códigos</td><td>Exemplo: <code>6108068R</code>, 3.757 linhas, de 0% a 12%. Pode ser legítimo, se a operação muda de uma linha para outra. Tem de ser explicado pelo responsável fiscal.</td></tr>
+        <tr><td><strong>Acesso ao servidor</strong> (portas 1433 e 1434)</td><td>Sem resposta</td><td>De fora da rede do cliente, em 09/12/2026, as portas do SQL Server não responderam. O consultor executa os scripts no SSMS.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="menor">Os blocos 11.5 a 11.8 (alíquota por tipo de imposto e códigos nunca emitidos) também não retornaram resultado e não entram nesta tabela.</p>
+  </div>
+</section>
+
+<section class="bloco" id="atencao">
+  <aside><div><span class="carimbo c-med">Medido na base de testes</span><div class="fonte">Base de testes, 09/12/2026. Cada linha lembra o que foi medido e o que fica para a produção.</div></div></aside>
+  <div>
+    <h2>O que precisa de atenção</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Prioridade</th><th>Achado</th><th>O que foi medido</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p-alto">Medir</span></td><td><strong>A produção não foi medida</strong></td><td>Tudo o que este relatório mostra vem da base de testes. O roteiro <code>diagnostico-mservice.sql</code> (blocos 9 a 11), já executado na base de testes, está pronto para o SSMS da produção.</td></tr>
+        <tr><td><span class="pill p-alto">Fazer</span></td><td><strong>Nenhuma alíquota de referência carregada</strong></td><td><code>@SKILL_IBPT_ALIQ</code> com 0 linhas na base de testes.</td></tr>
+        <tr><td><span class="pill p-medio">Explicar</span></td><td><strong>Nome do código não diz o que o código calcula</strong></td><td><code>ST0000DF</code>, <code>1800DF</code> e <code>2102000R</code>, detalhados na seção seguinte, e os 20 códigos com 9 alíquotas distintas.</td></tr>
+        <tr><td><span class="pill p-medio">Fazer</span></td><td><strong>Revisar os códigos usados</strong></td><td>1.803 códigos usados em documentos. A revisão é por código, no cadastro.</td></tr>
+        <tr><td><span class="pill p-medio">Medir</span></td><td><strong>Preenchimento do cadastro</strong></td><td><code>OSTA.U_SkCTrib</code> e os demais campos do add-on não foram medidos (blocos 11.1 a 11.3 sem resultado).</td></tr>
+        <tr><td><span class="pill p-medio">Medir</span></td><td><strong>Cadastros que a nota precisa</strong></td><td>IE e UF do parceiro, CNAE e NCM do item não foram medidos.</td></tr>
+        <tr><td><span class="pill p-medio">Testar</span></td><td><strong>XML autorizado</strong></td><td>Nenhum XML autorizado foi aberto.</td></tr>
+        <tr><td><span class="pill p-alto">Decidir</span></td><td><strong>Código atual com validade ou código novo</strong></td><td>Decisão da consultoria com o cliente. Os dois caminhos estão descritos no passo 5.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="aviso crit">
+      <div class="tit">Tudo isto vem da base de testes</div>
+      <p>A base de testes prova o que existe no ambiente e o tamanho do cadastro. Não prova o que a empresa emitiu nem o que emitiu errado. O mesmo roteiro (blocos 9 a 11), já executado na base de testes, precisa ser executado na produção pelo consultor, no SSMS, antes de qualquer decisão de valor.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="descricao">
+  <aside><div><p><span class="carimbo c-relato">Relato</span></p><span class="carimbo c-med">Medido na base de testes</span><div class="fonte">Códigos usados em documentos. Nome do cadastro contra o total do código e as alíquotas emitidas.</div></div></aside>
+  <div>
+    <h2>Descrição do código × alíquota calculada</h2>
+    <div class="aviso rel">
+      <div class="tit">O que o consultor relatou em 07/12/2026</div>
+      <blockquote>“Foi um erro que deu porque eu fiz na mão. Na descrição do código de imposto foi descrita uma alíquota, só que dentro do código a alíquota era outra. Saíram umas cinco ou seis notas com o código errado, porque quem escolheu olhou pela descrição e não conferiu as alíquotas de dentro. Se a análise pedir para conferir se a descrição bate com a alíquota de dentro do código, ajuda a não ter esse erro. Não só aqui, para todos os clientes.”</blockquote>
+    </div>
+    <p>A conferência compara o nome de cada código com o total que o cadastro dele aponta e com as alíquotas que ele efetivamente emitiu nos documentos, bloco a bloco. Os três exemplos abaixo são os códigos mais usados da base de testes.</p>
+    <div class="tabela"><table>
+      <thead><tr><th>Código</th><th>Nome no cadastro</th><th class="num">Total do cadastro</th><th class="num">Linhas emitidas</th><th>Alíquotas emitidas</th><th>Leitura</th></tr></thead>
+      <tbody>
+        <tr><td><code class="num">ST0000DF</code></td><td>SAIDA - ICMS ST 0% COM DESPESAS FEDERAIS</td><td class="num">5,93</td><td class="num">399.438</td><td>De 0% a 18%, 7 valores</td><td>O nome promete 0%, o cadastro aponta 5,93 e o código emitiu até 18%. É o mais usado da base.</td></tr>
+        <tr><td><code class="num">1800DF</code></td><td>ICMS 18% - IPI Isento c/ Despesas Federias</td><td class="num">23,93</td><td class="num">89.898</td><td>De 0% a 18%, 7 valores</td><td>O nome diz 18% e o total do cadastro é 23,93: o código soma outras linhas de imposto. O nome não avisa isso.</td></tr>
+        <tr><td><code class="num">2102000R</code></td><td>ICMS-IS | IPI-IS CST02| CBS-0,9| IBSUF-0,1</td><td class="num">1,00</td><td class="num">18.516</td><td>De 0% a 0,9%, 3 valores</td><td>Aqui o nome bate: 0,9 de CBS mais 0,1 de IBS-UF somam o total de 1,00 do cadastro.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="menor">Os nomes estão transcritos como estão gravados no cadastro, inclusive a grafia “Despesas Federias”. Total do cadastro é o campo de taxa do código; linhas e alíquotas emitidas vêm das linhas de imposto dos documentos.</p>
+
+    <h3>O exemplo mais eloquente</h3>
+    <div class="quadro">
+      <div class="qcab"><span>Código <b>6108068R</b></span><span>3.757 linhas de imposto</span></div>
+      <div class="qcorpo">
+        <div class="qcol">
+          <div class="rotulo">Nome e total no cadastro</div>
+          <p>Não conferidos neste diagnóstico.</p>
+        </div>
+        <div class="qcol">
+          <div class="rotulo">O que foi emitido</div>
+          <p>9 alíquotas distintas para o mesmo tipo de imposto, de 0% a 12%. Pode ser correto, se a operação muda de uma linha para outra. É o tipo de código para o qual escolher pelo nome não basta.</p>
+        </div>
+      </div>
+    </div>
+    <p>Em 2026 as diferenças são pequenas. Em 2027, com a CBS na casa de dois dígitos, a mesma confusão deixa de ser detalhe.</p>
+
+    <h3>O que a conferência não cobre</h3>
+    <ul>
+      <li>Compara o nome com o total do código e com as alíquotas gravadas nas linhas de imposto. Não abre o XML.</li>
+      <li>Não avalia se o CST ou a classificação tributária estão certos.</li>
+      <li>Abrange só os exemplos conferidos. Os 1.803 códigos usados não foram conferidos um a um.</li>
+      <li>O preenchimento dos campos de classificação no cadastro do código de imposto não foi medido.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" id="fazer">
+  <aside><div><span class="carimbo c-pend">A fazer</span><div class="fonte">Ordem por dependência. O escopo de cada passo vem do que foi medido na base de testes.</div></div></aside>
+  <div>
+    <h2>O que fazer até 01/01/2027</h2>
+    <ol class="passos">
+      <li><span class="t">Medir a produção</span>
+        <p>Executar o mesmo script somente leitura na base de produção, no SSMS, e comparar o resultado com os números deste relatório. O roteiro está no arquivo <code>diagnostico-mservice.sql</code>: a parte A é o que já rodou na base de testes, a parte B são os blocos 11.1 a 11.8 que ainda não retornaram resultado.</p></li>
+      <li><span class="t">Obter da contabilidade as regras de 2027</span>
+        <p>Cinco respostas: o regime de cada CNPJ (Simples Nacional ou não); a alíquota da CBS a usar; o CST e a classificação tributária (<code>cClassTrib</code>) de cada tipo de operação e de produto, lembrando que muitas empresas usaram só a classificação padrão em 2026; como tratar a devolução de uma nota de 2026 recebida em 2027; e como contabilizar a CBS.</p></li>
+      <li><span class="t">Abrir um XML autorizado recente</span>
+        <p>Conferir se saem os grupos de CBS e de IBS e a classificação tributária (<code>cClassTrib</code>).</p></li>
+      <li><span class="t">Confirmar com a Skill o caminho de aplicação em massa</span>
+        <p>Como criar e atualizar códigos de imposto e a determinação de código de imposto neste ambiente (Business One 9.2 sobre SQL Server, sem Service Layer), e se a versão instalada atende ao leiaute de 2027.</p></li>
+      <li><span class="t">Decidir entre dois caminhos para os códigos</span>
+        <p><strong>Manter os códigos atuais</strong> e dar validade à nova configuração a partir de 01/01/2027. A determinação de código de imposto não muda, mas uma devolução de nota de 2026 não pode ser copiada da nota original e os pedidos em aberto têm de ser atualizados um a um.</p>
+        <p><strong>Criar códigos novos.</strong> As devoluções continuam funcionando e tudo pode ser preparado com antecedência, mas a determinação de código de imposto tem de apontar para os códigos novos na virada do ano.</p>
+        <p>Em qualquer caminho, testar numa cópia da base antes da produção.</p></li>
+      <li><span class="t">Carregar as alíquotas de 2027 e revisar os códigos usados</span>
+        <p>Preencher a tabela de alíquotas de referência do add-on (0 linhas hoje na base de testes), zerar PIS e COFINS com validade, atribuir as alíquotas de CBS e IBS e revisar os 1.803 códigos usados (descrição e classificação), com aprovação de cada código pelo responsável fiscal do cliente.</p></li>
+      <li><span class="t">Resolver a fórmula do ICMS</span>
+        <p>Somente se o estado incluir IBS e CBS na base do ICMS. A fórmula tem de ser montada e testada: a atual desconta ICMS, PIS e COFINS da base da CBS, e PIS e COFINS terminam em 2027. Confirmar a regra do estado com a contabilidade.</p></li>
+      <li><span class="t">Homologar e fazer a virada</span>
+        <p>Emitir documentos de teste (venda, devolução de uma nota de 2026 e conversão de um pedido aberto em 2026) e ler o XML. Trocar a marcação de “incluso no preço” da CBS só quando a empresa parar de emitir, no fim do ano. Definir o que acontece com os pedidos em aberto e conferir o primeiro lote de janeiro contra a contabilidade.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloco" id="esforco">
+  <aside><div><span class="carimbo c-med">Escopo medido</span><div class="fonte">Tamanho é a grandeza do que foi medido na base de testes. Não é estimativa de horas.</div></div></aside>
+  <div>
+    <h2>Esforço por frente</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Frente</th><th>Escopo medido</th><th>Tamanho</th><th>Depende de</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Medir a produção</strong></td><td>1 roteiro, blocos 9 a 11</td><td><span class="pill p-baixo">Baixo</span></td><td>Consultor com acesso ao SSMS da produção</td></tr>
+        <tr><td><strong>Regras de 2027</strong></td><td>5 respostas a obter (passo 2)</td><td><span class="pill p-medio">Decisão</span></td><td>Contabilidade e fiscal do cliente</td></tr>
+        <tr><td><strong>XML autorizado</strong></td><td>1 documento</td><td><span class="pill p-baixo">Baixo</span></td><td>Emissão de teste ou produção</td></tr>
+        <tr><td><strong>Caminho de aplicação</strong></td><td>1 resposta do fornecedor do add-on</td><td><span class="pill p-nao">A confirmar</span></td><td>Skill</td></tr>
+        <tr><td><strong>Alíquotas de 2027</strong></td><td>1 tabela de alíquotas de referência, hoje com 0 linhas</td><td><span class="pill p-baixo">Baixo</span></td><td>Regras de 2027</td></tr>
+        <tr><td><strong>Revisão dos códigos usados</strong></td><td>1.803 códigos na base de testes</td><td><span class="pill p-alto">Alto</span></td><td>Medir a produção; decisão do passo 5</td></tr>
+        <tr><td><strong>Cadastro de classificação</strong></td><td>11 campos por linha de alíquota, preenchimento não medido</td><td><span class="pill p-nao">A confirmar</span></td><td>Medir a produção</td></tr>
+        <tr><td><strong>Fórmula do ICMS</strong></td><td>1 fórmula</td><td><span class="pill p-medio">Médio se mudar</span></td><td>Regra do estado sobre a base do ICMS</td></tr>
+        <tr><td><strong>Homologação e virada</strong></td><td>3 emissões de teste, 1 marcação, pedidos em aberto</td><td><span class="pill p-medio">Médio</span></td><td>Demais frentes</td></tr>
+      </tbody>
+    </table></div>
+    <p class="menor">Tamanho é a grandeza do que foi medido. Não é estimativa de horas. Horas só depois de medir a produção e de o fornecedor confirmar o caminho de aplicação.</p>
+  </div>
+</section>
+
+<section class="bloco" id="addons">
+  <aside><div><p><span class="carimbo c-med">Medido</span></p><span class="carimbo c-pend">A confirmar</span><div class="fonte">Skill: base de testes da MService e guia do parceiro. Invent: produção da Casa do Produtor.</div></div></aside>
+  <div>
+    <h2>Skill × Invent</h2>
+    <p>Os dois add-ons resolvem o mesmo problema de formas diferentes. A configuração de um cliente não se copia para o outro.</p>
+    <div class="tabela"><table>
+      <thead><tr><th></th><th class="alvo">Skill (Triple One) · este cliente</th><th>Invent (Tax Plus) · Casa do Produtor</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Classificação tributária</strong></td><td class="alvo">Em campo do cadastro do código de imposto (<code>OSTA.U_SkCTrib</code>), copiado para a linha do documento na emissão.</td><td>Em tabelas do próprio add-on: 11 CST e 90 linhas que combinam CST com tipo de alíquota.</td></tr>
+        <tr><td><strong>Alíquotas da reforma</strong></td><td class="alvo">Tabela de alíquotas de referência do add-on (<code>@SKILL_IBPT_ALIQ</code>).</td><td>Tabela de alíquota padrão com 5 linhas por tipo de alíquota, cada uma com validade.</td></tr>
+        <tr><td><strong>Tipos de imposto</strong></td><td class="alvo">Cria categorias e tipos próprios (<code>SKILL-CBS</code>, <code>SKILL-IBS</code>, <code>SKILL-IS</code>) e grava os valores em campos próprios.</td><td>Usa os tipos do próprio Business One: CBS, IBS estadual, IBS municipal e Imposto Seletivo, cada um com uma fórmula.</td></tr>
+        <tr><td><strong>Campos criados</strong></td><td class="alvo">Campos <code>U_Sk*</code> e <code>U_SKILL_*</code>, e tabelas <code>@SKILL_*</code>: 224 com dados e 493 vazias na base de testes.</td><td>Campos de usuário com o prefixo <code>U_TX_</code> nas tabelas de documento e de item.</td></tr>
+        <tr><td><strong>Campo de classificação na linha</strong></td><td class="alvo"><code>U_SkCTrib</code> e <code>U_SkCTribR</code>. Vazios em todas as linhas; também não é achado por si só.</td><td><code>U_TX_cclasstr</code>. Vazio em praticamente todas as linhas; não é achado.</td></tr>
+        <tr><td><strong>Nome dos códigos com CBS</strong></td><td class="alvo">“CBS-0,9 | IBSUF-0,1” no exemplo medido, na ordem correta.</td><td>“IBS-0,9 | CBS-0,1” em 34 códigos, com os valores trocados.</td></tr>
+        <tr><td><strong>Versão</strong></td><td class="alvo">O guia do parceiro pede Business One 9.3 e add-on PL284 ou superior. A base de testes está no 9.2.</td><td>Produção no Business One 10.0.</td></tr>
+        <tr><td><strong>Como automatizar</strong></td><td class="alvo">SQL Server 2008 R2 sem Service Layer: o caminho é script executado no SSMS.</td><td>Banco HANA. O Business One 10.0 traz Service Layer, que não foi testada neste cliente.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="menor">No Brasil o cálculo dos impostos é feito pelo add-on fiscal (Invent Tax Plus ou Skill Triple One), e não pela versão do Business One.</p>
+  </div>
+</section>
+
+<section class="bloco" id="automatizar">
+  <aside><div><span class="carimbo c-oficial">Avaliação</span><div class="fonte">Baseada no que rodou na base de testes e no que o banco permite provar.</div></div></aside>
+  <div>
+    <h2>O que vale a pena automatizar</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Tarefa</th><th>Vale?</th><th>Motivo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Medir a base com o roteiro de consulta</strong></td><td><span class="pill p-baixo">Vale</span></td><td>Rodou em minutos na base de testes e é o mesmo roteiro para cada cliente.</td></tr>
+        <tr><td><strong>Conferir descrição × alíquota em todos os códigos usados</strong></td><td><span class="pill p-baixo">Vale</span></td><td>É a checagem pedida pelo consultor, repetível em cada cliente.</td></tr>
+        <tr><td><strong>Gerar o plano de alteração</strong> (valor atual e valor proposto, código a código)</td><td><span class="pill p-baixo">Vale</span></td><td>1.803 códigos na base de testes: cada linha precisa de rastro para a revisão humana.</td></tr>
+        <tr><td><strong>Auditar 2027 todo mês</strong></td><td><span class="pill p-baixo">Vale</span></td><td>Trabalho repetitivo que depende de consulta ao banco.</td></tr>
+        <tr><td><strong>Aplicar a virada direto no banco sem o teste em cópia e sem o XML</strong></td><td><span class="pill p-nao">Não vale</span></td><td>Automatizar antes de saber como o add-on lê a configuração automatiza o erro.</td></tr>
+        <tr><td><strong>Aplicar em massa pelos campos do add-on sem confirmação da Skill</strong></td><td><span class="pill p-nao">Não vale</span></td><td>O canal de aplicação em massa nesta versão não foi confirmado com o fornecedor.</td></tr>
+        <tr><td><strong>Descobrir a classificação tributária pelas linhas dos documentos</strong></td><td><span class="pill p-nao">Não vale</span></td><td>O campo da linha vem vazio. A resposta está no cadastro do código e no XML.</td></tr>
+        <tr><td><strong>Decidir regra fiscal</strong> (regime, CST, classificação, base do ICMS)</td><td><span class="pill p-nao">Não vale</span></td><td>É decisão da contabilidade.</td></tr>
+        <tr><td><strong>Simulador de carga tributária</strong></td><td><span class="pill p-nao">Não vale</span></td><td>Já existem o da Invent e a calculadora da Receita.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Neste cliente a automação medida foi o script executado pelo consultor no SSMS. As portas do SQL Server (1433 e 1434) não responderam de fora da rede do cliente em 09/12/2026, e o ambiente não tem Service Layer. A criação de códigos por integração depende de o fornecedor confirmar o caminho suportado.</p>
+  </div>
+</section>
+
+<section class="bloco" id="receita">
+  <aside><div><span class="carimbo c-oficial">Fonte oficial</span><div class="fonte">Textos conferidos em 09/12/2026: Lei Complementar 214/2025, cronograma e notícia da Receita Federal, Agência Senado e imprensa do dia.</div></div></aside>
+  <div>
+    <h2>O que a Receita já definiu para 2027</h2>
+    <h3>Alíquotas</h3>
+    <ul>
+      <li><strong>CBS:</strong> a alíquota de referência fixada pelo Senado, <strong>reduzida em 0,1 ponto percentual</strong> (art. 347).</li>
+      <li><strong>IBS:</strong> 0,05% para o estado e 0,05% para o município em 2027 e 2028 (art. 344).</li>
+      <li><strong>Alíquota de referência:</strong> o Senado tinha prazo até 31 de outubro de 2026. Passado 22 de dezembro sem resolução, vale a alíquota calculada pelo TCU. Uma alíquota fixada depois dessa data passa a valer no início do segundo mês seguinte ao da fixação (art. 349, §§ 1º e 2º).</li>
+      <li><strong>Andamento em 09/12/2026:</strong> o TCU calculou 11,3%. O relator, senador Eduardo Braga, propôs 10,5% de alíquota de referência, e a votação na comissão estava marcada para as 12h deste dia. O resultado da votação não foi conferido para este relatório.</li>
+    </ul>
+    <div class="aviso">
+      <div class="tit">Cuidado com o número da CBS</div>
+      <p>O vídeo do consultor cadastra a CBS de 2027 em 11,3%, que é o número calculado pelo TCU para a alíquota de referência. Pela lei, a CBS de 2027 é essa alíquota menos 0,1 ponto percentual: 11,2% se prevalecer o cálculo do TCU, ou 10,4% se o Senado aprovar os 10,5% propostos pelo relator. O número a cadastrar no sistema deve vir da resolução do Senado e da contabilidade.</p>
+    </div>
+    <h3>Documentos fiscais</h3>
+    <ul>
+      <li><strong>03/08/2026:</strong> NF-e e NFC-e passam a exigir o destaque de CBS e IBS.</li>
+      <li><strong>01/01/2027:</strong> entram NFS-e em várias hipóteses, a Declaração de Regimes Especiais transacional, a Duimp e a NF-e de importação.</li>
+      <li><strong>15/02/2027:</strong> Declaração de Regimes Especiais mensal.</li>
+      <li><strong>01/03/2027:</strong> Simples Nacional, demais hipóteses (NF-e, NFC-e, CT-e e NFS-e).</li>
+    </ul>
+    <p class="menor">Cronograma da Receita Federal (Ato Conjunto RFB/CGIBS nº 4/2026, alterado pelo nº 7/2026).</p>
+    <h3>Nota técnica de dezembro</h3>
+    <ul>
+      <li>Em 04/12/2026 a Receita anunciou uma nota técnica que amplia as exceções para devoluções, notas de crédito e de débito e documentos de operações anteriores à vigência da CBS e do IBS, e cria tolerâncias para pequenas diferenças de cálculo. A versão da nota não foi informada na notícia. Interessa diretamente à devolução de nota de 2026 recebida em 2027.</li>
+      <li>No texto da NT 2025.002 consultado, continuam as regras que rejeitam a NF-e sem o grupo do PIS (rejeição 745) e sem o grupo da COFINS (rejeição 748), com tolerância de R$ 0,01 para mais ou para menos. Se isso muda em 2027 não está confirmado. Por isso, o parâmetro do add-on para deixar de gerar esses grupos precisa ser validado em emissão de teste.</li>
+      <li>Em 2026, o IBS e a CBS recolhidos são compensados com PIS e COFINS (art. 348). As alíquotas de teste não se aplicam às operações de optantes do Simples Nacional (art. 348, III, “c”).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" id="videos">
+  <aside><div><span class="carimbo c-relato">Terceiros</span><div class="fonte">Transcrições dos dois vídeos, lidas em 09/12/2026.</div></div></aside>
+  <div>
+    <h2>Os dois vídeos</h2>
+    <h3>Vídeo 1 — Simulador da Reforma Tributária (Invent, 23/04/2025)</h3>
+    <p><a href="https://www.youtube.com/watch?v=St7qgo3c8fk">youtube.com/watch?v=St7qgo3c8fk</a>. É um webinar da Invent, e não da SAP.</p>
+    <ul>
+      <li>Apresenta o simulador da empresa, que roda na nuvem e lê SPED Fiscal, SPED de Contribuições, SPED Contábil e os XML das notas. Calcula o efeito da reforma na carga de tributos de cada CNPJ e permite abrir o resultado por fornecedor e por item.</li>
+      <li><strong>Serve para</strong> mostrar ao cliente o impacto no faturamento. <strong>Não serve para</strong> decidir cadastro no SAP: foi gravado antes da LC 214/2025 e das notas técnicas de 2026.</li>
+    </ul>
+    <h3>Vídeo 2 — alterar o código atual ou criar um novo (consultor independente, 07/12/2026)</h3>
+    <p><a href="https://youtu.be/E1PL5kfQ8OM">youtu.be/E1PL5kfQ8OM</a>. Usa o add-on da Invent, mas não é material oficial da Invent.</p>
+    <ul>
+      <li>Mostra dois caminhos: dar validade a partir de 01/01/2027 no código atual, ou criar um código novo só para 2027. No primeiro, o ponto de atenção são as devoluções; no segundo, é ajustar a determinação de código para apontar para o novo.</li>
+      <li>Os conselhos que se aplicam aqui: zerar PIS e COFINS com validade; desligar a marcação de “incluso no preço” da CBS, que passa a ser cobrada fora do preço; evitar documentos abertos atravessando a virada; revisar a classificação tributária; e refazer a fórmula do ICMS se o estado incluir IBS e CBS na base dele.</li>
+      <li><strong>Correção:</strong> o vídeo usa 11,3% para a CBS de 2027. Pela lei, é a alíquota de referência menos 0,1 ponto percentual.</li>
+    </ul>
+    <h3>Skill</h3>
+    <p>Não foi localizado material público com demonstração da Skill. O que se sabe dela vem do guia do parceiro e do banco da Mservice.</p>
+  </div>
+</section>
+
+<section class="bloco" id="metodo">
+  <aside><div><span class="carimbo c-med">Método</span><div class="fonte">Medição executada pelo consultor no SSMS, em 09/12/2026.</div></div></aside>
+  <div>
+    <h2>Método, fontes e o que não foi medido</h2>
+    <h3>Como os números foram obtidos</h3>
+    <ul>
+      <li>Consultas T-SQL somente leitura, em 09/12/2026, nos blocos 9, 10 e 11, executadas pelo consultor no SSMS contra a base de testes (<code>ZTesteMservice</code>). A produção não foi medida.</li>
+      <li>O roteiro consolidado dessas consultas está em <code>diagnostico-mservice.sql</code>, na mesma pasta deste relatório: parte A com os blocos que rodaram, parte B com os que ainda não retornaram resultado. É para colar no SSMS com Resultados para Texto.</li>
+      <li>Os blocos 11.1 a 11.3 e 11.5 a 11.8 não retornaram resultado. O que eles mediriam aparece na lista abaixo.</li>
+      <li>Os números consolidados também estão no relatório anterior da MService (<code>relatorio-reforma-mservice.html</code>), que este relatório substitui.</li>
+      <li>O guia do parceiro pede Business One 9.3 e PL284 ou superior. A base de testes está no 9.2. A consultoria confirmou que a versão instalada do Triple One tem as opções da reforma tributária. O que não foi medido: se o módulo emite corretamente neste ambiente (teste de emissão) e qual é a versão da produção.</li>
+      <li>Como o add-on trabalha, segundo o guia do parceiro e confirmado pela consultoria: o módulo “Reforma Tributária” do Triple One cria categorias e tipos de imposto próprios (<code>SKILL-CBS</code>, <code>SKILL-IBS</code>, <code>SKILL-IS</code>; tipos <code>CBS</code>, <code>IBSUF</code>, <code>IBSMun</code>, <code>IS</code>) e guarda a classificação tributária em campos próprios, não nos campos nativos do SAP: no cadastro do código de imposto (<code>OSTA</code>/<code>OSTC</code>), copiada para a linha do documento na emissão. A classificação é fixada no cadastro de cada código de imposto; não é editada linha a linha nos documentos. Um cadastro errado se repete em todos os documentos que usam aquele código.</li>
+    </ul>
+    <h3>O que não foi medido</h3>
+    <ul>
+      <li>A produção.</li>
+      <li>XML autorizado: se sai com os grupos de CBS e de IBS e com a classificação tributária.</li>
+      <li>O preenchimento dos campos do add-on no cadastro do código de imposto.</li>
+      <li>Os dados do cadastro de parceiro (IE, UF, CNAE) e a NCM dos itens.</li>
+      <li>Se o módulo da reforma do add-on emite corretamente neste ambiente, e qual é a versão do add-on na produção.</li>
+      <li>A alíquota definitiva da CBS de 2027 e o resultado da votação do Senado de 09/12/2026: o relator propôs 10,5% de alíquota de referência, e o resultado não foi conferido.</li>
+      <li>Se os grupos de PIS e COFINS continuam obrigatórios no XML em 2027.</li>
+    </ul>
+    <h3>Dois pontos da reunião com a consultoria, sem confirmação oficial</h3>
+    <p>Na reunião foi mencionado um pedido de adiamento do início por 90 dias. Não foi conferido nenhum ato oficial que o confirme, por isso este relatório trabalha com 01/01/2027.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape page">
+  <p><strong>Fontes oficiais:</strong> <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm">Lei Complementar 214/2025</a> (arts. 344, 347, 348 e 349) · <a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria/cronograma">cronograma da Receita Federal</a> · <a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/nota-tecnica-amplia-flexibilidade-para-implementacao-da-reforma-tributaria">notícia da Receita de 04/12/2026</a> · <a href="https://www12.senado.leg.br/noticias/materias/2026/12/08/reforma-tributaria-cae-adia-analise-da-aliquota-da-cbs-para-quarta">Agência Senado de 08/12/2026</a> · <a href="https://exame.com/economia/reforma-tributaria-relator-propoe-aliquota-da-cbs-de-105/">Exame de 09/12/2026</a> · Nota Técnica 2025.002-RTC · base de conhecimento Invent 608393 · SAP KBA 3806621.</p>
+  <p><strong>Material de terceiros citado:</strong> webinar da Invent de 23/04/2025 e demonstração de consultor independente de 07/12/2026 (vídeos 1 e 2).</p>
+</footer>
+
+</body>
+</html>

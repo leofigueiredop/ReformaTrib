@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reforma Tributária × SAP Business One — Diagnóstico MService</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#16213a; --muted:#5b6478;
+    --line:#e3e7f0; --accent:#0f4c81; --accent2:#1273eb;
+    --ok:#1a7f4b; --okbg:#e5f5ec; --warn:#9a6700; --warnbg:#fdf3d7;
+    --crit:#b42318; --critbg:#fde8e6; --info:#0b5fa5; --infobg:#e8f1fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:linear-gradient(135deg,#0f4c81 0%,#1273eb 100%);color:#fff;
+    border-radius:16px;padding:36px 36px 30px;margin-bottom:28px}
+  header.hero h1{margin:0 0 8px;font-size:28px;letter-spacing:-.3px}
+  header.hero p{margin:4px 0;opacity:.92}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:4px 12px;font-size:12.5px}
+  h2{font-size:21px;margin:40px 0 6px;color:var(--accent);display:flex;align-items:center;gap:10px}
+  h2 .n{background:var(--accent);color:#fff;width:30px;height:30px;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  h3{font-size:16px;margin:22px 0 8px}
+  p.lead{color:var(--muted);margin:6px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin:14px 0;box-shadow:0 1px 2px rgba(22,33,58,.05)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th{background:#eef2f8;text-align:left;padding:9px 12px;font-weight:600;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+  .b-ok{background:var(--okbg);color:var(--ok)} .b-warn{background:var(--warnbg);color:var(--warn)}
+  .b-crit{background:var(--critbg);color:var(--crit)} .b-info{background:var(--infobg);color:var(--info)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+  .step{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent2);
+    border-radius:12px;padding:14px 16px;position:relative}
+  .step .sn{font-size:12px;font-weight:800;color:var(--accent2);letter-spacing:.6px}
+  .step h4{margin:4px 0 6px;font-size:15px}
+  .step p{margin:0;font-size:13px;color:var(--muted)}
+  .tl{border-left:3px solid var(--accent2);margin:14px 0 6px 8px;padding-left:18px}
+  .tl div{margin:0 0 12px;position:relative}
+  .tl div::before{content:"";position:absolute;left:-24.5px;top:6px;width:10px;height:10px;
+    border-radius:50%;background:var(--accent2)}
+  .tl b{display:block}
+  .tl span{color:var(--muted);font-size:13.5px}
+  code{background:#eef2f8;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .rowline{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:6px 0}
+  .arrow{color:var(--accent2);font-weight:800}
+  ul{margin:8px 0;padding-left:22px} li{margin:5px 0}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .tldr{background:#0f2540;color:#e8eef7;border-radius:12px;padding:18px 22px;margin:18px 0}
+  .tldr b{color:#8ec1ff}
+  .tldr .rowline{display:block;margin:10px 0}
+  .alert{background:var(--critbg);border:1px solid #f3c2bd;border-left:5px solid var(--crit);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px;color:#7a1a12}
+  @media print{body{background:#fff}.card,.step,.kpi{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Reforma Tributária × SAP Business One</h1>
+  <p>Diagnóstico medido (somente leitura) + plano de ação até 04/01/2027</p>
+  <p>Cliente: <strong>MService</strong> — base <code style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff">ZTesteMservice</code></p>
+  <div class="meta">
+    <span class="chip">Medição: 09/12/2026</span>
+    <span class="chip">SQL Server 2008 R2 SP1 (10.50.2550) · SAP B1 9.2</span>
+    <span class="chip">Add-on fiscal: Skill / Triple One — UDFs U_Sk_* e U_SKILL_*</span>
+    <span class="chip">Acesso: somente leitura via SSMS</span>
+    <span class="chip">Base de testes</span>
+  </div>
+</header>
+
+<div class="alert">
+  <strong>Escopo desta medição:</strong> tudo abaixo foi lido de <code>ZTesteMservice</code>, a base de testes. Ela prova o que existe e o que está vazio no ambiente, mas <strong>não substitui a medição na empresa de produção</strong> — o mesmo roteiro precisa rodar lá antes de qualquer decisão de valor.
+</div>
+
+<div class="tldr">
+  <div class="rowline"><b>1. A mudança:</b> PIS/Cofins viram CBS; ICMS/ISS viram IBS (UF + município); entra o Imposto Seletivo. 2026 é teste (0,9% + 0,1%), 2027 é cobrança real. O destaque de CBS/IBS já é exigência sistêmica desde ago/2026.</div>
+  <div class="rowline"><b>2. O que foi medido:</b> o add-on criou os campos da reforma em <strong>159 tabelas</strong>, mas eles estão <strong>vazios em 2.638.706 de 2.638.706 linhas</strong> de imposto emitidas, e a tabela de alíquotas de referência do add-on tem <strong>0 linhas</strong>. Ao mesmo tempo, <strong>1.803 códigos já foram emitidos</strong>, e 20 deles produzem 9 alíquotas diferentes para o mesmo tipo de imposto.</div>
+  <div class="rowline"><b>3. O bloqueio maior não é o cadastro:</b> o módulo Reforma do Triple One exige B1 <strong>9.3+</strong> e add-on <strong>PL284+</strong>. A base está em 9.2 sobre SQL Server 2008 R2. Upgradar a plataforma é pré-requisito de todo o resto e é o item de maior esforço.</div>
+  <div class="rowline"><b>4. A ferramenta:</b> coletar (read-only) → plano por frente → humano aprova → aplicar primeiro na base de testes, depois em produção. O motor nunca escreve sozinho.</div>
+</div>
+
+<h2><span class="n">1</span> Qual é a alteração tributária</h2>
+
+<div class="card">
+  <h3>O que muda no tributo</h3>
+  <ul>
+    <li><strong>CBS</strong> (federal) substitui <strong>PIS e Cofins</strong>.</li>
+    <li><strong>IBS</strong> (estadual + municipal) substitui <strong>ICMS e ISS</strong> — a nota passa a destacar parcela da UF e do município.</li>
+    <li><strong>Imposto Seletivo (IS)</strong> sobre produtos prejudiciais; <strong>IPI zerado</strong> para a maioria dos produtos.</li>
+    <li>Base legal: EC 132/2023 e LC 214/2025.</li>
+  </ul>
+  <div class="tl">
+    <div><b>Jan–jul/2026 — teste</b><span>CBS 0,9% + IBS 0,1% destacados na NF-e, caráter informativo e compensável com PIS/Cofins.</span></div>
+    <div><b>Ago/2026 — exigência sistêmica</b><span>Destaque de CBS/IBS obrigatório no regime normal: sem os campos, nota rejeitada. Já passou.</span></div>
+    <div><b>2027 — cobrança real</b><span>CBS plena, PIS/Cofins extintos, IS começa. Simples Nacional entra no destaque. É o prazo de 04/01.</span></div>
+    <div><b>2029–2032 — transição do IBS</b><span>ICMS/ISS reduzidos gradualmente.</span></div>
+    <div><b>2033 — modelo pleno</b><span>IVA dual completo, split payment e apuração assistida consolidados.</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Como o Skill / Triple One implementa</h3>
+  <p>O módulo <em>Reforma Tributária</em> do add-on cria categorias, tipos de imposto e fórmulas próprias (<code>SKILL-CBS</code>, <code>SKILL-IBS</code>, <code>SKILL-IS</code>, e os tipos <code>CBS</code>, <code>IBSUF</code>, <code>IBSMun</code>, <code>IS</code>) e grava a classificação tributária em campos próprios — <strong>não</strong> nos campos nativos do SAP.</p>
+  <ul>
+    <li>Na linha do documento: <code>TAX1.U_SkCTrib</code> e <code>TAX1.U_SkCTribR</code> (código de classificação), com reduzido/alíquota efetiva em <code>U_SkRedAli</code>, <code>U_SkAliReg</code>, <code>U_SkAliEf</code>.</li>
+    <li>No cabeçalho/detalhe de documento: <code>U_SKILL_CTIBSCBS</code> nas tabelas <code>*_1</code> e no cadastro de item (<code>SITM</code>/<code>UITM</code>).</li>
+    <li>No cadastro de código de imposto: os mesmos campos em <code>OSTA</code>/<code>OSTC</code>.</li>
+  </ul>
+  <p class="lead" style="margin-bottom:0">Consequência prática: a classificação que o Fisco lê no XML sai do cadastro e é copiada para a linha pelo add-on na emissão. Cadastro errado = nota errada em todas as linhas daquele código.</p>
+</div>
+
+<h2><span class="n">2</span> O que precisa ser ajeitado ANTES de atualizar</h2>
+<p class="lead">Tudo abaixo foi medido direto no banco em 09/12/2026, somente leitura. Atualizar versão sem saneamento só automatiza o erro.</p>
+
+<div class="grid">
+  <div class="kpi"><div class="v">92.183</div><div class="l">notas de saída (OINV)</div></div>
+  <div class="kpi"><div class="v">2.638.706</div><div class="l">linhas de imposto emitidas (TAX1)</div></div>
+  <div class="kpi"><div class="v">1.803</div><div class="l">códigos de imposto já emitidos</div></div>
+  <div class="kpi"><div class="v">1.171</div><div class="l">códigos no cadastro OSTA</div></div>
+</div>
+
+<div class="card">
+  <table>
+    <tr><th>Item</th><th>Medição</th><th>Status</th></tr>
+    <tr><td><strong>Campo da reforma na linha do documento</strong> (<code>TAX1.U_SkCTrib</code> / <code>U_SkCTribR</code>)</td><td><strong>0 de 2.638.706</strong> linhas preenchidas — 100% vazio. O campo existe e o add-on nunca gravou nele nesta base</td><td><span class="badge b-crit">CRÍTICO</span></td></tr>
+    <tr><td><strong>Vigência por linha</strong> (<code>TAX1.ValueDate</code>)</td><td>NULL em 100% das linhas — o registro de imposto não guarda a data de vigência aplicada</td><td><span class="badge b-crit">CRÍTICO</span></td></tr>
+    <tr><td><strong>Alíquotas de referência do add-on</strong> (<code>@SKILL_IBPT_ALIQ</code>)</td><td><strong>0 linhas.</strong> A tabela que guarda alíquota por esfera com vigência está vazia</td><td><span class="badge b-crit">CRÍTICO</span></td></tr>
+    <tr><td><strong>Add-on instalado e operante</strong> (UDOs <code>@SKILL_*</code>)</td><td>224 tabelas com dado, 857.351 linhas, 493 tabelas vazias — o add-on roda e grava, o buraco é específico do reforma</td><td><span class="badge b-info">CHECAR</span> por que só o reforma está vazio</td></tr>
+    <tr><td><strong>Códigos já renomeados para IBS/CBS</strong></td><td>Em uso: <code>5102014R</code> (32.764 linhas), <code>2102030R</code> (25.296), <code>1102009R</code> (23.716), <code>6102013R</code> (20.360)… a migração de nomenclatura já aconteceu e está emitindo</td><td><span class="badge b-ok">EM ANDAMENTO</span></td></tr>
+    <tr><td><strong>Ambiguidade de alíquota por código</strong></td><td><strong>20 códigos produzem 9 alíquotas distintas para o mesmo tipo de imposto.</strong> Ex.: <code>6108068R</code> — 3.757 linhas, 0% a 12%, 9 valores</td><td><span class="badge b-crit">CRÍTICO</span> origem das notas erradas</td></tr>
+    <tr><td><strong>Descrição × alíquota do cadastro</strong></td><td><code>ST0000DF</code> “SAIDA - ICMS ST <strong>0%</strong>” tem <code>Rate</code> 5,93 e emitiu 0% a 18% (7 valores). <code>1800DF</code> “ICMS 18%” tem <code>Rate</code> 23,93 (18 + 5,93 de despesas). <code>2102000R</code> “CBS-0,9 | IBSUF-0,1” tem <code>Rate</code> <strong>1,00</strong> = 0,9 + 0,1</td><td><span class="badge b-crit">CRÍTICO</span> é o erro relatado pelo consultor</td></tr>
+    <tr><td><strong>IBS/CBS dentro da alíquota do código</strong></td><td>Os códigos <code>*R</code> têm o 0,9% + 0,1% somados no <code>Rate</code>. Em 2026 IBS/CBS <strong>não</strong> pode compor o total da nota</td><td><span class="badge b-warn">ALTO</span> validar no XML</td></tr>
+    <tr><td><strong>Cadastro de código × duas tabelas</strong></td><td><code>OSTA</code> (1.171 códigos) e <code>OSTC</code> coexistem com <code>Code</code>/<code>Name</code>/<code>Rate</code>; o papel de cada uma não está confirmado</td><td><span class="badge b-warn">PENDENTE</span> bloco 11.1</td></tr>
+    <tr><td><strong>Classificação no cadastro</strong></td><td><code>OSTA</code> tem 11 colunas <code>U_Sk*</code> incluindo <code>U_SkCTrib</code>; o preenchimento não foi medido</td><td><span class="badge b-warn">PENDENTE</span> bloco 11.2/11.3</td></tr>
+    <tr><td><strong>IE, UF, CNAE e documento do parceiro</strong></td><td>Não medidos nesta base (<code>CRD7</code>, <code>CRD1</code>)</td><td><span class="badge b-warn">PENDENTE</span></td></tr>
+    <tr><td><strong>NCM dos itens</strong></td><td>Não medido — <code>OITM</code> tem 277 UDFs nesta base</td><td><span class="badge b-warn">PENDENTE</span></td></tr>
+    <tr><td><strong>Ambiente de teste</strong></td><td>A própria base medida é de testes</td><td><span class="badge b-ok">OK</span> usar antes de produção</td></tr>
+  </table>
+  <p class="lead" style="margin-bottom:0"><strong>Fora do banco (checar antes de orçar):</strong> ① <strong>matriz de compatibilidade</strong> B1 9.3+ × SQL Server 2008 R2 com a Triple One/SAP — o módulo Reforma exige 9.3 e a base está em 9.2; ② <strong>PL atual do Triple One</strong> frente ao mínimo PL284; ③ <strong>um XML autorizado</strong> de nov/2026 — sai com <code>cClassTrib</code> e sem IBS/CBS compondo o total?</p>
+</div>
+
+<h2><span class="n">3</span> O que a reforma implica atualizar no SAP</h2>
+<div class="card">
+  <table>
+    <tr><th>Camada</th><th>O que atualizar</th><th>Onde</th></tr>
+    <tr><td><strong>Plataforma</strong></td><td>B1 9.2 → <strong>9.3+</strong> (mínimo do módulo Reforma) e versão de SQL Server suportada pela nova build; PL do add-on ≥ 284</td><td>Servidor B1 / fornecedor do add-on</td></tr>
+    <tr><td><strong>Códigos de imposto</strong></td><td>Revisar os 1.803 códigos emitidos: descrição coerente com a alíquota, CST novo, e em 2027 CBS substituindo PIS/Cofins</td><td><code>OSTA</code> / <code>OSTC</code></td></tr>
+    <tr><td><strong>Alíquotas e vigências</strong></td><td>Popular <code>@SKILL_IBPT_ALIQ</code> e criar vigência 2027 (CBS plena), com reduções e créditos presumidos</td><td>UDOs <code>@SKILL_*</code></td></tr>
+    <tr><td><strong>Classificação</strong></td><td>Preencher <code>U_SkCTrib</code>/<code>U_SkCTribR</code> no cadastro do código (o add-on copia para a linha na emissão)</td><td><code>OSTA</code>, <code>TAX1</code>, <code>*_1</code></td></tr>
+    <tr><td><strong>Cadastros</strong></td><td>IE, UF, documento e CNAE por endereço; NBS para serviços</td><td><code>CRD1</code>, <code>CRD7</code>, <code>OITM</code></td></tr>
+    <tr><td><strong>Documentos e saídas</strong></td><td>XML NF-e/NFC-e/NFS-e com grupo IBS/CBS; DANFE; relatórios fiscais; conciliação de créditos e split payment (2027+)</td><td>Skill + layouts B1</td></tr>
+    <tr><td><strong>Rotina</strong></td><td>Conferência mensal contra a apuração assistida</td><td>Processo + ferramenta do item 4</td></tr>
+  </table>
+</div>
+
+<h2><span class="n">4</span> Esforço: onde está o trabalho e o que trava o cronograma</h2>
+<p class="lead">Ordenado por dependência: nada abaixo do item 1 começa antes dele. A coluna “esforço” é grandeza de escopo medida no banco — <strong>não é estimativa de horas</strong>.</p>
+
+<div class="card">
+  <table>
+    <tr><th>#</th><th>Frente</th><th>Escopo medido</th><th>Esforço</th><th>Depende de</th></tr>
+    <tr><td><strong>1</strong></td><td>Plataforma B1 + SQL</td><td>9.2 sobre SQL 2008 R2 SP1 → versão mínima do módulo (9.3+)</td><td><span class="badge b-crit">ALTO</span> upgrade de ERP, não é patch</td><td>Matriz de compatibilidade + homologação em cópia</td></tr>
+    <tr><td><strong>2</strong></td><td>Add-on Triple One</td><td>PL atual → PL284+; cronograma 2027 do fornecedor</td><td><span class="badge b-warn">MÉDIO</span> pouco trabalho próprio, muito prazo de terceiro</td><td>Triple One</td></tr>
+    <tr><td><strong>3</strong></td><td>Saneamento de códigos</td><td>1.803 emitidos; 20 com 9 alíquotas; descrição divergente em todo o bloco <code>*DF</code> e <code>DA*</code></td><td><span class="badge b-crit">ALTO</span> é o grosso do trabalho humano</td><td>Frente 1</td></tr>
+    <tr><td><strong>4</strong></td><td>Classificação tributária</td><td>Cadastro do código; a linha (2,6M) é preenchida pelo add-on na emissão — <strong>não se edita linha a linha</strong></td><td><span class="badge b-warn">MÉDIO</span> esforço concentrado no cadastro</td><td>Frente 3</td></tr>
+    <tr><td><strong>5</strong></td><td>Alíquotas e vigência 2027</td><td><code>@SKILL_IBPT_ALIQ</code> vazia; nenhuma vigência para 2027</td><td><span class="badge b-ok">BAIXO</span> configuração</td><td>Frente 2</td></tr>
+    <tr><td><strong>6</strong></td><td>Cadastros (IE/UF/CNAE/NCM)</td><td>Não medido — volume só sai da medição em produção</td><td><span class="badge b-warn">DESCONHECIDO</span></td><td>Rodar bloco de cadastros</td></tr>
+    <tr><td><strong>7</strong></td><td>Saídas e apuração</td><td>XML com grupo IBS/CBS, DANFE, conciliação mensal</td><td><span class="badge b-warn">MÉDIO</span></td><td>Frentes 1–5</td></tr>
+  </table>
+  <p class="lead" style="margin-bottom:0"><strong>Por que não há número de horas:</strong> enquanto a frente 1 estiver aberta, o esforço das frentes 3 a 7 pode mudar de ordem de grandeza (versão nova muda campo, nome de tabela e regra de emissão). Horas só depois da matriz de plataforma fechada e do bloco de cadastros rodado em produção.</p>
+</div>
+
+<div class="card">
+  <h3>Caminho crítico até 04/01/2027</h3>
+  <div class="tl">
+    <div><b>1. Decidir a plataforma</b><span>Confirmar com Triple One/SAP a matriz 9.3 × SQL Server e o caminho de upgrade. Sem isso, o resto é especulação.</span></div>
+    <div><b>2. Medir produção</b><span>Rodar o mesmo roteiro (blocos 9–11) na empresa de produção, não na base de testes.</span></div>
+    <div><b>3. Saneie os códigos</b><span>Descrição × alíquota × classificação, com aprovação linha a linha pelo fiscal do cliente.</span></div>
+    <div><b>4. Homologar na cópia</b><span>Emitir nota de teste com o XML conferido contra o XSD e o grupo IBS/CBS.</span></div>
+    <div><b>5. Virada 2027</b><span>Vigência nova, CBS plena, e conferência do primeiro lote emitido.</span></div>
+  </div>
+</div>
+
+<h2><span class="n">5</span> A ferramenta: mede, propõe, humano confere, aplica</h2>
+<p class="lead">Cinco blocos. O motor <strong>nunca escreve sozinho</strong>: produz um plano; a pessoa aprova linha a linha; só o aprovado vira alteração.</p>
+
+<div class="flow">
+  <div class="step"><div class="sn">BLOCO 1</div><h4>Coletar</h4><p>Scripts T-SQL read-only (blocos 9, 10 e 11 já escritos e rodados) leem o schema, o preenchimento e o uso real de cada código.</p></div>
+  <div class="step"><div class="sn">BLOCO 2</div><h4>Regras</h4><p>Legislação (cClassTrib, CST, alíquotas 2027) + parâmetros do cliente (regime, UF, CNAE). O XML oficial serve de oráculo.</p></div>
+  <div class="step"><div class="sn">BLOCO 3</div><h4>Plano de alterações</h4><p>Cada linha = {tabela, chave, campo, valor atual, valor proposto, regra, base legal, risco}. Nada é tocado ainda.</p></div>
+  <div class="step"><div class="sn">BLOCO 4</div><h4>Revisão humana</h4><p>Página por cliente: atual <span class="arrow">→</span> proposto, com aprovar / editar / rejeitar por linha e filtro por risco.</p></div>
+  <div class="step"><div class="sn">BLOCO 5</div><h4>Aplicar</h4><p>Primeiro na base de testes, depois em produção, com log por linha e rollback por lote. Re-coleta final confere diff zero.</p></div>
+</div>
+
+<div class="card">
+  <h3>Por que esse desenho é seguro</h3>
+  <ul>
+    <li><strong>Read-only por padrão</strong> — toda a medição que gerou este relatório foi feita com SELECT, sem uma única escrita.</li>
+    <li><strong>Rastreável</strong> — cada alteração cita a regra, a base legal e quem aprovou.</li>
+    <li><strong>Testável</strong> — o mesmo plano roda primeiro na base que já existe.</li>
+    <li><strong>Reutilizável entre clientes</strong> — o que muda é o retrato coletado e os parâmetros; o motor e a revisão são os mesmos.</li>
+  </ul>
+</div>
+
+<footer>
+  <p><strong>Fontes:</strong> medição direta em <code>ZTesteMservice</code> (SSMS, 09/12/2026, somente leitura — blocos 9, 10 e 11) · guia do parceiro Triple One, módulo Reforma Tributária (pré-requisitos B1 9.3+ e PL284+) · NT 2025.002 v1.10 (NF-e/NFC-e) e NT 2025.001 v1.05b (CT-e) · EC 132/2023 e LC 214/2025.</p>
+  <p><strong>Pendências fora do banco:</strong> XML autorizado de nov/2026 (cClassTrib presente? IBS/CBS fora do total?) · PL atual do Triple One · matriz de compatibilidade B1 9.3 × SQL Server · medição na base de produção.</p>
+  <p><strong>Pendências de medição:</strong> blocos 11.1–11.3 (cadastro <code>OSTC</code> × <code>OSTA</code> e preenchimento de <code>U_Sk*</code>) e 11.5–11.8 (alíquota por tipo, códigos nunca emitidos) ainda não devolveram resultado.</p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,979 @@
+[
+ {
+  "name": "otax_srcobjtype",
+  "ok": true,
+  "rows": [
+   {
+    "SrcObjType": "13",
+    "N": 701503
+   },
+   {
+    "SrcObjType": "203",
+    "N": 47529
+   },
+   {
+    "SrcObjType": "18",
+    "N": 29266
+   },
+   {
+    "SrcObjType": "14",
+    "N": 9349
+   },
+   {
+    "SrcObjType": "204",
+    "N": 770
+   },
+   {
+    "SrcObjType": "19",
+    "N": 240
+   },
+   {
+    "SrcObjType": "20",
+    "N": 1
+   }
+  ]
+ },
+ {
+  "name": "otax_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "AbsEntry": 12,
+    "SrcObjType": "13",
+    "SrcObjAbs": 34,
+    "OrdinLNum": -1,
+    "Cancelled": "N"
+   },
+   {
+    "AbsEntry": 15,
+    "SrcObjType": "13",
+    "SrcObjAbs": 37,
+    "OrdinLNum": -1,
+    "Cancelled": "N"
+   },
+   {
+    "AbsEntry": 16,
+    "SrcObjType": "13",
+    "SrcObjAbs": 38,
+    "OrdinLNum": -1,
+    "Cancelled": "N"
+   },
+   {
+    "AbsEntry": 17,
+    "SrcObjType": "13",
+    "SrcObjAbs": 40,
+    "OrdinLNum": -1,
+    "Cancelled": "N"
+   },
+   {
+    "AbsEntry": 18,
+    "SrcObjType": "13",
+    "SrcObjAbs": 42,
+    "OrdinLNum": -1,
+    "Cancelled": "N"
+   }
+  ]
+ },
+ {
+  "name": "tax1_srcarrtype",
+  "ok": true,
+  "rows": [
+   {
+    "SrcArrType": 12,
+    "N": 12073771
+   },
+   {
+    "SrcArrType": 22,
+    "N": 300803
+   },
+   {
+    "SrcArrType": 24,
+    "N": 70924
+   },
+   {
+    "SrcArrType": 13,
+    "N": 1073
+   }
+  ]
+ },
+ {
+  "name": "tax1_count",
+  "ok": true,
+  "rows": [
+   {
+    "LINHAS": 12446571
+   }
+  ]
+ },
+ {
+  "name": "tax1_valuedate",
+  "ok": true,
+  "rows": [
+   {
+    "LINHAS": 12446571,
+    "VALUEDATE_NULL": 12446571
+   }
+  ]
+ },
+ {
+  "name": "tax1_cols_cclas",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "U_TX_cclas"
+   }
+  ]
+ },
+ {
+  "name": "todas_cols_cclas",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "ADO1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "ADO1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "ADO4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "AITM",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "AITM",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CIN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CIN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CIN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CPI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CPI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CPI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CPV1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CPV1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CPV4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CSI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CSI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CSI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CSV1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CSV1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CSV4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DLN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DLN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DLN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DPI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DPI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DPI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DPO1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DPO1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DPO4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DRF1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DRF1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DRF4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "Entidade",
+    "COLUMN_NAME": "ConsiderarCstClassTribDoSap"
+   },
+   {
+    "TABLE_NAME": "EntidadeLog",
+    "COLUMN_NAME": "ConsiderarCstClassTribDoSap"
+   },
+   {
+    "TABLE_NAME": "IEI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "IEI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "IEI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "IGE1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "IGE1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "IGE4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "IGN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "IGN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "IGN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "INV1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "INV1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "INV4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "OEI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "OEI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "OEI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "OITM",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "OITM",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "OSTA",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PCH1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PCH1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PCH4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PDN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PDN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PDN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "POR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "POR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "POR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PQT1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PQT1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PQT4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PRQ1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PRQ1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PRQ4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PRR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PRR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PRR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "QUT1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "QUT1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "QUT4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RDN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RDN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RDN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RDR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RDR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RDR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RIN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   }
+  ]
+ },
+ {
+  "name": "tabelas_com_taxcode",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "ACR1"
+   },
+   {
+    "TABLE_NAME": "ADO1"
+   },
+   {
+    "TABLE_NAME": "ADO11"
+   },
+   {
+    "TABLE_NAME": "ADO13"
+   },
+   {
+    "TABLE_NAME": "ADO15"
+   },
+   {
+    "TABLE_NAME": "ADO2"
+   },
+   {
+    "TABLE_NAME": "ADO3"
+   },
+   {
+    "TABLE_NAME": "AEB1"
+   },
+   {
+    "TABLE_NAME": "AJD1"
+   },
+   {
+    "TABLE_NAME": "AOA1"
+   },
+   {
+    "TABLE_NAME": "BTF1"
+   },
+   {
+    "TABLE_NAME": "CIN1"
+   },
+   {
+    "TABLE_NAME": "CIN11"
+   },
+   {
+    "TABLE_NAME": "CIN13"
+   },
+   {
+    "TABLE_NAME": "CIN15"
+   },
+   {
+    "TABLE_NAME": "CIN2"
+   },
+   {
+    "TABLE_NAME": "CIN3"
+   },
+   {
+    "TABLE_NAME": "CPI1"
+   },
+   {
+    "TABLE_NAME": "CPI11"
+   },
+   {
+    "TABLE_NAME": "CPI13"
+   },
+   {
+    "TABLE_NAME": "CPI15"
+   },
+   {
+    "TABLE_NAME": "CPI2"
+   },
+   {
+    "TABLE_NAME": "CPI3"
+   },
+   {
+    "TABLE_NAME": "CPV1"
+   },
+   {
+    "TABLE_NAME": "CPV11"
+   },
+   {
+    "TABLE_NAME": "CPV13"
+   },
+   {
+    "TABLE_NAME": "CPV15"
+   },
+   {
+    "TABLE_NAME": "CPV2"
+   },
+   {
+    "TABLE_NAME": "CPV3"
+   },
+   {
+    "TABLE_NAME": "CRD1"
+   },
+   {
+    "TABLE_NAME": "CSI1"
+   },
+   {
+    "TABLE_NAME": "CSI11"
+   },
+   {
+    "TABLE_NAME": "CSI13"
+   },
+   {
+    "TABLE_NAME": "CSI15"
+   },
+   {
+    "TABLE_NAME": "CSI2"
+   },
+   {
+    "TABLE_NAME": "CSI3"
+   },
+   {
+    "TABLE_NAME": "CSV1"
+   },
+   {
+    "TABLE_NAME": "CSV11"
+   },
+   {
+    "TABLE_NAME": "CSV13"
+   },
+   {
+    "TABLE_NAME": "CSV15"
+   },
+   {
+    "TABLE_NAME": "CSV2"
+   },
+   {
+    "TABLE_NAME": "CSV3"
+   },
+   {
+    "TABLE_NAME": "DLN1"
+   },
+   {
+    "TABLE_NAME": "DLN11"
+   },
+   {
+    "TABLE_NAME": "DLN13"
+   },
+   {
+    "TABLE_NAME": "DLN15"
+   },
+   {
+    "TABLE_NAME": "DLN2"
+   },
+   {
+    "TABLE_NAME": "DLN3"
+   },
+   {
+    "TABLE_NAME": "DPI1"
+   },
+   {
+    "TABLE_NAME": "DPI11"
+   },
+   {
+    "TABLE_NAME": "DPI13"
+   },
+   {
+    "TABLE_NAME": "DPI15"
+   },
+   {
+    "TABLE_NAME": "DPI2"
+   },
+   {
+    "TABLE_NAME": "DPI3"
+   },
+   {
+    "TABLE_NAME": "DPO1"
+   },
+   {
+    "TABLE_NAME": "DPO11"
+   },
+   {
+    "TABLE_NAME": "DPO13"
+   },
+   {
+    "TABLE_NAME": "DPO15"
+   },
+   {
+    "TABLE_NAME": "DPO2"
+   },
+   {
+    "TABLE_NAME": "DPO3"
+   }
+  ]
+ },
+ {
+  "name": "ostc_vigencia",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 587,
+    "EFCTDATE_NULL": 587,
+    "CHECKDATE_NULL": 587,
+    "EFCT_MIN": null,
+    "EFCT_MAX": null
+   }
+  ]
+ },
+ {
+  "name": "ostc_rate_zero",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 587,
+    "RATE_ZERO": 32
+   }
+  ]
+ },
+ {
+  "name": "codigos_vendas_2anos",
+  "ok": true,
+  "rows": [
+   {
+    "CODIGOS": 85,
+    "LINHAS": 1934091
+   }
+  ]
+ },
+ {
+  "name": "codigos_devolucao",
+  "ok": false,
+  "err": "invalid table name:  Could not find table/view P19 in schema 02CDPRODUTOR: line 1 col 87 (at pos 86)"
+ },
+ {
+  "name": "cclas_por_codigo_tax1",
+  "ok": true,
+  "rows": [
+   {
+    "CODIGOS_COM_CCLAS": 195
+   }
+  ]
+ },
+ {
+  "name": "pedidos_abertos_det",
+  "ok": true,
+  "rows": [
+   {
+    "ABERTOS": 41,
+    "MAIS_ANTIGO": "2026-08-18T00:00:00",
+    "MAIS_NOVO": "2026-12-07T00:00:00"
+   }
+  ]
+ },
+ {
+  "name": "pedidos_abertos_2026",
+  "ok": true,
+  "rows": [
+   {
+    "ABERTOS_2026": 41
+   }
+  ]
+ },
+ {
+  "name": "objtype_map",
+  "ok": true,
+  "rows": [
+   {
+    "T": "OINV",
+    "ObjType": "13"
+   },
+   {
+    "T": "ORIN",
+    "ObjType": "14"
+   },
+   {
+    "T": "ORDR",
+    "ObjType": "17"
+   },
+   {
+    "T": "ODLN",
+    "ObjType": "15"
+   },
+   {
+    "T": "OQUT",
+    "ObjType": "23"
+   }
+  ]
+ },
+ {
+  "name": "teste_tabelas_addon",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "@AAHS_EMAIL_SCHD"
+   },
+   {
+    "TABLE_NAME": "@AAHS_EMAIL_SCHDLINES"
+   },
+   {
+    "TABLE_NAME": "@AAHS_TRIGGERS"
+   },
+   {
+    "TABLE_NAME": "@AHS_EMAIL_LIST"
+   },
+   {
+    "TABLE_NAME": "@AHS_EMAIL_LISTLINES"
+   },
+   {
+    "TABLE_NAME": "@AHS_EMAIL_SCHD"
+   },
+   {
+    "TABLE_NAME": "@AHS_EMAIL_SCHDLINES"
+   },
+   {
+    "TABLE_NAME": "@AHS_INC1"
+   },
+   {
+    "TABLE_NAME": "@AHS_INC2"
+   },
+   {
+    "TABLE_NAME": "@AHS_INC3"
+   },
+   {
+    "TABLE_NAME": "@AHS_INCD"
+   },
+   {
+    "TABLE_NAME": "@AHS_INCR"
+   },
+   {
+    "TABLE_NAME": "@AHS_OINC"
+   },
+   {
+    "TABLE_NAME": "@AHS_RECEIVCONF"
+   },
+   {
+    "TABLE_NAME": "@AHS_RECEIVCONF1"
+   },
+   {
+    "TABLE_NAME": "@AHS_RECEIVCONF2"
+   },
+   {
+    "TABLE_NAME": "@AHS_REQ_MIRROR"
+   },
+   {
+    "TABLE_NAME": "@AHS_REQ_MIRROR_ATTS"
+   },
+   {
+    "TABLE_NAME": "@AHS_REQ_MIRROR_DOCS"
+   },
+   {
+    "TABLE_NAME": "@AHS_REQ_MIRROR_LINE"
+   },
+   {
+    "TABLE_NAME": "@AHS_TAG_SIGNATURE"
+   },
+   {
+    "TABLE_NAME": "@AHS_TAG_SIGNATURE1"
+   },
+   {
+    "TABLE_NAME": "@AHS_TRANSACTIONS"
+   },
+   {
+    "TABLE_NAME": "@AHS_TRIGGERS"
+   },
+   {
+    "TABLE_NAME": "@AHS_TRIGGERS_LOGS"
+   },
+   {
+    "TABLE_NAME": "@AON_METAGLOBALD"
+   },
+   {
+    "TABLE_NAME": "@AON_METAGLOBALE"
+   },
+   {
+    "TABLE_NAME": "@AON_METAINDD"
+   },
+   {
+    "TABLE_NAME": "@AON_METAINDD_LINHA"
+   },
+   {
+    "TABLE_NAME": "@AON_METAINDE"
+   },
+   {
+    "TABLE_NAME": "@AON_METAINDE_LINHA"
+   },
+   {
+    "TABLE_NAME": "@AON_MGLOBALD_LINHA"
+   },
+   {
+    "TABLE_NAME": "@AON_MGLOBALE_LINHA"
+   },
+   {
+    "TABLE_NAME": "@IN_CCC"
+   },
+   {
+    "TABLE_NAME": "@IN_DATAUSER"
+   },
+   {
+    "TABLE_NAME": "@ONPRODDEPART"
+   },
+   {
+    "TABLE_NAME": "@ONPRODIDADE"
+   },
+   {
+    "TABLE_NAME": "@ONPRODLINHA"
+   },
+   {
+    "TABLE_NAME": "@ONPRODPORTE"
+   },
+   {
+    "TABLE_NAME": "@ON_CAMPANHA"
+   }
+  ]
+ },
+ {
+  "name": "teste_ostc_nov2026",
+  "ok": true,
+  "rows": [
+   {
+    "CODIGOS": 552,
+    "ULTIMA_ATUALIZACAO": "2026-07-28T00:00:00"
+   }
+  ]
+ },
+ {
+  "name": "oitm_vat_cols",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "CstGrpCode"
+   },
+   {
+    "COLUMN_NAME": "CstmActing"
+   },
+   {
+    "COLUMN_NAME": "GstTaxCtg"
+   },
+   {
+    "COLUMN_NAME": "IndirctTax"
+   },
+   {
+    "COLUMN_NAME": "PlPaTaxCat"
+   },
+   {
+    "COLUMN_NAME": "PrdStdCst"
+   },
+   {
+    "COLUMN_NAME": "RetilrTax"
+   },
+   {
+    "COLUMN_NAME": "TaxCatCode"
+   },
+   {
+    "COLUMN_NAME": "TaxCodeAP"
+   },
+   {
+    "COLUMN_NAME": "TaxCodeAR"
+   },
+   {
+    "COLUMN_NAME": "TaxCtg"
+   },
+   {
+    "COLUMN_NAME": "TaxType"
+   },
+   {
+    "COLUMN_NAME": "U_B1SYS_QtyPerTaxUoM"
+   },
+   {
+    "COLUMN_NAME": "U_B1SYS_TaxUoM"
+   },
+   {
+    "COLUMN_NAME": "U_B1SYS_TaxUoMBS"
+   },
+   {
+    "COLUMN_NAME": "VATLiable"
+   },
+   {
+    "COLUMN_NAME": "VatGourpSa"
+   },
+   {
+    "COLUMN_NAME": "VatGroupPu"
+   },
+   {
+    "COLUMN_NAME": "WholSlsTax"
+   }
+  ]
+ },
+ {
+  "name": "oitm_vatgroup_dist",
+  "ok": true,
+  "rows": [
+   {
+    "ITENS": 24474,
+    "GRUPOS_VENDA": 1,
+    "SEM_GRUPO": 24474
+   }
+  ]
+ },
+ {
+  "name": "ovtp_ovtg",
+  "ok": true,
+  "rows": [
+   {
+    "T": "OVTP",
+    "N": 0
+   },
+   {
+    "T": "OVTG",
+    "N": 0
+   }
+  ]
+ },
+ {
+  "name": "ovtp_amostra",
+  "ok": true,
+  "rows": []
+ },
+ {
+  "name": "aliquota_item_nula",
+  "ok": true,
+  "rows": [
+   {
+    "T": "Ncm",
+    "N": 0
+   },
+   {
+    "T": "Item",
+    "N": 0
+   },
+   {
+    "T": "Nbs",
+    "N": 0
+   }
+  ]
+ }
+]

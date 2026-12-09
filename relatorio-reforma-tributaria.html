@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reforma Tributária × SAP Business One — Diagnóstico e Plano de Ação</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#16213a; --muted:#5b6478;
+    --line:#e3e7f0; --accent:#0f4c81; --accent2:#1273eb;
+    --ok:#1a7f4b; --okbg:#e5f5ec; --warn:#9a6700; --warnbg:#fdf3d7;
+    --crit:#b42318; --critbg:#fde8e6; --info:#0b5fa5; --infobg:#e8f1fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:linear-gradient(135deg,#0f4c81 0%,#1273eb 100%);color:#fff;
+    border-radius:16px;padding:36px 36px 30px;margin-bottom:28px}
+  header.hero h1{margin:0 0 8px;font-size:28px;letter-spacing:-.3px}
+  header.hero p{margin:4px 0;opacity:.92}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:4px 12px;font-size:12.5px}
+  h2{font-size:21px;margin:40px 0 6px;color:var(--accent);display:flex;align-items:center;gap:10px}
+  h2 .n{background:var(--accent);color:#fff;width:30px;height:30px;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  h3{font-size:16px;margin:22px 0 8px}
+  p.lead{color:var(--muted);margin:6px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin:14px 0;box-shadow:0 1px 2px rgba(22,33,58,.05)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th{background:#eef2f8;text-align:left;padding:9px 12px;font-weight:600;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+  .b-ok{background:var(--okbg);color:var(--ok)} .b-warn{background:var(--warnbg);color:var(--warn)}
+  .b-crit{background:var(--critbg);color:var(--crit)} .b-info{background:var(--infobg);color:var(--info)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+  .step{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent2);
+    border-radius:12px;padding:14px 16px;position:relative}
+  .step .sn{font-size:12px;font-weight:800;color:var(--accent2);letter-spacing:.6px}
+  .step h4{margin:4px 0 6px;font-size:15px}
+  .step p{margin:0;font-size:13px;color:var(--muted)}
+  .tl{border-left:3px solid var(--accent2);margin:14px 0 6px 8px;padding-left:18px}
+  .tl div{margin:0 0 12px;position:relative}
+  .tl div::before{content:"";position:absolute;left:-24.5px;top:6px;width:10px;height:10px;
+    border-radius:50%;background:var(--accent2)}
+  .tl b{display:block}
+  .tl span{color:var(--muted);font-size:13.5px}
+  code{background:#eef2f8;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .rowline{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:6px 0}
+  .arrow{color:var(--accent2);font-weight:800}
+  ul{margin:8px 0;padding-left:22px} li{margin:5px 0}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .tldr{background:#0f2540;color:#e8eef7;border-radius:12px;padding:18px 22px;margin:18px 0}
+  .tldr b{color:#8ec1ff}
+  @media print{body{background:#fff}.card,.step,.kpi{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Reforma Tributária × SAP Business One</h1>
+  <p>Diagnóstico medido em produção (somente leitura) + plano de ação até 04/01/2027</p>
+  <p>Base piloto: <strong>Casa do Produtor / Melo Pet Shop</strong> — schema <code style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff">02CDPRODUTOR</code></p>
+  <div class="meta">
+    <span class="chip">Medição: 03/12/2026</span>
+    <span class="chip">HANA 2.00.059 · B1 10.0 (build 1000270) · Localização BR</span>
+    <span class="chip">Add-on fiscal: UDFs U_TX_*</span>
+    <span class="chip">Acesso: somente leitura via VPN</span>
+  </div>
+</header>
+
+<div class="tldr">
+  <div class="rowline"><b>1. A mudança:</b> PIS/Cofins viram CBS; ICMS/ISS viram IBS (UF + município); entra o Imposto Seletivo. 2026 é teste (0,9% + 0,1%), 2027 é cobrança real. A Receita publicou a calculadora oficial no GitHub — é ela que define o cálculo certo.</div>
+  <div class="rowline"><b>2. Antes de atualizar:</b> saneamento de cadastro e classificação. Medido: dos 85 códigos de imposto usados em vendas nos últimos 2 anos, <strong>49 não têm cClassTrib no cadastro</strong> e a tabela de classificação por dia está zerada; vigência de alíquotas acaba em 31/12/2026.</div>
+  <div class="rowline"><b>3. No SAP:</b> patch do B1 + versão do add-on + códigos de imposto + tabelas de alíquota/vigência 2027 + cadastros (IE, UF, CNAE, documento).</div>
+  <div class="rowline"><b>4. A ferramenta:</b> coletar (read-only) → motor de regras gera plano de alterações linha a linha → humano aprova/edita/rejeita cada linha em tela → aplicador executa só o aprovado, primeiro no schema de teste.</div>
+</div>
+
+<h2><span class="n">1</span> Qual é a alteração tributária (vídeo + git da Receita)</h2>
+<p class="lead">O vídeo enviado é o <strong>“Conheça o Simulador da Reforma Tributária!” da Invent Software</strong> — o painel de apuração assistida citado na reunião. Ele é construído sobre a calculadora oficial, que é a fonte da verdade do cálculo.</p>
+
+<div class="card">
+  <h3>O que muda no tributo</h3>
+  <ul>
+    <li><strong>CBS</strong> (federal) substitui <strong>PIS e Cofins</strong>.</li>
+    <li><strong>IBS</strong> (estadual + municipal) substitui <strong>ICMS e ISS</strong> — por isso a nota passa a destacar parcela da UF e do município.</li>
+    <li><strong>Imposto Seletivo (IS)</strong> sobre produtos prejudiciais; <strong>IPI zerado</strong> para a maioria dos produtos.</li>
+    <li>Base legal: EC 132/2023 e LC 214/2025.</li>
+  </ul>
+  <div class="tl">
+    <div><b>Jan–jul/2026 — teste</b><span>CBS 0,9% + IBS 0,1% destacados na NF-e, caráter informativo e compensável com PIS/Cofins.</span></div>
+    <div><b>Ago/2026 — exigência sistêmica</b><span>Destaque de CBS/IBS obrigatório no regime normal: sem os campos, nota rejeitada. (Já estamos aqui.)</span></div>
+    <div><b>2027 — cobrança real</b><span>CBS plena, PIS/Cofins extintos, IS começa. Simples Nacional entra no destaque. É o prazo de 04/01.</span></div>
+    <div><b>2029–2032 — transição do IBS</b><span>ICMS/ISS reduzidos gradualmente.</span></div>
+    <div><b>2033 — modelo pleno</b><span>IVA dual completo, split payment e apuração assistida consolidados.</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>O git da Receita (calculadora-rtc-regime-regular)</h3>
+  <p>API REST oficial (Java/Spring + SQLite, perfil offline) que <strong>materializa as regras da LC 214/2025</strong>:</p>
+  <ul>
+    <li><code>POST /regime-geral</code> — cálculo de CBS, IBS e IS por item/operation.</li>
+    <li><code>POST /base-calculo/base-calculo-unificada</code> — base de cálculo da NF-e/NFC-e.</li>
+    <li><code>POST /xml/generate?tipo=nfe</code> — gera o grupo de tributação do XML.</li>
+    <li><code>GET /dados-abertos/aliquota-uniao|uf|municipio</code> — alíquotas de referência.</li>
+    <li>Valida XML contra os XSD — serve de <strong>oráculo</strong> para conferir o que o nosso ERP produz.</li>
+  </ul>
+  <p class="lead" style="margin-bottom:0">Tradução prática: o XML da nota ganha grupo IBS/CBS com <strong>cClassTrib</strong> (classificação tributária da operação), CST novo, base e valores por ente. A apuração passa a ser assistida (o Fisco monta a apuração a partir dos XMLs) — erro de cadastro vira notificação.</p>
+</div>
+
+<h2><span class="n">2</span> O que precisa ser ajeitado ANTES de atualizar</h2>
+<p class="lead">Tudo abaixo foi medido direto no banco em 03/12/2026. Atualizar versão sem saneamento só automatiza o erro.</p>
+
+<div class="grid">
+  <div class="kpi"><div class="v">437.376</div><div class="l">NF-e emitidas em 2026</div></div>
+  <div class="kpi"><div class="v">1.211.108</div><div class="l">linhas de nota em 2026</div></div>
+  <div class="kpi"><div class="v">587</div><div class="l">códigos de imposto (OSTC)</div></div>
+  <div class="kpi"><div class="v">159.030</div><div class="l">parceiros cadastrados</div></div>
+</div>
+
+<div class="card">
+  <table>
+    <tr><th>Item</th><th>Medição</th><th>Status</th></tr>
+    <tr><td><strong>cClassTrib no cadastro do código de imposto</strong> (<code>TAX1.U_TX_cclas</code>)</td><td>Dos 85 códigos usados em vendas nos últimos 2 anos, <strong>49 não têm cClassTrib</strong> (36 têm). É do cadastro que o add-on deve buscar na emissão — este é o buraco real</td><td><span class="badge b-crit">CRÍTICO</span></td></tr>
+    <tr><td><strong>cClassTrib na linha do documento</strong> (UDF <code>U_TX_cclasstr</code>)</td><td>Vazio em 1.211.063 de 1.211.108 linhas de 2026 — <em>esperado</em>: o campo entrou em 2026 e a linha vazia não prova falha de emissão. O teste que vale é o XML autorizado sair com cClassTrib</td><td><span class="badge b-info">VERIFICAR XML</span></td></tr>
+    <tr><td><strong>Tabela de classificação por código/dia</strong> (<code>TaxCodeCodigoTributacaoDia</code>)</td><td>0 linhas</td><td><span class="badge b-crit">CRÍTICO</span></td></tr>
+    <tr><td><strong>Vigência das alíquotas</strong> (<code>AliquotaPadrao</code>)</td><td>CBS 0,9% + IBS-UF 0,1% configuradas, mas a vigência <strong>termina em 31/12/2026</strong>; nada para 2027</td><td><span class="badge b-crit">CRÍTICO</span> é o prazo de 04/01</td></tr>
+    <tr><td><strong>Alíquotas por NCM / item / NBS</strong></td><td><code>AliquotaNcm</code>, <code>AliquotaItem</code>, <code>AliquotaNbs</code> com 0 linhas (só alíquota padrão)</td><td><span class="badge b-warn">ALTO</span> em 2027 há reduções por produto</td></tr>
+    <tr><td><strong>IE nos endereços</strong> (<code>CRD7.TaxId1</code>)</td><td>103.756 de 382.497 endereços sem IE; 706 com CNPJ mas sem IE</td><td><span class="badge b-warn">ALTO</span></td></tr>
+    <tr><td><strong>Documento do parceiro</strong> (<code>CRD7.TaxId0</code>)</td><td>Só 2.582 de 382.497 registros preenchidos — confirmar com o add-on de onde sai o CPF/CNPJ do destinatário na NF-e</td><td><span class="badge b-warn">ALTO</span> verificar origem</td></tr>
+    <tr><td><strong>UF nos endereços</strong> (<code>CRD1.State</code>)</td><td>7.731 de 358.460 sem UF</td><td><span class="badge b-warn">MÉDIO</span></td></tr>
+    <tr><td><strong>CNAE</strong> (<code>CRD7.CNAEId</code>)</td><td>Nulo ou −1 nas amostras com documento</td><td><span class="badge b-warn">MÉDIO</span> alimenta IBS municipal e NFS-e</td></tr>
+    <tr><td><strong>NCM dos itens</strong></td><td>24.464 itens, 0 sem NCM</td><td><span class="badge b-ok">OK</span></td></tr>
+    <tr><td><strong>Códigos de imposto já revisitados</strong></td><td>273 de 587 já citam IBS/CBS no nome; 367 alterados após jul/2025</td><td><span class="badge b-ok">EM ANDAMENTO</span></td></tr>
+    <tr><td><strong>Ambiente de teste</strong></td><td>Schema <code>98ONETESTE</code> existe no mesmo HANA</td><td><span class="badge b-ok">OK</span> usar antes de produção</td></tr>
+  </table>
+  <p class="lead" style="margin-bottom:0"><strong>Fora do banco (checar esta semana):</strong> ① um XML autorizado pós-ago/2026 — sai com cClassTrib? ② nível de patch do B1 frente às SAP Notes da reforma (mestra 3561376; pré-requisitos 3637775); ③ versão e cronograma 2027 do add-on <code>U_TX_</code> com o fornecedor.</p>
+</div>
+
+<h2><span class="n">3</span> O que a reforma implica atualizar no SAP</h2>
+<div class="card">
+  <table>
+    <tr><th>Camada</th><th>O que atualizar</th><th>Onde</th></tr>
+    <tr><td><strong>Plataforma</strong></td><td>Patches/Feature Pack do B1 10.0 com as SAP Notes da reforma; versão do add-on fiscal compatível com 2027</td><td>Servidor B1 / fornecedor do add-on</td></tr>
+    <tr><td><strong>Códigos de imposto</strong></td><td>Completar os 314 códigos sem IBS/CBS; novos CST; em 2027 CBS substitui PIS/Cofins nos códigos e determinações</td><td><code>OSTC</code> (587 códigos)</td></tr>
+    <tr><td><strong>Alíquotas e vigências</strong></td><td>Criar vigência 2027 (CBS plena) e alíquotas por NCM/item/NBS com reduções e créditos presumidos</td><td><code>AliquotaPadrao/Ncm/Item/Nbs</code></td></tr>
+    <tr><td><strong>Classificação</strong></td><td>Preencher cClassTrib por código de imposto × vigência e por linha de documento</td><td><code>TaxCodeCodigoTributacaoDia</code>, UDF <code>U_TX_cclasstr</code></td></tr>
+    <tr><td><strong>Cadastros</strong></td><td>IE, UF, documento e CNAE por endereço; NBS para serviços</td><td><code>CRD1</code>, <code>CRD7</code>, <code>OITM</code></td></tr>
+    <tr><td><strong>Documentos e saídas</strong></td><td>XML NF-e/NFC-e/NFS-e com grupo IBS/CBS; layouts DANFE; relatórios fiscais; conciliação de créditos e split payment no financeiro (2027+)</td><td>Add-on + layouts B1</td></tr>
+    <tr><td><strong>Rotina</strong></td><td>Conferência mensal contra a apuração assistida (o Fisco aponta divergência com prazo)</td><td>Processo + ferramenta do item 4</td></tr>
+  </table>
+</div>
+
+<h2><span class="n">4</span> A ferramenta: analisa, propõe, humano confere linha a linha, aplica</h2>
+<p class="lead">Cinco blocos. O motor <strong>nunca escreve sozinho</strong>: ele produz um plano; a pessoa aprova linha a linha; só o aprovado vira UPDATE/POST.</p>
+
+<div class="flow">
+  <div class="step"><div class="sn">BLOCO 1</div><h4>Coletar</h4><p>Scripts read-only (já prontos: <code>diagnose*.js</code>) leem HANA/Service Layer e geram o retrato atual da base em JSON.</p></div>
+  <div class="step"><div class="sn">BLOCO 2</div><h4>Regras</h4><p>Tabelas da legislação (cClassTrib, CST, alíquotas 2027) + parâmetros do cliente (regime, UF). A calculadora oficial da Receita valida valores e XML.</p></div>
+  <div class="step"><div class="sn">BLOCO 3</div><h4>Plano de alterações</h4><p>Cada linha = {tabela, chave, campo, valor atual, valor proposto, regra, base legal, risco}. Nada é tocado ainda.</p></div>
+  <div class="step"><div class="sn">BLOCO 4</div><h4>Revisão humana</h4><p>Página HTML por cliente: atual <span class="arrow">→</span> proposto, com aprovar / editar / rejeitar por linha, filtros por risco e exportação do aprovado.</p></div>
+  <div class="step"><div class="sn">BLOCO 5</div><h4>Aplicar</h4><p>Executa só o aprovado: primeiro no <code>98ONETESTE</code>, depois em produção, com log por linha e rollback por lote. Re-coleta final confere diff zero.</p></div>
+</div>
+
+<div class="card">
+  <h3>Exemplo de linha na tela de revisão</h3>
+  <table>
+    <tr><th>Tabela / chave</th><th>Campo</th><th>Atual</th><th></th><th>Proposto</th><th>Regra / base legal</th><th>Decisão</th></tr>
+    <tr><td><code>AliquotaPadrao</code> #1</td><td>Vigência</td><td>01/11/2025–31/12/2026</td><td class="arrow">→</td><td>nova linha 01/01/2027–31/12/2027, CBS plena</td><td>LC 214/2025 art. …; alíquota de referência /dados-abertos/aliquota-uniao</td><td><span class="badge b-info">APROVAR</span></td></tr>
+    <tr><td><code>OSTC</code> 5405001R</td><td>cClassTrib</td><td>(vazio)</td><td class="arrow">→</td><td>000101 — venda tributada plena</td><td>Tabela cClassTrib NT 2025.002</td><td><span class="badge b-info">APROVAR</span></td></tr>
+    <tr><td><code>CRD7</code> C00000130685</td><td>TaxId1 (IE)</td><td>“Isento”</td><td class="arrow">→</td><td>confirmar com cliente antes</td><td>Cadastro destinatário NF-e</td><td><span class="badge b-warn">EDITAR</span></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Por que esse desenho é seguro e rápido</h3>
+  <ul>
+    <li><strong>Read-only por padrão:</strong> coleta e proposta não escrevem; escrita só após aprovação explícita, linha a linha.</li>
+    <li><strong>Rastreável:</strong> cada linha cita regra e base legal; o log de aplicação guarda quem aprovou e quando.</li>
+    <li><strong>Testável:</strong> o mesmo plano roda primeiro no schema de teste que já existe.</li>
+    <li><strong>Reutilizável nos 4 clientes:</strong> o que muda por cliente são os parâmetros e o retrato coletado — o motor e a tela são os mesmos.</li>
+    <li><strong>Sem stack nova:</strong> Node + driver HANA que já estão no projeto; revisão é HTML estático gerado; a calculadora oficial entra como referência de alíquotas e validador de XML.</li>
+  </ul>
+</div>
+
+<footer>
+  <p><strong>Fontes:</strong> medição direta em <code>02CDPRODUTOR</code> (scripts <code>diagnose.js</code>–<code>diagnose5.js</code>, 03/12/2026, somente leitura) · vídeo “Conheça o Simulador da Reforma Tributária!” (Invent Software) · repositório oficial <code>ReceitaFederal/calculadora-rtc-regime-regular</code> · EC 132/2023 e LC 214/2025 · SAP Notes 3561376 e 3637775.</p>
+  <p><strong>Pendências que só se resolvem fora do banco:</strong> XML autorizado pós-ago/2026 (cClassTrib presente?), patch level do B1, cronograma 2027 do add-on U_TX_.</p>
+</footer>
+
+</div>
+</body>
+</html>

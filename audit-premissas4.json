@@ -1,0 +1,538 @@
+[
+ {
+  "name": "tabelas_com_tipoaliquotaid",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "AliquotaItem",
+    "COLS": 1
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs",
+    "COLS": 1
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm",
+    "COLS": 1
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao",
+    "COLS": 1
+   }
+  ]
+ },
+ {
+  "name": "tabelas_tipo",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "@PDV_TIPO_SANGRIA"
+   },
+   {
+    "TABLE_NAME": "AliquotaItem"
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao"
+   },
+   {
+    "TABLE_NAME": "CartoesCreditoTipoIntegracao"
+   },
+   {
+    "TABLE_NAME": "CiapBemTipoMov"
+   },
+   {
+    "TABLE_NAME": "CiapTipoBem"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCITipoMaterial"
+   },
+   {
+    "TABLE_NAME": "DDSTipo"
+   },
+   {
+    "TABLE_NAME": "DDSTipoServico"
+   },
+   {
+    "TABLE_NAME": "DeclaracaoExportacaoTipo"
+   },
+   {
+    "TABLE_NAME": "DesIfAliquotaIss"
+   },
+   {
+    "TABLE_NAME": "DesIfTipoConsolidacaoEnum"
+   },
+   {
+    "TABLE_NAME": "DesIfTipoDeclaracaoEnum"
+   },
+   {
+    "TABLE_NAME": "DesIfTipodoArredondamentoEnum"
+   },
+   {
+    "TABLE_NAME": "DesIfTiposdeDependenciasEnum"
+   },
+   {
+    "TABLE_NAME": "DesNovaLimaTipoDeclaracaoEnum"
+   },
+   {
+    "TABLE_NAME": "DesTipoDeclaracaoEnum"
+   },
+   {
+    "TABLE_NAME": "DesTipoEscrituracaoEnum"
+   },
+   {
+    "TABLE_NAME": "DesTipoProducaoEnum"
+   },
+   {
+    "TABLE_NAME": "DiapTipoEnum"
+   },
+   {
+    "TABLE_NAME": "DocReceivedTipo"
+   },
+   {
+    "TABLE_NAME": "EcfTipoImposto"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TemplateEmailTipoCobranca"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDataBaixaRetorno"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDeAutenticacao"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDeComunicacao"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDeConciliacaoDeCartao"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDeConsolidadorDeCartao"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDeEndereco"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDeFormaDePagamentoBanco"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoDePagamentoBanco"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoIdentificadorDebCc"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TipoSegmentoDoBoleto"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TiposDeAjusteDaOperadora"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TiposDeBoleto"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TiposDeCapturaDaOperadora"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TiposDeExtratoDoContrato"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TiposDeMovimentoDeCartao"
+   }
+  ]
+ },
+ {
+  "name": "tabelas_aliquota_por_codigo",
+  "ok": true,
+  "rows": []
+ },
+ {
+  "name": "tabelas_utx_cadastro",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "AACT",
+    "COLS_UTX": 10
+   },
+   {
+    "TABLE_NAME": "ABTN",
+    "COLS_UTX": 3
+   },
+   {
+    "TABLE_NAME": "ACPR",
+    "COLS_UTX": 2
+   },
+   {
+    "TABLE_NAME": "ACR1",
+    "COLS_UTX": 4
+   },
+   {
+    "TABLE_NAME": "ACRD",
+    "COLS_UTX": 14
+   },
+   {
+    "TABLE_NAME": "ADO1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "ADO12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "ADO4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "ADO6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "ADOC",
+    "COLS_UTX": 87
+   },
+   {
+    "TABLE_NAME": "AITM",
+    "COLS_UTX": 28
+   },
+   {
+    "TABLE_NAME": "AITW",
+    "COLS_UTX": 3
+   },
+   {
+    "TABLE_NAME": "AJD1",
+    "COLS_UTX": 2
+   },
+   {
+    "TABLE_NAME": "AJDT",
+    "COLS_UTX": 3
+   },
+   {
+    "TABLE_NAME": "ANCM",
+    "COLS_UTX": 4
+   },
+   {
+    "TABLE_NAME": "ASC7",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "ASRN",
+    "COLS_UTX": 3
+   },
+   {
+    "TABLE_NAME": "AWHT",
+    "COLS_UTX": 2
+   },
+   {
+    "TABLE_NAME": "AWOR",
+    "COLS_UTX": 2
+   },
+   {
+    "TABLE_NAME": "BTF1",
+    "COLS_UTX": 2
+   },
+   {
+    "TABLE_NAME": "CIN1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "CIN12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "CIN4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "CIN6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "CPI1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "CPI12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "CPI4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "CPI6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "CPV1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "CPV12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "CPV4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "CPV6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "CRD1",
+    "COLS_UTX": 4
+   },
+   {
+    "TABLE_NAME": "CSI1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "CSI12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "CSI4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "CSI6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "CSV1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "CSV12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "CSV4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "CSV6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "DLN1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "DLN12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "DLN4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "DLN6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "DPI1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "DPI12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "DPI4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "DPI6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "DPO1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "DPO12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "DPO4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "DPO6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "DRF1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "DRF12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "DRF4",
+    "COLS_UTX": 7
+   },
+   {
+    "TABLE_NAME": "DRF6",
+    "COLS_UTX": 6
+   },
+   {
+    "TABLE_NAME": "IEI1",
+    "COLS_UTX": 22
+   },
+   {
+    "TABLE_NAME": "IEI12",
+    "COLS_UTX": 8
+   },
+   {
+    "TABLE_NAME": "IEI4",
+    "COLS_UTX": 7
+   }
+  ]
+ },
+ {
+  "name": "teste_tem_estrutura",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "AliquotaItem"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao"
+   },
+   {
+    "TABLE_NAME": "CUFD"
+   },
+   {
+    "TABLE_NAME": "CodigoTributacaoDia"
+   },
+   {
+    "TABLE_NAME": "INV1"
+   },
+   {
+    "TABLE_NAME": "OINV"
+   },
+   {
+    "TABLE_NAME": "ORIN"
+   },
+   {
+    "TABLE_NAME": "OSTC"
+   },
+   {
+    "TABLE_NAME": "OTAX"
+   },
+   {
+    "TABLE_NAME": "RIN1"
+   },
+   {
+    "TABLE_NAME": "TAX1"
+   },
+   {
+    "TABLE_NAME": "TaxCodeCodigoTributacaoDia"
+   }
+  ]
+ },
+ {
+  "name": "teste_cols_utx",
+  "ok": true,
+  "rows": [
+   {
+    "COLS_UTX": 4456
+   }
+  ]
+ },
+ {
+  "name": "teste_cufd_utx",
+  "ok": true,
+  "rows": [
+   {
+    "CUFD_UTX": 0
+   }
+  ]
+ },
+ {
+  "name": "teste_aliquotapadrao",
+  "ok": true,
+  "rows": [
+   {
+    "N": 5
+   }
+  ]
+ },
+ {
+  "name": "teste_volumes",
+  "ok": true,
+  "rows": [
+   {
+    "T": "OINV",
+    "N": 529297
+   },
+   {
+    "T": "ORIN",
+    "N": 6963
+   },
+   {
+    "T": "ORDR",
+    "N": 54073
+   }
+  ]
+ },
+ {
+  "name": "prod_aliquota_ncm_item",
+  "ok": true,
+  "rows": [
+   {
+    "T": "AliquotaNcm",
+    "N": 0
+   },
+   {
+    "T": "AliquotaItem",
+    "N": 0
+   },
+   {
+    "T": "CodigoTributacaoDia",
+    "N": 0
+   }
+  ]
+ },
+ {
+  "name": "tax1_cbs_aliquotas",
+  "ok": true,
+  "rows": [
+   {
+    "StaCode": "CBS001",
+    "VatPercent": "0.900000",
+    "CODIGOS": 195,
+    "LINHAS": 904294
+   },
+   {
+    "StaCode": "IBSMU001",
+    "VatPercent": "0.000000",
+    "CODIGOS": 28,
+    "LINHAS": 462716
+   },
+   {
+    "StaCode": "IBSUF001",
+    "VatPercent": "0.100000",
+    "CODIGOS": 195,
+    "LINHAS": 904294
+   }
+  ]
+ },
+ {
+  "name": "tax1_pis_cofins_2026",
+  "ok": false,
+  "err": "invalid column name: D.AbsEntry: line 1 col 206 (at pos 205)"
+ }
+]

@@ -1,0 +1,32 @@
+COLUNAS MatrizFilial: ID, Description
+COLUNAS RegimeTributacao: ID, Description
+COLUNAS RegimeApuracaoSimplesNacional: ID, Description
+COLUNAS ClassificacaoDaEmpresa: ID, Description
+## MatrizFilial (2 linhas)
+1|Matriz
+2|Filial
+## RegimeTributacao (13 linhas)
+0|Não informado
+1|Microempresa Municipal
+2|Estimativa
+3|Sociedade de Profissionais
+4|Cooperativa
+5|Microempresário Individual
+6|Microempresário de Pequeno Porte
+7|Isenção Imunidade
+8|Movimento Mensal
+9|ISSQN Profissionais Autônomos
+10|ISSQN de Sociedade de Profissionais PJ
+11|Tributação Fixa
+12|Construção Civil
+## RegimeApuracaoSimplesNacional (4 linhas)
+0|Não Informado
+1|Tributos federais e municipal pelo SN
+2|Tributos federais pelo SN e o ISSQN pela NFS-e
+3|Tributos federais e municipal pela NFS-e
+## ClassificacaoDaEmpresa (5 linhas)
+0|Não Informada
+1|Microempresa
+2|Empresa de Pequeno Porte
+3|Empresa de Médio Porte
+4|Empresa de Grande Porte

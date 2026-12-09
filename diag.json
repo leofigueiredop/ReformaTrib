@@ -1,0 +1,556 @@
+[
+ {
+  "name": "hana_version",
+  "ok": true,
+  "rows": [
+   {
+    "SYSTEM_ID": "NDB",
+    "DATABASE_NAME": "NDB",
+    "HOST": "cdp-b1hana01",
+    "START_TIME": "2026-09-03T22:24:57.564",
+    "VERSION": "2.00.059.13.1713941539",
+    "USAGE": "PRODUCTION"
+   }
+  ]
+ },
+ {
+  "name": "tabelas_fiscais_reforma",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "AWHT"
+   },
+   {
+    "TABLE_NAME": "BlocoNfse"
+   },
+   {
+    "TABLE_NAME": "CodigoSituacaoDaNfeNaSefaz"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoDeImpressaoNfe"
+   },
+   {
+    "TABLE_NAME": "ConglomeradoEconomicoConfEntidadeK300"
+   },
+   {
+    "TABLE_NAME": "DocObjTypeNfse"
+   },
+   {
+    "TABLE_NAME": "DocTaxComp"
+   },
+   {
+    "TABLE_NAME": "EventProcessHistNfe"
+   },
+   {
+    "TABLE_NAME": "EventProcessLetterCorrectionNfe"
+   },
+   {
+    "TABLE_NAME": "EventProcessNfe"
+   },
+   {
+    "TABLE_NAME": "EventProcessSuspensaoIcmsItensNfe"
+   },
+   {
+    "TABLE_NAME": "FilaDeAutorizacaoNfe"
+   },
+   {
+    "TABLE_NAME": "IV_IB_TaxaParcelamento"
+   },
+   {
+    "TABLE_NAME": "ImpressaoStatusNfe"
+   },
+   {
+    "TABLE_NAME": "MunicipiosNfse"
+   },
+   {
+    "TABLE_NAME": "OTAX"
+   },
+   {
+    "TABLE_NAME": "OWHT"
+   },
+   {
+    "TABLE_NAME": "PadraoGinfes"
+   },
+   {
+    "TABLE_NAME": "StatusDeImpressaoDaNfe"
+   },
+   {
+    "TABLE_NAME": "StatusWebClientNfse"
+   },
+   {
+    "TABLE_NAME": "TAX1"
+   },
+   {
+    "TABLE_NAME": "TAX2"
+   },
+   {
+    "TABLE_NAME": "TaxCodeCodigoTributacaoDia"
+   },
+   {
+    "TABLE_NAME": "TaxCodePisCofins"
+   },
+   {
+    "TABLE_NAME": "TaxReceiptSetting"
+   },
+   {
+    "TABLE_NAME": "TaxRegime"
+   },
+   {
+    "TABLE_NAME": "TaxRegimeIss"
+   },
+   {
+    "TABLE_NAME": "TaxRegimeNfe"
+   },
+   {
+    "TABLE_NAME": "TemplateEmailNfse"
+   },
+   {
+    "TABLE_NAME": "TipoDeEmissaoNfeNfce"
+   },
+   {
+    "TABLE_NAME": "TypeOfTax"
+   },
+   {
+    "TABLE_NAME": "UnitMeasureByKeyNfe"
+   },
+   {
+    "TABLE_NAME": "VATSUMCALC_TMPTAB"
+   },
+   {
+    "TABLE_NAME": "WHT1"
+   },
+   {
+    "TABLE_NAME": "WHT2"
+   },
+   {
+    "TABLE_NAME": "WHT3"
+   }
+  ]
+ },
+ {
+  "name": "parceiros_lacunas",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 159030,
+    "SEM_IE": 159030
+   }
+  ]
+ },
+ {
+  "name": "parceiros_ufs",
+  "ok": true,
+  "rows": [
+   {
+    "UF": null,
+    "N": 159030
+   }
+  ]
+ },
+ {
+  "name": "parceiros_udfs",
+  "ok": true,
+  "rows": []
+ },
+ {
+  "name": "itens_lacunas",
+  "ok": false,
+  "err": "invalid number: not a valid number string ''"
+ },
+ {
+  "name": "itens_udfs",
+  "ok": true,
+  "rows": []
+ },
+ {
+  "name": "notas_2026",
+  "ok": true,
+  "rows": [
+   {
+    "N": 437376,
+    "PRIMEIRA": "2026-01-02T00:00:00",
+    "ULTIMA": "2026-12-03T00:00:00"
+   }
+  ]
+ },
+ {
+  "name": "codigos_usados_2026",
+  "ok": true,
+  "rows": [
+   {
+    "TaxCode": "RT540000",
+    "LINHAS": 305269,
+    "VALOR": "18843341.220000"
+   },
+   {
+    "TaxCode": "5405001R",
+    "LINHAS": 261368,
+    "VALOR": "15835789.680000"
+   },
+   {
+    "TaxCode": "54050001",
+    "LINHAS": 240577,
+    "VALOR": "14097082.180000"
+   },
+   {
+    "TaxCode": "11520001",
+    "LINHAS": 135610,
+    "VALOR": "22473424.320000"
+   },
+   {
+    "TaxCode": "RT510001",
+    "LINHAS": 84876,
+    "VALOR": "5321262.500000"
+   },
+   {
+    "TaxCode": "5102002R",
+    "LINHAS": 67575,
+    "VALOR": "3917628.380000"
+   },
+   {
+    "TaxCode": "51020002",
+    "LINHAS": 58044,
+    "VALOR": "3403957.740000"
+   },
+   {
+    "TaxCode": "51020001",
+    "LINHAS": 19501,
+    "VALOR": "1819679.020000"
+   },
+   {
+    "TaxCode": "RT510000",
+    "LINHAS": 17604,
+    "VALOR": "1628582.740000"
+   },
+   {
+    "TaxCode": "5102001R",
+    "LINHAS": 16137,
+    "VALOR": "1512108.380000"
+   },
+   {
+    "TaxCode": "51520001",
+    "LINHAS": 692,
+    "VALOR": "46713.530000"
+   },
+   {
+    "TaxCode": "00000000",
+    "LINHAS": 606,
+    "VALOR": "28461.530000"
+   },
+   {
+    "TaxCode": "51020003",
+    "LINHAS": 606,
+    "VALOR": "57348.880000"
+   },
+   {
+    "TaxCode": "RT510002",
+    "LINHAS": 571,
+    "VALOR": "45485.670000"
+   },
+   {
+    "TaxCode": "54090001",
+    "LINHAS": 549,
+    "VALOR": "76070.200000"
+   },
+   {
+    "TaxCode": "5102003R",
+    "LINHAS": 518,
+    "VALOR": "50466.020000"
+   },
+   {
+    "TaxCode": "61080041",
+    "LINHAS": 217,
+    "VALOR": "42599.430000"
+   },
+   {
+    "TaxCode": "61080059",
+    "LINHAS": 118,
+    "VALOR": "10177.940000"
+   },
+   {
+    "TaxCode": "6108041R",
+    "LINHAS": 98,
+    "VALOR": "12280.950000"
+   },
+   {
+    "TaxCode": "61080071",
+    "LINHAS": 82,
+    "VALOR": "17443.650000"
+   },
+   {
+    "TaxCode": "61080037",
+    "LINHAS": 64,
+    "VALOR": "13825.920000"
+   },
+   {
+    "TaxCode": "6108071R",
+    "LINHAS": 49,
+    "VALOR": "9823.760000"
+   },
+   {
+    "TaxCode": "6108037R",
+    "LINHAS": 47,
+    "VALOR": "17179.150000"
+   },
+   {
+    "TaxCode": "54050002",
+    "LINHAS": 40,
+    "VALOR": "4474.910000"
+   },
+   {
+    "TaxCode": "6108059R",
+    "LINHAS": 27,
+    "VALOR": "2883.230000"
+   },
+   {
+    "TaxCode": "6108053R",
+    "LINHAS": 23,
+    "VALOR": "3542.500000"
+   },
+   {
+    "TaxCode": "61080029",
+    "LINHAS": 22,
+    "VALOR": "2542.520000"
+   },
+   {
+    "TaxCode": "61080055",
+    "LINHAS": 19,
+    "VALOR": "1867.340000"
+   },
+   {
+    "TaxCode": "61080053",
+    "LINHAS": 18,
+    "VALOR": "3868.670000"
+   },
+   {
+    "TaxCode": "19330001",
+    "LINHAS": 16,
+    "VALOR": "2799.180000"
+   },
+   {
+    "TaxCode": "61080011",
+    "LINHAS": 13,
+    "VALOR": "1653.770000"
+   },
+   {
+    "TaxCode": "11020001",
+    "LINHAS": 11,
+    "VALOR": "339199.570000"
+   },
+   {
+    "TaxCode": "6108011R",
+    "LINHAS": 10,
+    "VALOR": "1453.670000"
+   },
+   {
+    "TaxCode": "61080023",
+    "LINHAS": 10,
+    "VALOR": "1716.890000"
+   },
+   {
+    "TaxCode": "11020007",
+    "LINHAS": 8,
+    "VALOR": "229117.990000"
+   },
+   {
+    "TaxCode": "61020009",
+    "LINHAS": 7,
+    "VALOR": "4573.860000"
+   },
+   {
+    "TaxCode": "61080025",
+    "LINHAS": 7,
+    "VALOR": "2922.300000"
+   },
+   {
+    "TaxCode": "61080005",
+    "LINHAS": 6,
+    "VALOR": "765.580000"
+   },
+   {
+    "TaxCode": "6108049R",
+    "LINHAS": 6,
+    "VALOR": "3670.400000"
+   },
+   {
+    "TaxCode": "61080067",
+    "LINHAS": 6,
+    "VALOR": "558.900000"
+   },
+   {
+    "TaxCode": "61080049",
+    "LINHAS": 5,
+    "VALOR": "413.090000"
+   },
+   {
+    "TaxCode": "6108001R",
+    "LINHAS": 5,
+    "VALOR": "2359.310000"
+   },
+   {
+    "TaxCode": "6108072R",
+    "LINHAS": 4,
+    "VALOR": "189.000000"
+   },
+   {
+    "TaxCode": "6108007R",
+    "LINHAS": 4,
+    "VALOR": "3558.350000"
+   },
+   {
+    "TaxCode": "6108029R",
+    "LINHAS": 3,
+    "VALOR": "140.850000"
+   },
+   {
+    "TaxCode": "6108019R",
+    "LINHAS": 3,
+    "VALOR": "1493.550000"
+   },
+   {
+    "TaxCode": "6108023R",
+    "LINHAS": 3,
+    "VALOR": "319.030000"
+   },
+   {
+    "TaxCode": "1152001R",
+    "LINHAS": 3,
+    "VALOR": "110135.530000"
+   },
+   {
+    "TaxCode": "6108067R",
+    "LINHAS": 3,
+    "VALOR": "716.580000"
+   },
+   {
+    "TaxCode": "61080007",
+    "LINHAS": 3,
+    "VALOR": "275.750000"
+   },
+   {
+    "TaxCode": "6108030R",
+    "LINHAS": 2,
+    "VALOR": "922.300000"
+   },
+   {
+    "TaxCode": "6108042R",
+    "LINHAS": 2,
+    "VALOR": "768.640000"
+   },
+   {
+    "TaxCode": "6108043R",
+    "LINHAS": 2,
+    "VALOR": "189.800000"
+   },
+   {
+    "TaxCode": "6108025R",
+    "LINHAS": 2,
+    "VALOR": "1321.020000"
+   },
+   {
+    "TaxCode": "6108013R",
+    "LINHAS": 2,
+    "VALOR": "2195.820000"
+   },
+   {
+    "TaxCode": "61080057",
+    "LINHAS": 2,
+    "VALOR": "198.330000"
+   },
+   {
+    "TaxCode": "61080019",
+    "LINHAS": 2,
+    "VALOR": "1246.450000"
+   },
+   {
+    "TaxCode": "6102007R",
+    "LINHAS": 2,
+    "VALOR": "77.960000"
+   },
+   {
+    "TaxCode": "5405002R",
+    "LINHAS": 2,
+    "VALOR": "227.450000"
+   },
+   {
+    "TaxCode": "6108055R",
+    "LINHAS": 1,
+    "VALOR": "2195.820000"
+   },
+   {
+    "TaxCode": "21020007",
+    "LINHAS": 1,
+    "VALOR": "98.700000"
+   },
+   {
+    "TaxCode": "6108039R",
+    "LINHAS": 1,
+    "VALOR": "339.300000"
+   },
+   {
+    "TaxCode": "6108021R",
+    "LINHAS": 1,
+    "VALOR": "370.860000"
+   },
+   {
+    "TaxCode": "61080069",
+    "LINHAS": 1,
+    "VALOR": "106.390000"
+   },
+   {
+    "TaxCode": "61080060",
+    "LINHAS": 1,
+    "VALOR": "223.110000"
+   },
+   {
+    "TaxCode": "61080039",
+    "LINHAS": 1,
+    "VALOR": "129.190000"
+   },
+   {
+    "TaxCode": "61080035",
+    "LINHAS": 1,
+    "VALOR": "414.810000"
+   },
+   {
+    "TaxCode": "61080030",
+    "LINHAS": 1,
+    "VALOR": "461.150000"
+   },
+   {
+    "TaxCode": "6102009R",
+    "LINHAS": 1,
+    "VALOR": "34.100000"
+   },
+   {
+    "TaxCode": "59490001",
+    "LINHAS": 1,
+    "VALOR": "3712.000000"
+   },
+   {
+    "TaxCode": "5409001R",
+    "LINHAS": 1,
+    "VALOR": "42.500000"
+   },
+   {
+    "TaxCode": "1102007R",
+    "LINHAS": 1,
+    "VALOR": "2308.850000"
+   }
+  ]
+ },
+ {
+  "name": "udfs_reforma",
+  "ok": false,
+  "err": "invalid column name: AliasName: line 1 col 19 (at pos 18)"
+ },
+ {
+  "name": "udfs_total",
+  "ok": true,
+  "rows": [
+   {
+    "N": 13634
+   }
+  ]
+ }
+]

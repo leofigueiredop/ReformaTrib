@@ -1,0 +1,169 @@
+[
+ {
+  "name": "aliq_counts",
+  "ok": true,
+  "rows": [
+   {
+    "T": "Padrao",
+    "N": 5
+   },
+   {
+    "T": "Ncm",
+    "N": 0
+   },
+   {
+    "T": "Item",
+    "N": 0
+   },
+   {
+    "T": "Nbs",
+    "N": 0
+   }
+  ]
+ },
+ {
+  "name": "aliq_padrao_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "Id": 1,
+    "TipoAliquotaId": 1,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 2,
+    "TipoAliquotaId": 2,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 3,
+    "TipoAliquotaId": 3,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 4,
+    "TipoAliquotaId": 4,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 5,
+    "TipoAliquotaId": 5,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   }
+  ]
+ },
+ {
+  "name": "aliq_ncm_amostra",
+  "ok": true,
+  "rows": []
+ },
+ {
+  "name": "crd7_ie",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 382497,
+    "SEM_IE": 103756,
+    "COM_CNPJ_SEM_IE": 706
+   }
+  ]
+ },
+ {
+  "name": "ocrd_vatid",
+  "ok": true,
+  "rows": [
+   {
+    "TOTAL": 159030,
+    "SEM_VATID": 159030,
+    "CLIENTES": 696,
+    "FORNECEDORES": 0
+   }
+  ]
+ },
+ {
+  "name": "crd7_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "CardCode": "C00000130685",
+    "Address": "",
+    "TaxId0": "84.433.275/0005-32",
+    "TaxId1": "Isento",
+    "CNAEId": -1,
+    "AddrType": "S"
+   },
+   {
+    "CardCode": "C00000024712",
+    "Address": "",
+    "TaxId0": "34.603.632/0001-61",
+    "TaxId1": "Isento",
+    "CNAEId": null,
+    "AddrType": "S"
+   },
+   {
+    "CardCode": "C00000130685",
+    "Address": "ENTREGA",
+    "TaxId0": "84.433.275/0005-32",
+    "TaxId1": "Isento",
+    "CNAEId": -1,
+    "AddrType": "S"
+   },
+   {
+    "CardCode": "C00000024712",
+    "Address": "ENTREGA",
+    "TaxId0": "34.603.632/0001-61",
+    "TaxId1": "Isento",
+    "CNAEId": null,
+    "AddrType": "S"
+   },
+   {
+    "CardCode": "C00000024712",
+    "Address": "ENTREGA_80030230_300",
+    "TaxId0": "34.603.632/0001-61",
+    "TaxId1": null,
+    "CNAEId": null,
+    "AddrType": "S"
+   }
+  ]
+ }
+]

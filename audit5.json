@@ -1,0 +1,344 @@
+[
+ {
+  "name": "tabelas_com_stacode",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "ADO15"
+   },
+   {
+    "TABLE_NAME": "ADO4"
+   },
+   {
+    "TABLE_NAME": "AJD1"
+   },
+   {
+    "TABLE_NAME": "BTF1"
+   },
+   {
+    "TABLE_NAME": "CIN15"
+   },
+   {
+    "TABLE_NAME": "CIN4"
+   },
+   {
+    "TABLE_NAME": "CPI15"
+   },
+   {
+    "TABLE_NAME": "CPI4"
+   },
+   {
+    "TABLE_NAME": "CPV15"
+   },
+   {
+    "TABLE_NAME": "CPV4"
+   },
+   {
+    "TABLE_NAME": "CSI15"
+   },
+   {
+    "TABLE_NAME": "CSI4"
+   },
+   {
+    "TABLE_NAME": "CSV15"
+   },
+   {
+    "TABLE_NAME": "CSV4"
+   },
+   {
+    "TABLE_NAME": "DLN15"
+   },
+   {
+    "TABLE_NAME": "DLN4"
+   },
+   {
+    "TABLE_NAME": "DPI15"
+   },
+   {
+    "TABLE_NAME": "DPI4"
+   },
+   {
+    "TABLE_NAME": "DPO15"
+   },
+   {
+    "TABLE_NAME": "DPO4"
+   },
+   {
+    "TABLE_NAME": "DRF15"
+   },
+   {
+    "TABLE_NAME": "DRF4"
+   },
+   {
+    "TABLE_NAME": "IEI15"
+   },
+   {
+    "TABLE_NAME": "IEI4"
+   },
+   {
+    "TABLE_NAME": "IGE15"
+   },
+   {
+    "TABLE_NAME": "IGE4"
+   },
+   {
+    "TABLE_NAME": "IGN15"
+   },
+   {
+    "TABLE_NAME": "IGN4"
+   },
+   {
+    "TABLE_NAME": "INV15"
+   },
+   {
+    "TABLE_NAME": "INV4"
+   },
+   {
+    "TABLE_NAME": "JDT1"
+   },
+   {
+    "TABLE_NAME": "OEI15"
+   },
+   {
+    "TABLE_NAME": "OEI4"
+   },
+   {
+    "TABLE_NAME": "PCH15"
+   },
+   {
+    "TABLE_NAME": "PCH4"
+   },
+   {
+    "TABLE_NAME": "PDN15"
+   },
+   {
+    "TABLE_NAME": "PDN4"
+   },
+   {
+    "TABLE_NAME": "POR15"
+   },
+   {
+    "TABLE_NAME": "POR4"
+   },
+   {
+    "TABLE_NAME": "PQT15"
+   }
+  ]
+ },
+ {
+  "name": "ddstipo",
+  "ok": true,
+  "rows": [
+   {
+    "N": 2
+   }
+  ]
+ },
+ {
+  "name": "ddstipo_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "ID": 1,
+    "Description": "Normal"
+   },
+   {
+    "ID": 2,
+    "Description": "Retificadora"
+   }
+  ]
+ },
+ {
+  "name": "ostc_tax1_master",
+  "ok": true,
+  "rows": [
+   {
+    "N": 12073795
+   }
+  ]
+ },
+ {
+  "name": "pis_cofins_ativos_2026",
+  "ok": true,
+  "rows": [
+   {
+    "StaCode": "CF76BT01",
+    "LINHAS": 1900253,
+    "COM_ALIQUOTA": 1900253
+   },
+   {
+    "StaCode": "PI16BT01",
+    "LINHAS": 1896319,
+    "COM_ALIQUOTA": 1896319
+   },
+   {
+    "StaCode": "CF00BO01",
+    "LINHAS": 359176,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "PI00BO01",
+    "LINHAS": 355374,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "CF00BI01",
+    "LINHAS": 121941,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "PI00BI01",
+    "LINHAS": 119710,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "CF03BT01",
+    "LINHAS": 32147,
+    "COM_ALIQUOTA": 32147
+   },
+   {
+    "StaCode": "PI06BT01",
+    "LINHAS": 32147,
+    "COM_ALIQUOTA": 32147
+   },
+   {
+    "StaCode": "PI0000",
+    "LINHAS": 6016,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "PI0165",
+    "LINHAS": 3934,
+    "COM_ALIQUOTA": 3934
+   },
+   {
+    "StaCode": "PI00BT01",
+    "LINHAS": 553,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "CF00BT01",
+    "LINHAS": 536,
+    "COM_ALIQUOTA": 0
+   },
+   {
+    "StaCode": "CF09BT01",
+    "LINHAS": 273,
+    "COM_ALIQUOTA": 273
+   },
+   {
+    "StaCode": "PI21BT01",
+    "LINHAS": 273,
+    "COM_ALIQUOTA": 273
+   }
+  ]
+ },
+ {
+  "name": "codigos_venda_com_cbs",
+  "ok": true,
+  "rows": [
+   {
+    "USADOS": 85,
+    "COM_LINHA_CBS": 36
+   }
+  ]
+ },
+ {
+  "name": "ancm",
+  "ok": true,
+  "rows": [
+   {
+    "N": 27
+   }
+  ]
+ },
+ {
+  "name": "ancm_cols",
+  "ok": true,
+  "rows": []
+ },
+ {
+  "name": "ostc_amostra_reforma",
+  "ok": true,
+  "rows": [
+   {
+    "Code": "6102001R",
+    "Name": "ICMS 7 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04|IBS-0,9|CBS-0,1|",
+    "Rate": "8.000000",
+    "CfopIn": "2102",
+    "CfopOut": "6102",
+    "ValidForAR": "Y",
+    "EfctDate": null,
+    "TfcId": 104,
+    "TaxIcms": null
+   },
+   {
+    "Code": "1910004R",
+    "Name": "ICMS 0 CST00 - IPI 0 CST99 - PIS 0,65 CST50 - COFINS 3 CST50|IBS-0,9|CBS-0,1|",
+    "Rate": "4.650000",
+    "CfopIn": "1910",
+    "CfopOut": "5910",
+    "ValidForAR": "Y",
+    "EfctDate": null,
+    "TfcId": 74,
+    "TaxIcms": null
+   },
+   {
+    "Code": "2353001R",
+    "Name": "ICMS 0 IPI 0 PIS 0 COFINS 0 - Frete|IBS-0,9|CBS-0,1|",
+    "Rate": "1.000000",
+    "CfopIn": "2353",
+    "CfopOut": "6353",
+    "ValidForAR": "Y",
+    "EfctDate": null,
+    "TfcId": 74,
+    "TaxIcms": null
+   },
+   {
+    "Code": "1102001R",
+    "Name": "ICMS 19,5 CST00 - IPI 0 CST99 - PIS 0 CST70 - COFINS 0 CST70|IBS-0,9|CBS-0,1|",
+    "Rate": "20.500000",
+    "CfopIn": "1102",
+    "CfopOut": "5202",
+    "ValidForAR": "Y",
+    "EfctDate": null,
+    "TfcId": 74,
+    "TaxIcms": null
+   },
+   {
+    "Code": "1102002R",
+    "Name": "ICMS 19,5 CST00 - IPI 0 CST99 - PIS 1,65 CST50 - COFINS 7,6 CST50|IBS-0,9|CBS-0,1|",
+    "Rate": "29.750000",
+    "CfopIn": "1102",
+    "CfopOut": "5202",
+    "ValidForAR": "Y",
+    "EfctDate": null,
+    "TfcId": 74,
+    "TaxIcms": null
+   },
+   {
+    "Code": "1102003R",
+    "Name": "ICMS 19,5 DIF 38,46 CST51 - IPI 3,25 CST49 - PIS 0,65 CST50 - COFINS 3,00 CST50|IBS-0,9|CBS-0,1|",
+    "Rate": "27.400000",
+    "CfopIn": "1102",
+    "CfopOut": "5202",
+    "ValidForAR": "Y",
+    "EfctDate": null,
+    "TfcId": 74,
+    "TaxIcms": null
+   }
+  ]
+ },
+ {
+  "name": "cufd_stacode",
+  "ok": true,
+  "rows": [
+   {
+    "TableID": "TAX1",
+    "FieldID": 72,
+    "AliasID": "TX_cclas",
+    "Descr": null
+   }
+  ]
+ }
+]

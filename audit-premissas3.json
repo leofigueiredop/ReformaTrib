@@ -1,0 +1,2641 @@
+[
+ {
+  "name": "cclas_todas",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "ADO1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "ADO1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "ADO4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "AITM",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "AITM",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CIN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CIN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CIN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CPI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CPI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CPI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CPV1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CPV1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CPV4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CSI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CSI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CSI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "CSV1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "CSV1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "CSV4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DLN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DLN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DLN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DPI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DPI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DPI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DPO1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DPO1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DPO4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "DRF1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "DRF1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "DRF4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "IEI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "IEI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "IEI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "IGE1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "IGE1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "IGE4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "IGN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "IGN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "IGN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "INV1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "INV1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "INV4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "OEI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "OEI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "OEI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "OITM",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "OITM",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "OSTA",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PCH1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PCH1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PCH4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PDN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PDN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PDN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "POR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "POR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "POR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PQT1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PQT1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PQT4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PRQ1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PRQ1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PRQ4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "PRR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "PRR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "PRR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "QUT1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "QUT1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "QUT4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RDN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RDN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RDN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RDR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RDR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RDR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RIN1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RIN1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RIN4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RPC1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RPC1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RPC4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RPD1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RPD1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RPD4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "RRR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "RRR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "RRR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "SFC1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "SFC1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "SFC4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "SFI1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "SFI1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "SFI4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "SITM",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "SITM",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "STA1",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "TAX1",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclassLinha",
+    "COLUMN_NAME": "cClassTrib"
+   },
+   {
+    "TABLE_NAME": "UITM",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "UITM",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "UTX1",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "WTQ1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "WTQ1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "WTQ4",
+    "COLUMN_NAME": "U_TX_cclas"
+   },
+   {
+    "TABLE_NAME": "WTR1",
+    "COLUMN_NAME": "U_TX_cclasstrreg"
+   },
+   {
+    "TABLE_NAME": "WTR1",
+    "COLUMN_NAME": "U_TX_cclasstr"
+   },
+   {
+    "TABLE_NAME": "WTR4",
+    "COLUMN_NAME": "U_TX_cclas"
+   }
+  ]
+ },
+ {
+  "name": "tabelas_fiscais_pt",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "ANCM"
+   },
+   {
+    "TABLE_NAME": "AliquotaItem"
+   },
+   {
+    "TABLE_NAME": "AliquotaNbs"
+   },
+   {
+    "TABLE_NAME": "AliquotaNcm"
+   },
+   {
+    "TABLE_NAME": "AliquotaPadrao"
+   },
+   {
+    "TABLE_NAME": "BlocPCfops"
+   },
+   {
+    "TABLE_NAME": "BlocPCfopsExclusos"
+   },
+   {
+    "TABLE_NAME": "CargaTributariaIbpt"
+   },
+   {
+    "TABLE_NAME": "CfopPisCofins"
+   },
+   {
+    "TABLE_NAME": "CiapCfopsEncerramento"
+   },
+   {
+    "TABLE_NAME": "CodigoTributacaoDia"
+   },
+   {
+    "TABLE_NAME": "ConfigMoedaSiscoserv"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoAjusteContribuicaoM215M615PISCOFINS"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoAjusteContribuicaoM220M620PISCOFINS"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoContabilizacaoPISCOFINS"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoContabilizacaoPISCOFINSF120"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoDeImpressaoNfe"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCI"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCICfopDevEntrada"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCICfopDevolucao"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCICfopEntrada"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCICfopVenda"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCIDespesa"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCIFonte"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoFCITipoMaterial"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoLCMRegimeCompetenciaCaixa"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoProvisaoPISCOFINS"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoProvisionamentoImposto"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoRateioProporcional"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoRateioProporcionalCFOP"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoRateioProporcionalContaContabil"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoRateioProporcionalPISCOFINS"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoRegimeCaixa1900"
+   },
+   {
+    "TABLE_NAME": "ConfiguracaoServicoAgendaFci"
+   },
+   {
+    "TABLE_NAME": "ConfiguracoesDimeReg36"
+   },
+   {
+    "TABLE_NAME": "ConfiguracoesGerais"
+   },
+   {
+    "TABLE_NAME": "CreditoEstimuloCfops"
+   },
+   {
+    "TABLE_NAME": "DCIConfiguracaoSaidas"
+   },
+   {
+    "TABLE_NAME": "DESBaixaGrandeRibeiroConfiguracao"
+   },
+   {
+    "TABLE_NAME": "DFLei5005Cfops"
+   },
+   {
+    "TABLE_NAME": "DeclanCadastroDeCFOPs"
+   },
+   {
+    "TABLE_NAME": "Decretro38455Cfops"
+   },
+   {
+    "TABLE_NAME": "DefinicoesNcmRegistroC600"
+   },
+   {
+    "TABLE_NAME": "DesIfAliquotaIss"
+   },
+   {
+    "TABLE_NAME": "DesIfCodigosdeTributacao"
+   },
+   {
+    "TABLE_NAME": "DocTypeConfiguracao"
+   },
+   {
+    "TABLE_NAME": "EcfTipoImposto"
+   },
+   {
+    "TABLE_NAME": "EntidadeCategoriaImposto"
+   },
+   {
+    "TABLE_NAME": "EntidadeCategoriaImpostoLog"
+   },
+   {
+    "TABLE_NAME": "EntidadeComplementoImposto"
+   },
+   {
+    "TABLE_NAME": "EntidadeSubstitutoTributario"
+   },
+   {
+    "TABLE_NAME": "EntidadeSubstitutoTributarioLog"
+   },
+   {
+    "TABLE_NAME": "ExportacaoAnaliseFiscalConfiguracao"
+   },
+   {
+    "TABLE_NAME": "FContFormaTributacao"
+   },
+   {
+    "TABLE_NAME": "FormaTributacaoLucroDacEnum"
+   },
+   {
+    "TABLE_NAME": "FormaTributacaoLucroDctfEnum"
+   },
+   {
+    "TABLE_NAME": "FormaTributacaoMITEnum"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ConfiguracaoDeBanco"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ExtratoConfiguracao"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ExtratoConfiguracaoCategoria"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ExtratoConfiguracaoCategoriaConta"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ExtratoConfiguracaoContas"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ExtratoConfiguracaoHistoricoContaContabil"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ExtratoConfiguracaoParametroApi"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ReturnOfBankConfiguration"
+   },
+   {
+    "TABLE_NAME": "IV_IB_ReturnOfBankConfigurationReason"
+   },
+   {
+    "TABLE_NAME": "IcmsIncentivadoGoiasCfops"
+   },
+   {
+    "TABLE_NAME": "Imposto"
+   },
+   {
+    "TABLE_NAME": "ImpostoAccount"
+   },
+   {
+    "TABLE_NAME": "ImpostoAccountLog"
+   },
+   {
+    "TABLE_NAME": "ImpostoRecolhimento"
+   },
+   {
+    "TABLE_NAME": "ImpostoRecolhimentoLog"
+   },
+   {
+    "TABLE_NAME": "ImpostoRetido"
+   },
+   {
+    "TABLE_NAME": "ImpostoTipo"
+   },
+   {
+    "TABLE_NAME": "IncidenciaTributaria"
+   },
+   {
+    "TABLE_NAME": "ItemCodigoTributacaoDia"
+   },
+   {
+    "TABLE_NAME": "MovEcfImposto"
+   },
+   {
+    "TABLE_NAME": "MovImpostosRetidos"
+   },
+   {
+    "TABLE_NAME": "NaturezaTipoCreditoConfig"
+   },
+   {
+    "TABLE_NAME": "NotaModelo22Config"
+   },
+   {
+    "TABLE_NAME": "ONCM"
+   },
+   {
+    "TABLE_NAME": "ReceiptSettingCfop"
+   },
+   {
+    "TABLE_NAME": "RegimeApuracaoDctfEnum"
+   },
+   {
+    "TABLE_NAME": "RegimeApuracaoDimeEnum"
+   },
+   {
+    "TABLE_NAME": "RegimeApuracaoSimplesNacional"
+   },
+   {
+    "TABLE_NAME": "RegimeCumulativo"
+   },
+   {
+    "TABLE_NAME": "RegimeEspecialDeTributacao"
+   },
+   {
+    "TABLE_NAME": "RegimeRecolhimetoEnum"
+   },
+   {
+    "TABLE_NAME": "RegimeTributacao"
+   },
+   {
+    "TABLE_NAME": "RegimeTributarioGiaSp"
+   },
+   {
+    "TABLE_NAME": "RelationCfopCst"
+   },
+   {
+    "TABLE_NAME": "RelationCfopCstSetting"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoICMSADRCSTCFOPDevEntradas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoICMSADRCSTCFOPDevSaidas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoICMSADRCSTCFOPEntradas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoICMSADRCSTCFOPSaidas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoICMSCat42CFOPEntradas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoICMSCat42CFOPSaidas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoStCFOPEntradas"
+   },
+   {
+    "TABLE_NAME": "RessarcimentoStCFOPSaidas"
+   },
+   {
+    "TABLE_NAME": "SettingUsageNCMCode"
+   },
+   {
+    "TABLE_NAME": "StatusConfig"
+   },
+   {
+    "TABLE_NAME": "SubstitutoTributarioDimeEnum"
+   },
+   {
+    "TABLE_NAME": "TX_ECF_AUX_FORMA_TRIBUTACAO"
+   },
+   {
+    "TABLE_NAME": "TX_ECF_AUX_FORMA_TRIBUTACAO_PER"
+   },
+   {
+    "TABLE_NAME": "TX_ECF_DocumentoRegimeCaixa"
+   },
+   {
+    "TABLE_NAME": "TaxCodeCodigoTributacaoDia"
+   },
+   {
+    "TABLE_NAME": "TaxRegime"
+   },
+   {
+    "TABLE_NAME": "TaxRegimeIss"
+   },
+   {
+    "TABLE_NAME": "TaxRegimeNfe"
+   },
+   {
+    "TABLE_NAME": "TipoCreditoNaturezaConfiguracao"
+   },
+   {
+    "TABLE_NAME": "TipoDeAliquota"
+   },
+   {
+    "TABLE_NAME": "TipoImposto"
+   },
+   {
+    "TABLE_NAME": "TipoRegimeTributarioGiaMs"
+   },
+   {
+    "TABLE_NAME": "TipoRegimeTributarioPR"
+   },
+   {
+    "TABLE_NAME": "TipoRegimeTributarioRS"
+   },
+   {
+    "TABLE_NAME": "TipoTributacaoDief"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclass"
+   },
+   {
+    "TABLE_NAME": "TributacaoCclassLinha"
+   }
+  ]
+ },
+ {
+  "name": "tam_cadidatas",
+  "ok": true,
+  "rows": [
+   {
+    "T": "AliquotaPadrao",
+    "N": 5
+   },
+   {
+    "T": "TaxCodeCodigoTributacaoDia",
+    "N": 0
+   },
+   {
+    "T": "TaxRegime",
+    "N": 5
+   },
+   {
+    "T": "TaxRegimeNfe",
+    "N": 4
+   },
+   {
+    "T": "AITM",
+    "N": 229915
+   },
+   {
+    "T": "ADO4",
+    "N": 4712874
+   },
+   {
+    "T": "OSTC",
+    "N": 587
+   }
+  ]
+ },
+ {
+  "name": "aitm_cclas",
+  "ok": true,
+  "rows": [
+   {
+    "LINHAS": 229915,
+    "VAZIO": 102214
+   }
+  ]
+ },
+ {
+  "name": "aitm_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "ItemCode": "I00000003724",
+    "ItemName": "COLAR C GUIA K-9 PRETO PX",
+    "FrgnName": "COLAR C GUIA K-9 PRETO PX",
+    "ItmsGrpCod": 100,
+    "CstGrpCode": -1,
+    "VatGourpSa": null,
+    "CodeBars": "7899454104081",
+    "VATLiable": "Y",
+    "PrchseItem": "Y",
+    "SellItem": "Y",
+    "InvntItem": "Y",
+    "OnHand": "0.000000",
+    "IsCommited": "0.000000",
+    "OnOrder": "0.000000",
+    "IncomeAcct": null,
+    "ExmptIncom": null,
+    "MaxLevel": "0.000000",
+    "DfltWH": null,
+    "CardCode": null,
+    "SuppCatNum": null,
+    "BuyUnitMsr": "Unidade",
+    "NumInBuy": "1.000000",
+    "ReorderQty": "0.000000",
+    "MinLevel": "0.000000",
+    "LstEvlPric": "0.000000",
+    "LstEvlDate": null,
+    "CustomPer": "0.000000",
+    "Canceled": "N",
+    "MnufctTime": null,
+    "WholSlsTax": null,
+    "RetilrTax": null,
+    "SpcialDisc": "0.000000",
+    "DscountCod": null,
+    "TrackSales": "N",
+    "SalUnitMsr": "Unidade",
+    "NumInSale": "1.000000",
+    "Consig": "0.000000",
+    "QueryGroup": 0,
+    "Counted": "0.000000",
+    "OpenBlnc": "0.000000",
+    "EvalSystem": "A",
+    "UserSign": 1,
+    "FREE": "N",
+    "PicturName": null,
+    "Transfered": "N",
+    "BlncTrnsfr": "N",
+    "UserText": null,
+    "SerialNum": null,
+    "CommisPcnt": "0.000000",
+    "CommisSum": "0.000000",
+    "CommisGrp": 0,
+    "TreeType": "N",
+    "TreeQty": "1.000000",
+    "LastPurPrc": "0.000000",
+    "LastPurCur": null,
+    "LastPurDat": null,
+    "ExitCur": null,
+    "ExitPrice": "0.000000",
+    "ExitWH": null,
+    "AssetItem": "N",
+    "WasCounted": "N",
+    "ManSerNum": "N",
+    "SHeight1": "0.000000",
+    "SHght1Unit": null,
+    "SHeight2": "0.000000",
+    "SHght2Unit": null,
+    "SWidth1": "0.000000",
+    "SWdth1Unit": null,
+    "SWidth2": "0.000000",
+    "SWdth2Unit": null,
+    "SLength1": "0.000000",
+    "SLen1Unit": null,
+    "Slength2": "0.000000",
+    "SLen2Unit": null,
+    "SVolume": "0.000000",
+    "SVolUnit": 2,
+    "SWeight1": "0.000000",
+    "SWght1Unit": null,
+    "SWeight2": "0.000000",
+    "SWght2Unit": null,
+    "BHeight1": "0.000000",
+    "BHght1Unit": null,
+    "BHeight2": "0.000000",
+    "BHght2Unit": null,
+    "BWidth1": "0.000000",
+    "BWdth1Unit": null,
+    "BWidth2": "0.000000",
+    "BWdth2Unit": null,
+    "BLength1": "0.000000",
+    "BLen1Unit": null,
+    "Blength2": "0.000000",
+    "BLen2Unit": null,
+    "BVolume": "0.000000",
+    "BVolUnit": 2,
+    "BWeight1": "0.000000",
+    "BWght1Unit": null,
+    "BWeight2": "0.000000",
+    "BWght2Unit": null,
+    "FixCurrCms": null,
+    "FirmCode": 306,
+    "LstSalDate": null,
+    "QryGroup1": "N",
+    "QryGroup2": "N",
+    "QryGroup3": "N",
+    "QryGroup4": "N",
+    "QryGroup5": "N",
+    "QryGroup6": "N",
+    "QryGroup7": "N",
+    "QryGroup8": "N",
+    "QryGroup9": "N",
+    "QryGroup10": "N",
+    "QryGroup11": "Y",
+    "QryGroup12": "N",
+    "QryGroup13": "N",
+    "QryGroup14": "N",
+    "QryGroup15": "N",
+    "QryGroup16": "N",
+    "QryGroup17": "N",
+    "QryGroup18": "N",
+    "QryGroup19": "N",
+    "QryGroup20": "N",
+    "QryGroup21": "N",
+    "QryGroup22": "N",
+    "QryGroup23": "N",
+    "QryGroup24": "N",
+    "QryGroup25": "N",
+    "QryGroup26": "N",
+    "QryGroup27": "N",
+    "QryGroup28": "N",
+    "QryGroup29": "N",
+    "QryGroup30": "N",
+    "QryGroup31": "N",
+    "QryGroup32": "N",
+    "QryGroup33": "N",
+    "QryGroup34": "N",
+    "QryGroup35": "N",
+    "QryGroup36": "N",
+    "QryGroup37": "N",
+    "QryGroup38": "N",
+    "QryGroup39": "N",
+    "QryGroup40": "N",
+    "QryGroup41": "N",
+    "QryGroup42": "N",
+    "QryGroup43": "N",
+    "QryGroup44": "N",
+    "QryGroup45": "N",
+    "QryGroup46": "N",
+    "QryGroup47": "N",
+    "QryGroup48": "N",
+    "QryGroup49": "N",
+    "QryGroup50": "N",
+    "QryGroup51": "N",
+    "QryGroup52": "N",
+    "QryGroup53": "N",
+    "QryGroup54": "N",
+    "QryGroup55": "N",
+    "QryGroup56": "N",
+    "QryGroup57": "N",
+    "QryGroup58": "N",
+    "QryGroup59": "N",
+    "QryGroup60": "N",
+    "QryGroup61": "N",
+    "QryGroup62": "N",
+    "QryGroup63": "N",
+    "QryGroup64": "N",
+    "CreateDate": "2025-03-25T00:00:00",
+    "UpdateDate": "2025-03-25T00:00:00",
+    "ExportCode": null,
+    "SalFactor1": "1.000000",
+    "SalFactor2": "1.000000",
+    "SalFactor3": "1.000000",
+    "SalFactor4": "1.000000",
+    "PurFactor1": "1.000000",
+    "PurFactor2": "1.000000",
+    "PurFactor3": "1.000000",
+    "PurFactor4": "1.000000",
+    "SalFormula": null,
+    "PurFormula": null,
+    "VatGroupPu": null,
+    "AvgPrice": "0.000000",
+    "PurPackMsr": null,
+    "PurPackUn": "1.000000",
+    "SalPackMsr": null,
+    "SalPackUn": "1.000000",
+    "SCNCounter": null,
+    "ManBtchNum": "N",
+    "ManOutOnly": "N",
+    "DataSource": "O",
+    "validFor": "Y",
+    "validFrom": null,
+    "validTo": null,
+    "frozenFor": "N",
+    "frozenFrom": null,
+    "frozenTo": null,
+    "BlockOut": "Y",
+    "ValidComm": null,
+    "FrozenComm": null,
+    "LogInstanc": 1,
+    "ObjType": "4",
+    "SWW": null,
+    "Deleted": "N",
+    "DocEntry": 55663,
+    "ExpensAcct": null,
+    "FrgnInAcct": null,
+    "ShipType": 1,
+    "GLMethod": "W",
+    "ECInAcct": null,
+    "FrgnExpAcc": null,
+    "ECExpAcc": null,
+    "TaxType": "Y",
+    "ByWh": "Y",
+    "WTLiable": "N",
+    "ItemType": "I",
+    "WarrntTmpl": null,
+    "BaseUnit": null,
+    "CountryOrg": null,
+    "StockValue": "0.000000",
+    "Phantom": "N",
+    "IssueMthd": "B",
+    "FREE1": null,
+    "PricingPrc": "0.000000",
+    "MngMethod": "A",
+    "ReorderPnt": "0.000000",
+    "InvntryUom": "Unidade",
+    "PlaningSys": "M",
+    "PrcrmntMtd": "B",
+    "OrdrIntrvl": null,
+    "OrdrMulti": "0.000000",
+    "MinOrdrQty": "0.000000",
+    "LeadTime": null,
+    "IndirctTax": "N",
+    "TaxCodeAR": null,
+    "TaxCodeAP": null,
+    "OSvcCode": -1,
+    "ISvcCode": -1,
+    "ServiceGrp": -1,
+    "NCMCode": 5071,
+    "MatType": "0",
+    "MatGrp": -1,
+    "ProductSrc": "0",
+    "ServiceCtg": -1,
+    "ItemClass": "2",
+    "Excisable": "N",
+    "ChapterID": -1,
+    "NotifyASN": "",
+    "ProAssNum": "",
+    "AssblValue": "0.000000",
+    "DNFEntry": -1,
+    "UserSign2": null,
+    "Spec": null,
+    "TaxCtg": null,
+    "Series": 73,
+    "Number": 3724,
+    "FuelCode": -1,
+    "BeverTblC": null,
+    "BeverGrpC": null,
+    "BeverTM": -1,
+    "Attachment": null,
+    "AtcEntry": null,
+    "ToleranDay": null,
+    "UgpEntry": 1,
+    "PUoMEntry": 1,
+    "SUoMEntry": 1,
+    "IUoMEntry": 1,
+    "IssuePriBy": 0,
+    "AssetClass": "",
+    "AssetGroup": "",
+    "InventryNo": "",
+    "Technician": null,
+    "Employee": null,
+    "Location": null,
+    "StatAsset": "N",
+    "Cession": "N",
+    "DeacAftUL": "N",
+    "AsstStatus": "N",
+    "CapDate": null,
+    "AcqDate": null,
+    "RetDate": null,
+    "GLPickMeth": "A",
+    "NoDiscount": "N",
+    "MgrByQty": "N",
+    "AssetRmk1": null,
+    "AssetRmk2": null,
+    "AssetAmnt1": "0.000000",
+    "AssetAmnt2": "0.000000",
+    "DeprGroup": null,
+    "AssetSerNo": "",
+    "CntUnitMsr": "Unidade",
+    "NumInCnt": "1.000000",
+    "INUoMEntry": 1,
+    "OneBOneRec": "N",
+    "RuleCode": null,
+    "ScsCode": null,
+    "SpProdType": null,
+    "IWeight1": "0.000000",
+    "IWght1Unit": null,
+    "IWeight2": "0.000000",
+    "IWght2Unit": null,
+    "CompoWH": "B",
+    "CreateTS": 135336,
+    "UpdateTS": 135336,
+    "VirtAstItm": "N",
+    "SouVirAsst": null,
+    "InCostRoll": "Y",
+    "PrdStdCst": "0.000000",
+    "EnAstSeri": "N",
+    "LinkRsc": null,
+    "OnHldPert": null,
+    "onHldLimt": null,
+    "PriceUnit": 1,
+    "GSTRelevnt": "N",
+    "SACEntry": -1,
+    "GstTaxCtg": null,
+    "AssVal4WTR": "0.000000",
+    "ExcImpQUoM": null,
+    "ExcFixAmnt": "0.000000",
+    "ExcRate": "0.000000",
+    "SOIExc": "4",
+    "TNVED": null,
+    "Imported": "N",
+    "AutoBatch": "N",
+    "CstmActing": "N",
+    "StdItemId": null,
+    "CommClass": null,
+    "TaxCatCode": null,
+    "DataVers": 1,
+    "NVECode": null,
+    "CESTCode": -1,
+    "CtrSealQty": "0.000000",
+    "LegalText": null,
+    "QRCodeSrc": null,
+    "Traceable": "N",
+    "IfrsPsRev": "N",
+    "PlPaTaxCat": null,
+    "PlPaWght": "0.000000",
+    "PPTExReSa": null,
+    "PPTExRePr": null,
+    "ProdctType": null,
+    "ProdTypeEx": null,
+    "SalUomNum": "1.000000",
+    "SalUomDen": "1.000000",
+    "BuyUomNum": "1.000000",
+    "BuyUomDen": "1.000000",
+    "IncUomNum": "1.000000",
+    "IncUomDen": "1.000000",
+    "U_OnProdutoCodAntigo": "357742",
+    "U_B1SYS_IPIStamp": null,
+    "U_B1SYS_ItmClssC": null,
+    "U_B1SYS_FedServC": null,
+    "U_B1SYS_TaxUoMBS": null,
+    "U_B1SYS_QtyPerTaxUoM": "0.000000",
+    "U_B1SYS_TaxUoM": null,
+    "U_B1SYS_IVAST": "0.000000",
+    "U_B1SYS_IPIClssC": null,
+    "U_B1SYS_SPEDItSerCod": null,
+    "U_B1SYS_SPEDICMSRate": "0.000000",
+    "U_B1SYS_SPEDTipi": null,
+    "U_OnSubCategoria": "134",
+    "U_OnSecao": "003",
+    "U_OnLinha": "019",
+    "U_OnPorteRaca": "014",
+    "U_OnIdade": "001",
+    "U_OnGrupoContabil": null,
+    "U_TX_AliqIcms": "0.000000",
+    "U_TX_ExIpi": null,
+    "U_TX_CodAtivEcon": null,
+    "U_TX_TipoUtilizacao": null,
+    "U_TX_ProdGnre": null,
+    "U_TX_cBarra": null,
+    "U_TX_cBarraTrib": null,
+    "U_TX_TipoMedicamento": null,
+    "U_TX_IndCreditoEst": null,
+    "U_TX_TipoIsencao": null,
+    "U_TX_CodAnvi": null,
+    "U_TX_MotAnvi": null,
+    "U_TX_UTrib": null,
+    "U_TX_FatorTrib": "0.000000",
+    "U_TX_PerUnTrib": null,
+    "U_TX_CodEANTrib": null,
+    "U_TX_UTribEx": null,
+    "U_TX_FtTribEx": "0.000000",
+    "U_TX_CEANTribEx": null,
+    "U_TX_CodigoCest": null,
+    "U_TX_BenefDL288_67": null,
+    "U_TX_NDCRE": null,
+    "U_TX_TpArma": null,
+    "U_TX_DescrArma": null,
+    "U_DescMax": null,
+    "U_OBS1": null,
+    "U_OBS2": null,
+    "U_PDV_SellFract": "N",
+    "U_Arredondamento": "N",
+    "U_PDV_VENDA": "Y",
+    "U_PDV_DESC_ESPECIAL": "N",
+    "U_SKILL_CEST": null,
+    "U_qtDisCOF": "0.000000",
+    "U_SS_GeneralDesc": null,
+    "U_RSD_ItemDepart": null,
+    "U_LGO_CEST": null,
+    "U_PDV_VENDA_UNITARIO": "Y",
+    "U_PDV_CBENEF": null,
+    "U_PDV_IMAGEM_PROD": null,
+    "U_metodo_saida": "A",
+    "U_AHS_Image": null,
+    "U_OP_GrupoFiscal": null,
+    "U_OP_IPI": null,
+    "U_SMW_End_Armazenagem": null,
+    "U_SMW_End_Armazenagem_Seq_Alternat": null,
+    "U_Rot_Quantidade": null,
+    "U_Rot_Rodape1": null,
+    "U_Rot_Rodape2": null,
+    "U_Rot_Titulo1": null,
+    "U_Rot_Titulo2": null,
+    "U_SMW_QACriteria": null,
+    "U_SMW_QAActiveCustom": null,
+    "U_SMW_QAActive": null,
+    "U_QtdMultEmbPri": null,
+    "U_SMW_PermiteExcederQtdeSTE": null,
+    "U_SMW_QtdMultEmbPri": null,
+    "U_SMW_OP_Terceiro": null,
+    "U_SMW_AlturaPallet": null,
+    "U_SMW_GrossWeight": null,
+    "U_SMW_ItemMultivolume_Qtd": null,
+    "U_SMW_QtdPorEmb": null,
+    "U_SMW_Obs_Conferencia": "N",
+    "U_SMW_LastroPallet": null,
+    "U_SMW_SetorWMS": "99",
+    "U_SMW_KanbanCombinado": null,
+    "U_SMW_QtdPorPallet": null,
+    "U_SMW_KanbanQtde": null,
+    "U_SMW_Kanban": null,
+    "U_SMW_ModRotPadrao": null,
+    "U_WMS_PermiteExcederQtdePicklist": null,
+    "U_SMW_MultiploSeparacao": null,
+    "U_SMW_TipoPeso": null,
+    "U_SMW_ProductType": null,
+    "U_SMW_BoardingType": null,
+    "U_SMW_Prod_ValMeses": null,
+    "U_SMW_STE_ItemVendidoFornecedor": null,
+    "U_OP_SituacaoLinha": "1",
+    "U_OP_SituacaoOverride": "N",
+    "U_TX_cclasstr": null,
+    "U_TX_cclasstrreg": null,
+    "U_TX_ValorIcmsMensal": null,
+    "U_TX_ValorIpiMensal": null,
+    "U_SMW_VolAutoCounting": null,
+    "U_SMW_ControleSgp": null,
+    "U_SMW_CurvaABC": null,
+    "U_OP_IntegraSite": "1",
+    "U_OP_DescricaoCurtaSite": null,
+    "U_OP_VisivelSite": "1"
+   },
+   {
+    "ItemCode": "I00000003728",
+    "ItemName": "COLEIRA CAO LORDS OF ZEE TOWN BRAIN GDE",
+    "FrgnName": "COLEIRA CAO LORDS OF ZEE TOWN BRAIN GDE",
+    "ItmsGrpCod": 100,
+    "CstGrpCode": -1,
+    "VatGourpSa": null,
+    "CodeBars": "7908471124498",
+    "VATLiable": "Y",
+    "PrchseItem": "Y",
+    "SellItem": "Y",
+    "InvntItem": "Y",
+    "OnHand": "0.000000",
+    "IsCommited": "0.000000",
+    "OnOrder": "0.000000",
+    "IncomeAcct": null,
+    "ExmptIncom": null,
+    "MaxLevel": "0.000000",
+    "DfltWH": null,
+    "CardCode": null,
+    "SuppCatNum": null,
+    "BuyUnitMsr": "Unidade",
+    "NumInBuy": "1.000000",
+    "ReorderQty": "0.000000",
+    "MinLevel": "0.000000",
+    "LstEvlPric": "0.000000",
+    "LstEvlDate": null,
+    "CustomPer": "0.000000",
+    "Canceled": "N",
+    "MnufctTime": null,
+    "WholSlsTax": null,
+    "RetilrTax": null,
+    "SpcialDisc": "0.000000",
+    "DscountCod": null,
+    "TrackSales": "N",
+    "SalUnitMsr": "Unidade",
+    "NumInSale": "1.000000",
+    "Consig": "0.000000",
+    "QueryGroup": 0,
+    "Counted": "0.000000",
+    "OpenBlnc": "0.000000",
+    "EvalSystem": "A",
+    "UserSign": 1,
+    "FREE": "N",
+    "PicturName": null,
+    "Transfered": "N",
+    "BlncTrnsfr": "N",
+    "UserText": null,
+    "SerialNum": null,
+    "CommisPcnt": "0.000000",
+    "CommisSum": "0.000000",
+    "CommisGrp": 0,
+    "TreeType": "N",
+    "TreeQty": "1.000000",
+    "LastPurPrc": "0.000000",
+    "LastPurCur": null,
+    "LastPurDat": null,
+    "ExitCur": null,
+    "ExitPrice": "0.000000",
+    "ExitWH": null,
+    "AssetItem": "N",
+    "WasCounted": "N",
+    "ManSerNum": "N",
+    "SHeight1": "0.000000",
+    "SHght1Unit": null,
+    "SHeight2": "0.000000",
+    "SHght2Unit": null,
+    "SWidth1": "0.000000",
+    "SWdth1Unit": null,
+    "SWidth2": "0.000000",
+    "SWdth2Unit": null,
+    "SLength1": "0.000000",
+    "SLen1Unit": null,
+    "Slength2": "0.000000",
+    "SLen2Unit": null,
+    "SVolume": "0.000000",
+    "SVolUnit": 2,
+    "SWeight1": "0.000000",
+    "SWght1Unit": null,
+    "SWeight2": "0.000000",
+    "SWght2Unit": null,
+    "BHeight1": "0.000000",
+    "BHght1Unit": null,
+    "BHeight2": "0.000000",
+    "BHght2Unit": null,
+    "BWidth1": "0.000000",
+    "BWdth1Unit": null,
+    "BWidth2": "0.000000",
+    "BWdth2Unit": null,
+    "BLength1": "0.000000",
+    "BLen1Unit": null,
+    "Blength2": "0.000000",
+    "BLen2Unit": null,
+    "BVolume": "0.000000",
+    "BVolUnit": 2,
+    "BWeight1": "0.000000",
+    "BWght1Unit": null,
+    "BWeight2": "0.000000",
+    "BWght2Unit": null,
+    "FixCurrCms": null,
+    "FirmCode": 654,
+    "LstSalDate": null,
+    "QryGroup1": "N",
+    "QryGroup2": "N",
+    "QryGroup3": "N",
+    "QryGroup4": "N",
+    "QryGroup5": "N",
+    "QryGroup6": "N",
+    "QryGroup7": "N",
+    "QryGroup8": "N",
+    "QryGroup9": "N",
+    "QryGroup10": "N",
+    "QryGroup11": "Y",
+    "QryGroup12": "N",
+    "QryGroup13": "N",
+    "QryGroup14": "N",
+    "QryGroup15": "N",
+    "QryGroup16": "N",
+    "QryGroup17": "N",
+    "QryGroup18": "N",
+    "QryGroup19": "N",
+    "QryGroup20": "N",
+    "QryGroup21": "N",
+    "QryGroup22": "N",
+    "QryGroup23": "N",
+    "QryGroup24": "N",
+    "QryGroup25": "N",
+    "QryGroup26": "N",
+    "QryGroup27": "N",
+    "QryGroup28": "N",
+    "QryGroup29": "N",
+    "QryGroup30": "N",
+    "QryGroup31": "N",
+    "QryGroup32": "N",
+    "QryGroup33": "N",
+    "QryGroup34": "N",
+    "QryGroup35": "N",
+    "QryGroup36": "N",
+    "QryGroup37": "N",
+    "QryGroup38": "N",
+    "QryGroup39": "N",
+    "QryGroup40": "N",
+    "QryGroup41": "N",
+    "QryGroup42": "N",
+    "QryGroup43": "N",
+    "QryGroup44": "N",
+    "QryGroup45": "N",
+    "QryGroup46": "N",
+    "QryGroup47": "N",
+    "QryGroup48": "N",
+    "QryGroup49": "N",
+    "QryGroup50": "N",
+    "QryGroup51": "N",
+    "QryGroup52": "N",
+    "QryGroup53": "N",
+    "QryGroup54": "N",
+    "QryGroup55": "N",
+    "QryGroup56": "N",
+    "QryGroup57": "N",
+    "QryGroup58": "N",
+    "QryGroup59": "N",
+    "QryGroup60": "N",
+    "QryGroup61": "N",
+    "QryGroup62": "N",
+    "QryGroup63": "N",
+    "QryGroup64": "N",
+    "CreateDate": "2025-03-25T00:00:00",
+    "UpdateDate": "2025-03-25T00:00:00",
+    "ExportCode": null,
+    "SalFactor1": "1.000000",
+    "SalFactor2": "1.000000",
+    "SalFactor3": "1.000000",
+    "SalFactor4": "1.000000",
+    "PurFactor1": "1.000000",
+    "PurFactor2": "1.000000",
+    "PurFactor3": "1.000000",
+    "PurFactor4": "1.000000",
+    "SalFormula": null,
+    "PurFormula": null,
+    "VatGroupPu": null,
+    "AvgPrice": "0.000000",
+    "PurPackMsr": null,
+    "PurPackUn": "1.000000",
+    "SalPackMsr": null,
+    "SalPackUn": "1.000000",
+    "SCNCounter": null,
+    "ManBtchNum": "N",
+    "ManOutOnly": "N",
+    "DataSource": "O",
+    "validFor": "Y",
+    "validFrom": null,
+    "validTo": null,
+    "frozenFor": "N",
+    "frozenFrom": null,
+    "frozenTo": null,
+    "BlockOut": "Y",
+    "ValidComm": null,
+    "FrozenComm": null,
+    "LogInstanc": 1,
+    "ObjType": "4",
+    "SWW": null,
+    "Deleted": "N",
+    "DocEntry": 55667,
+    "ExpensAcct": null,
+    "FrgnInAcct": null,
+    "ShipType": 1,
+    "GLMethod": "W",
+    "ECInAcct": null,
+    "FrgnExpAcc": null,
+    "ECExpAcc": null,
+    "TaxType": "Y",
+    "ByWh": "Y",
+    "WTLiable": "N",
+    "ItemType": "I",
+    "WarrntTmpl": null,
+    "BaseUnit": null,
+    "CountryOrg": null,
+    "StockValue": "0.000000",
+    "Phantom": "N",
+    "IssueMthd": "B",
+    "FREE1": null,
+    "PricingPrc": "0.000000",
+    "MngMethod": "A",
+    "ReorderPnt": "0.000000",
+    "InvntryUom": "Unidade",
+    "PlaningSys": "M",
+    "PrcrmntMtd": "B",
+    "OrdrIntrvl": null,
+    "OrdrMulti": "0.000000",
+    "MinOrdrQty": "0.000000",
+    "LeadTime": null,
+    "IndirctTax": "N",
+    "TaxCodeAR": null,
+    "TaxCodeAP": null,
+    "OSvcCode": -1,
+    "ISvcCode": -1,
+    "ServiceGrp": -1,
+    "NCMCode": 5071,
+    "MatType": "0",
+    "MatGrp": -1,
+    "ProductSrc": "0",
+    "ServiceCtg": -1,
+    "ItemClass": "2",
+    "Excisable": "N",
+    "ChapterID": -1,
+    "NotifyASN": "",
+    "ProAssNum": "",
+    "AssblValue": "0.000000",
+    "DNFEntry": -1,
+    "UserSign2": null,
+    "Spec": null,
+    "TaxCtg": null,
+    "Series": 73,
+    "Number": 3728,
+    "FuelCode": -1,
+    "BeverTblC": null,
+    "BeverGrpC": null,
+    "BeverTM": -1,
+    "Attachment": null,
+    "AtcEntry": null,
+    "ToleranDay": null,
+    "UgpEntry": 1,
+    "PUoMEntry": 1,
+    "SUoMEntry": 1,
+    "IUoMEntry": 1,
+    "IssuePriBy": 0,
+    "AssetClass": "",
+    "AssetGroup": "",
+    "InventryNo": "",
+    "Technician": null,
+    "Employee": null,
+    "Location": null,
+    "StatAsset": "N",
+    "Cession": "N",
+    "DeacAftUL": "N",
+    "AsstStatus": "N",
+    "CapDate": null,
+    "AcqDate": null,
+    "RetDate": null,
+    "GLPickMeth": "A",
+    "NoDiscount": "N",
+    "MgrByQty": "N",
+    "AssetRmk1": null,
+    "AssetRmk2": null,
+    "AssetAmnt1": "0.000000",
+    "AssetAmnt2": "0.000000",
+    "DeprGroup": null,
+    "AssetSerNo": "",
+    "CntUnitMsr": "Unidade",
+    "NumInCnt": "1.000000",
+    "INUoMEntry": 1,
+    "OneBOneRec": "N",
+    "RuleCode": null,
+    "ScsCode": null,
+    "SpProdType": null,
+    "IWeight1": "0.000000",
+    "IWght1Unit": null,
+    "IWeight2": "0.000000",
+    "IWght2Unit": null,
+    "CompoWH": "B",
+    "CreateTS": 135338,
+    "UpdateTS": 135338,
+    "VirtAstItm": "N",
+    "SouVirAsst": null,
+    "InCostRoll": "Y",
+    "PrdStdCst": "0.000000",
+    "EnAstSeri": "N",
+    "LinkRsc": null,
+    "OnHldPert": null,
+    "onHldLimt": null,
+    "PriceUnit": 1,
+    "GSTRelevnt": "N",
+    "SACEntry": -1,
+    "GstTaxCtg": null,
+    "AssVal4WTR": "0.000000",
+    "ExcImpQUoM": null,
+    "ExcFixAmnt": "0.000000",
+    "ExcRate": "0.000000",
+    "SOIExc": "4",
+    "TNVED": null,
+    "Imported": "N",
+    "AutoBatch": "N",
+    "CstmActing": "N",
+    "StdItemId": null,
+    "CommClass": null,
+    "TaxCatCode": null,
+    "DataVers": 1,
+    "NVECode": null,
+    "CESTCode": -1,
+    "CtrSealQty": "0.000000",
+    "LegalText": null,
+    "QRCodeSrc": null,
+    "Traceable": "N",
+    "IfrsPsRev": "N",
+    "PlPaTaxCat": null,
+    "PlPaWght": "0.000000",
+    "PPTExReSa": null,
+    "PPTExRePr": null,
+    "ProdctType": null,
+    "ProdTypeEx": null,
+    "SalUomNum": "1.000000",
+    "SalUomDen": "1.000000",
+    "BuyUomNum": "1.000000",
+    "BuyUomDen": "1.000000",
+    "IncUomNum": "1.000000",
+    "IncUomDen": "1.000000",
+    "U_OnProdutoCodAntigo": "723702",
+    "U_B1SYS_IPIStamp": null,
+    "U_B1SYS_ItmClssC": null,
+    "U_B1SYS_FedServC": null,
+    "U_B1SYS_TaxUoMBS": null,
+    "U_B1SYS_QtyPerTaxUoM": "0.000000",
+    "U_B1SYS_TaxUoM": null,
+    "U_B1SYS_IVAST": "0.000000",
+    "U_B1SYS_IPIClssC": null,
+    "U_B1SYS_SPEDItSerCod": null,
+    "U_B1SYS_SPEDICMSRate": "0.000000",
+    "U_B1SYS_SPEDTipi": null,
+    "U_OnSubCategoria": "078",
+    "U_OnSecao": "003",
+    "U_OnLinha": "019",
+    "U_OnPorteRaca": "014",
+    "U_OnIdade": "001",
+    "U_OnGrupoContabil": null,
+    "U_TX_AliqIcms": "0.000000",
+    "U_TX_ExIpi": null,
+    "U_TX_CodAtivEcon": null,
+    "U_TX_TipoUtilizacao": null,
+    "U_TX_ProdGnre": null,
+    "U_TX_cBarra": null,
+    "U_TX_cBarraTrib": null,
+    "U_TX_TipoMedicamento": null,
+    "U_TX_IndCreditoEst": null,
+    "U_TX_TipoIsencao": null,
+    "U_TX_CodAnvi": null,
+    "U_TX_MotAnvi": null,
+    "U_TX_UTrib": null,
+    "U_TX_FatorTrib": "0.000000",
+    "U_TX_PerUnTrib": null,
+    "U_TX_CodEANTrib": null,
+    "U_TX_UTribEx": null,
+    "U_TX_FtTribEx": "0.000000",
+    "U_TX_CEANTribEx": null,
+    "U_TX_CodigoCest": null,
+    "U_TX_BenefDL288_67": null,
+    "U_TX_NDCRE": null,
+    "U_TX_TpArma": null,
+    "U_TX_DescrArma": null,
+    "U_DescMax": null,
+    "U_OBS1": null,
+    "U_OBS2": null,
+    "U_PDV_SellFract": "N",
+    "U_Arredondamento": "N",
+    "U_PDV_VENDA": "Y",
+    "U_PDV_DESC_ESPECIAL": "N",
+    "U_SKILL_CEST": null,
+    "U_qtDisCOF": "0.000000",
+    "U_SS_GeneralDesc": null,
+    "U_RSD_ItemDepart": null,
+    "U_LGO_CEST": null,
+    "U_PDV_VENDA_UNITARIO": "Y",
+    "U_PDV_CBENEF": null,
+    "U_PDV_IMAGEM_PROD": null,
+    "U_metodo_saida": "A",
+    "U_AHS_Image": null,
+    "U_OP_GrupoFiscal": null,
+    "U_OP_IPI": null,
+    "U_SMW_End_Armazenagem": null,
+    "U_SMW_End_Armazenagem_Seq_Alternat": null,
+    "U_Rot_Quantidade": null,
+    "U_Rot_Rodape1": null,
+    "U_Rot_Rodape2": null,
+    "U_Rot_Titulo1": null,
+    "U_Rot_Titulo2": null,
+    "U_SMW_QACriteria": null,
+    "U_SMW_QAActiveCustom": null,
+    "U_SMW_QAActive": null,
+    "U_QtdMultEmbPri": null,
+    "U_SMW_PermiteExcederQtdeSTE": null,
+    "U_SMW_QtdMultEmbPri": null,
+    "U_SMW_OP_Terceiro": null,
+    "U_SMW_AlturaPallet": null,
+    "U_SMW_GrossWeight": null,
+    "U_SMW_ItemMultivolume_Qtd": null,
+    "U_SMW_QtdPorEmb": null,
+    "U_SMW_Obs_Conferencia": "N",
+    "U_SMW_LastroPallet": null,
+    "U_SMW_SetorWMS": "99",
+    "U_SMW_KanbanCombinado": null,
+    "U_SMW_QtdPorPallet": null,
+    "U_SMW_KanbanQtde": null,
+    "U_SMW_Kanban": null,
+    "U_SMW_ModRotPadrao": null,
+    "U_WMS_PermiteExcederQtdePicklist": null,
+    "U_SMW_MultiploSeparacao": null,
+    "U_SMW_TipoPeso": null,
+    "U_SMW_ProductType": null,
+    "U_SMW_BoardingType": null,
+    "U_SMW_Prod_ValMeses": null,
+    "U_SMW_STE_ItemVendidoFornecedor": null,
+    "U_OP_SituacaoLinha": "1",
+    "U_OP_SituacaoOverride": "N",
+    "U_TX_cclasstr": null,
+    "U_TX_cclasstrreg": null,
+    "U_TX_ValorIcmsMensal": null,
+    "U_TX_ValorIpiMensal": null,
+    "U_SMW_VolAutoCounting": null,
+    "U_SMW_ControleSgp": null,
+    "U_SMW_CurvaABC": null,
+    "U_OP_IntegraSite": "1",
+    "U_OP_DescricaoCurtaSite": null,
+    "U_OP_VisivelSite": "1"
+   },
+   {
+    "ItemCode": "I00000003729",
+    "ItemName": "COLEIRA CAO LORDS OF ZEE TOWN BRAIN MED",
+    "FrgnName": "COLEIRA CAO LORDS OF ZEE TOWN BRAIN MED",
+    "ItmsGrpCod": 100,
+    "CstGrpCode": -1,
+    "VatGourpSa": null,
+    "CodeBars": "7908471124481",
+    "VATLiable": "Y",
+    "PrchseItem": "Y",
+    "SellItem": "Y",
+    "InvntItem": "Y",
+    "OnHand": "0.000000",
+    "IsCommited": "0.000000",
+    "OnOrder": "0.000000",
+    "IncomeAcct": null,
+    "ExmptIncom": null,
+    "MaxLevel": "0.000000",
+    "DfltWH": null,
+    "CardCode": null,
+    "SuppCatNum": null,
+    "BuyUnitMsr": "Unidade",
+    "NumInBuy": "1.000000",
+    "ReorderQty": "0.000000",
+    "MinLevel": "0.000000",
+    "LstEvlPric": "0.000000",
+    "LstEvlDate": null,
+    "CustomPer": "0.000000",
+    "Canceled": "N",
+    "MnufctTime": null,
+    "WholSlsTax": null,
+    "RetilrTax": null,
+    "SpcialDisc": "0.000000",
+    "DscountCod": null,
+    "TrackSales": "N",
+    "SalUnitMsr": "Unidade",
+    "NumInSale": "1.000000",
+    "Consig": "0.000000",
+    "QueryGroup": 0,
+    "Counted": "0.000000",
+    "OpenBlnc": "0.000000",
+    "EvalSystem": "A",
+    "UserSign": 1,
+    "FREE": "N",
+    "PicturName": null,
+    "Transfered": "N",
+    "BlncTrnsfr": "N",
+    "UserText": null,
+    "SerialNum": null,
+    "CommisPcnt": "0.000000",
+    "CommisSum": "0.000000",
+    "CommisGrp": 0,
+    "TreeType": "N",
+    "TreeQty": "1.000000",
+    "LastPurPrc": "0.000000",
+    "LastPurCur": null,
+    "LastPurDat": null,
+    "ExitCur": null,
+    "ExitPrice": "0.000000",
+    "ExitWH": null,
+    "AssetItem": "N",
+    "WasCounted": "N",
+    "ManSerNum": "N",
+    "SHeight1": "0.000000",
+    "SHght1Unit": null,
+    "SHeight2": "0.000000",
+    "SHght2Unit": null,
+    "SWidth1": "0.000000",
+    "SWdth1Unit": null,
+    "SWidth2": "0.000000",
+    "SWdth2Unit": null,
+    "SLength1": "0.000000",
+    "SLen1Unit": null,
+    "Slength2": "0.000000",
+    "SLen2Unit": null,
+    "SVolume": "0.000000",
+    "SVolUnit": 2,
+    "SWeight1": "0.000000",
+    "SWght1Unit": null,
+    "SWeight2": "0.000000",
+    "SWght2Unit": null,
+    "BHeight1": "0.000000",
+    "BHght1Unit": null,
+    "BHeight2": "0.000000",
+    "BHght2Unit": null,
+    "BWidth1": "0.000000",
+    "BWdth1Unit": null,
+    "BWidth2": "0.000000",
+    "BWdth2Unit": null,
+    "BLength1": "0.000000",
+    "BLen1Unit": null,
+    "Blength2": "0.000000",
+    "BLen2Unit": null,
+    "BVolume": "0.000000",
+    "BVolUnit": 2,
+    "BWeight1": "0.000000",
+    "BWght1Unit": null,
+    "BWeight2": "0.000000",
+    "BWght2Unit": null,
+    "FixCurrCms": null,
+    "FirmCode": 654,
+    "LstSalDate": null,
+    "QryGroup1": "N",
+    "QryGroup2": "N",
+    "QryGroup3": "N",
+    "QryGroup4": "N",
+    "QryGroup5": "N",
+    "QryGroup6": "N",
+    "QryGroup7": "N",
+    "QryGroup8": "N",
+    "QryGroup9": "N",
+    "QryGroup10": "N",
+    "QryGroup11": "Y",
+    "QryGroup12": "N",
+    "QryGroup13": "N",
+    "QryGroup14": "N",
+    "QryGroup15": "N",
+    "QryGroup16": "N",
+    "QryGroup17": "N",
+    "QryGroup18": "N",
+    "QryGroup19": "N",
+    "QryGroup20": "N",
+    "QryGroup21": "N",
+    "QryGroup22": "N",
+    "QryGroup23": "N",
+    "QryGroup24": "N",
+    "QryGroup25": "N",
+    "QryGroup26": "N",
+    "QryGroup27": "N",
+    "QryGroup28": "N",
+    "QryGroup29": "N",
+    "QryGroup30": "N",
+    "QryGroup31": "N",
+    "QryGroup32": "N",
+    "QryGroup33": "N",
+    "QryGroup34": "N",
+    "QryGroup35": "N",
+    "QryGroup36": "N",
+    "QryGroup37": "N",
+    "QryGroup38": "N",
+    "QryGroup39": "N",
+    "QryGroup40": "N",
+    "QryGroup41": "N",
+    "QryGroup42": "N",
+    "QryGroup43": "N",
+    "QryGroup44": "N",
+    "QryGroup45": "N",
+    "QryGroup46": "N",
+    "QryGroup47": "N",
+    "QryGroup48": "N",
+    "QryGroup49": "N",
+    "QryGroup50": "N",
+    "QryGroup51": "N",
+    "QryGroup52": "N",
+    "QryGroup53": "N",
+    "QryGroup54": "N",
+    "QryGroup55": "N",
+    "QryGroup56": "N",
+    "QryGroup57": "N",
+    "QryGroup58": "N",
+    "QryGroup59": "N",
+    "QryGroup60": "N",
+    "QryGroup61": "N",
+    "QryGroup62": "N",
+    "QryGroup63": "N",
+    "QryGroup64": "N",
+    "CreateDate": "2025-03-25T00:00:00",
+    "UpdateDate": "2025-03-25T00:00:00",
+    "ExportCode": null,
+    "SalFactor1": "1.000000",
+    "SalFactor2": "1.000000",
+    "SalFactor3": "1.000000",
+    "SalFactor4": "1.000000",
+    "PurFactor1": "1.000000",
+    "PurFactor2": "1.000000",
+    "PurFactor3": "1.000000",
+    "PurFactor4": "1.000000",
+    "SalFormula": null,
+    "PurFormula": null,
+    "VatGroupPu": null,
+    "AvgPrice": "0.000000",
+    "PurPackMsr": null,
+    "PurPackUn": "1.000000",
+    "SalPackMsr": null,
+    "SalPackUn": "1.000000",
+    "SCNCounter": null,
+    "ManBtchNum": "N",
+    "ManOutOnly": "N",
+    "DataSource": "O",
+    "validFor": "Y",
+    "validFrom": null,
+    "validTo": null,
+    "frozenFor": "N",
+    "frozenFrom": null,
+    "frozenTo": null,
+    "BlockOut": "Y",
+    "ValidComm": null,
+    "FrozenComm": null,
+    "LogInstanc": 1,
+    "ObjType": "4",
+    "SWW": null,
+    "Deleted": "N",
+    "DocEntry": 55668,
+    "ExpensAcct": null,
+    "FrgnInAcct": null,
+    "ShipType": 1,
+    "GLMethod": "W",
+    "ECInAcct": null,
+    "FrgnExpAcc": null,
+    "ECExpAcc": null,
+    "TaxType": "Y",
+    "ByWh": "Y",
+    "WTLiable": "N",
+    "ItemType": "I",
+    "WarrntTmpl": null,
+    "BaseUnit": null,
+    "CountryOrg": null,
+    "StockValue": "0.000000",
+    "Phantom": "N",
+    "IssueMthd": "B",
+    "FREE1": null,
+    "PricingPrc": "0.000000",
+    "MngMethod": "A",
+    "ReorderPnt": "0.000000",
+    "InvntryUom": "Unidade",
+    "PlaningSys": "M",
+    "PrcrmntMtd": "B",
+    "OrdrIntrvl": null,
+    "OrdrMulti": "0.000000",
+    "MinOrdrQty": "0.000000",
+    "LeadTime": null,
+    "IndirctTax": "N",
+    "TaxCodeAR": null,
+    "TaxCodeAP": null,
+    "OSvcCode": -1,
+    "ISvcCode": -1,
+    "ServiceGrp": -1,
+    "NCMCode": 5071,
+    "MatType": "0",
+    "MatGrp": -1,
+    "ProductSrc": "0",
+    "ServiceCtg": -1,
+    "ItemClass": "2",
+    "Excisable": "N",
+    "ChapterID": -1,
+    "NotifyASN": "",
+    "ProAssNum": "",
+    "AssblValue": "0.000000",
+    "DNFEntry": -1,
+    "UserSign2": null,
+    "Spec": null,
+    "TaxCtg": null,
+    "Series": 73,
+    "Number": 3729,
+    "FuelCode": -1,
+    "BeverTblC": null,
+    "BeverGrpC": null,
+    "BeverTM": -1,
+    "Attachment": null,
+    "AtcEntry": null,
+    "ToleranDay": null,
+    "UgpEntry": 1,
+    "PUoMEntry": 1,
+    "SUoMEntry": 1,
+    "IUoMEntry": 1,
+    "IssuePriBy": 0,
+    "AssetClass": "",
+    "AssetGroup": "",
+    "InventryNo": "",
+    "Technician": null,
+    "Employee": null,
+    "Location": null,
+    "StatAsset": "N",
+    "Cession": "N",
+    "DeacAftUL": "N",
+    "AsstStatus": "N",
+    "CapDate": null,
+    "AcqDate": null,
+    "RetDate": null,
+    "GLPickMeth": "A",
+    "NoDiscount": "N",
+    "MgrByQty": "N",
+    "AssetRmk1": null,
+    "AssetRmk2": null,
+    "AssetAmnt1": "0.000000",
+    "AssetAmnt2": "0.000000",
+    "DeprGroup": null,
+    "AssetSerNo": "",
+    "CntUnitMsr": "Unidade",
+    "NumInCnt": "1.000000",
+    "INUoMEntry": 1,
+    "OneBOneRec": "N",
+    "RuleCode": null,
+    "ScsCode": null,
+    "SpProdType": null,
+    "IWeight1": "0.000000",
+    "IWght1Unit": null,
+    "IWeight2": "0.000000",
+    "IWght2Unit": null,
+    "CompoWH": "B",
+    "CreateTS": 135338,
+    "UpdateTS": 135338,
+    "VirtAstItm": "N",
+    "SouVirAsst": null,
+    "InCostRoll": "Y",
+    "PrdStdCst": "0.000000",
+    "EnAstSeri": "N",
+    "LinkRsc": null,
+    "OnHldPert": null,
+    "onHldLimt": null,
+    "PriceUnit": 1,
+    "GSTRelevnt": "N",
+    "SACEntry": -1,
+    "GstTaxCtg": null,
+    "AssVal4WTR": "0.000000",
+    "ExcImpQUoM": null,
+    "ExcFixAmnt": "0.000000",
+    "ExcRate": "0.000000",
+    "SOIExc": "4",
+    "TNVED": null,
+    "Imported": "N",
+    "AutoBatch": "N",
+    "CstmActing": "N",
+    "StdItemId": null,
+    "CommClass": null,
+    "TaxCatCode": null,
+    "DataVers": 1,
+    "NVECode": null,
+    "CESTCode": -1,
+    "CtrSealQty": "0.000000",
+    "LegalText": null,
+    "QRCodeSrc": null,
+    "Traceable": "N",
+    "IfrsPsRev": "N",
+    "PlPaTaxCat": null,
+    "PlPaWght": "0.000000",
+    "PPTExReSa": null,
+    "PPTExRePr": null,
+    "ProdctType": null,
+    "ProdTypeEx": null,
+    "SalUomNum": "1.000000",
+    "SalUomDen": "1.000000",
+    "BuyUomNum": "1.000000",
+    "BuyUomDen": "1.000000",
+    "IncUomNum": "1.000000",
+    "IncUomDen": "1.000000",
+    "U_OnProdutoCodAntigo": "723701",
+    "U_B1SYS_IPIStamp": null,
+    "U_B1SYS_ItmClssC": null,
+    "U_B1SYS_FedServC": null,
+    "U_B1SYS_TaxUoMBS": null,
+    "U_B1SYS_QtyPerTaxUoM": "0.000000",
+    "U_B1SYS_TaxUoM": null,
+    "U_B1SYS_IVAST": "0.000000",
+    "U_B1SYS_IPIClssC": null,
+    "U_B1SYS_SPEDItSerCod": null,
+    "U_B1SYS_SPEDICMSRate": "0.000000",
+    "U_B1SYS_SPEDTipi": null,
+    "U_OnSubCategoria": "078",
+    "U_OnSecao": "003",
+    "U_OnLinha": "019",
+    "U_OnPorteRaca": "014",
+    "U_OnIdade": "001",
+    "U_OnGrupoContabil": null,
+    "U_TX_AliqIcms": "0.000000",
+    "U_TX_ExIpi": null,
+    "U_TX_CodAtivEcon": null,
+    "U_TX_TipoUtilizacao": null,
+    "U_TX_ProdGnre": null,
+    "U_TX_cBarra": null,
+    "U_TX_cBarraTrib": null,
+    "U_TX_TipoMedicamento": null,
+    "U_TX_IndCreditoEst": null,
+    "U_TX_TipoIsencao": null,
+    "U_TX_CodAnvi": null,
+    "U_TX_MotAnvi": null,
+    "U_TX_UTrib": null,
+    "U_TX_FatorTrib": "0.000000",
+    "U_TX_PerUnTrib": null,
+    "U_TX_CodEANTrib": null,
+    "U_TX_UTribEx": null,
+    "U_TX_FtTribEx": "0.000000",
+    "U_TX_CEANTribEx": null,
+    "U_TX_CodigoCest": null,
+    "U_TX_BenefDL288_67": null,
+    "U_TX_NDCRE": null,
+    "U_TX_TpArma": null,
+    "U_TX_DescrArma": null,
+    "U_DescMax": null,
+    "U_OBS1": null,
+    "U_OBS2": null,
+    "U_PDV_SellFract": "N",
+    "U_Arredondamento": "N",
+    "U_PDV_VENDA": "Y",
+    "U_PDV_DESC_ESPECIAL": "N",
+    "U_SKILL_CEST": null,
+    "U_qtDisCOF": "0.000000",
+    "U_SS_GeneralDesc": null,
+    "U_RSD_ItemDepart": null,
+    "U_LGO_CEST": null,
+    "U_PDV_VENDA_UNITARIO": "Y",
+    "U_PDV_CBENEF": null,
+    "U_PDV_IMAGEM_PROD": null,
+    "U_metodo_saida": "A",
+    "U_AHS_Image": null,
+    "U_OP_GrupoFiscal": null,
+    "U_OP_IPI": null,
+    "U_SMW_End_Armazenagem": null,
+    "U_SMW_End_Armazenagem_Seq_Alternat": null,
+    "U_Rot_Quantidade": null,
+    "U_Rot_Rodape1": null,
+    "U_Rot_Rodape2": null,
+    "U_Rot_Titulo1": null,
+    "U_Rot_Titulo2": null,
+    "U_SMW_QACriteria": null,
+    "U_SMW_QAActiveCustom": null,
+    "U_SMW_QAActive": null,
+    "U_QtdMultEmbPri": null,
+    "U_SMW_PermiteExcederQtdeSTE": null,
+    "U_SMW_QtdMultEmbPri": null,
+    "U_SMW_OP_Terceiro": null,
+    "U_SMW_AlturaPallet": null,
+    "U_SMW_GrossWeight": null,
+    "U_SMW_ItemMultivolume_Qtd": null,
+    "U_SMW_QtdPorEmb": null,
+    "U_SMW_Obs_Conferencia": "N",
+    "U_SMW_LastroPallet": null,
+    "U_SMW_SetorWMS": "99",
+    "U_SMW_KanbanCombinado": null,
+    "U_SMW_QtdPorPallet": null,
+    "U_SMW_KanbanQtde": null,
+    "U_SMW_Kanban": null,
+    "U_SMW_ModRotPadrao": null,
+    "U_WMS_PermiteExcederQtdePicklist": null,
+    "U_SMW_MultiploSeparacao": null,
+    "U_SMW_TipoPeso": null,
+    "U_SMW_ProductType": null,
+    "U_SMW_BoardingType": null,
+    "U_SMW_Prod_ValMeses": null,
+    "U_SMW_STE_ItemVendidoFornecedor": null,
+    "U_OP_SituacaoLinha": "1",
+    "U_OP_SituacaoOverride": "N",
+    "U_TX_cclasstr": null,
+    "U_TX_cclasstrreg": null,
+    "U_TX_ValorIcmsMensal": null,
+    "U_TX_ValorIpiMensal": null,
+    "U_SMW_VolAutoCounting": null,
+    "U_SMW_ControleSgp": null,
+    "U_SMW_CurvaABC": null,
+    "U_OP_IntegraSite": "1",
+    "U_OP_DescricaoCurtaSite": null,
+    "U_OP_VisivelSite": "1"
+   }
+  ]
+ },
+ {
+  "name": "rin1_existe",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "INV9"
+   },
+   {
+    "TABLE_NAME": "RIN1"
+   },
+   {
+    "TABLE_NAME": "RIN6"
+   }
+  ]
+ },
+ {
+  "name": "codigos_devolucao_rin1",
+  "ok": true,
+  "rows": [
+   {
+    "CODIGOS": 42,
+    "LINHAS": 11176
+   }
+  ]
+ },
+ {
+  "name": "codigos_com_sem_cclas_vendas",
+  "ok": false,
+  "err": "invalid column name: U.TaxCode: line 14 col 21 (at pos 632)"
+ },
+ {
+  "name": "tax1_stacode_top",
+  "ok": true,
+  "rows": [
+   {
+    "StaCode": "IP00BI01",
+    "N": 2332712,
+    "CODIGOS": 115
+   },
+   {
+    "StaCode": "CF76BT01",
+    "N": 1900250,
+    "CODIGOS": 149
+   },
+   {
+    "StaCode": "PI16BT01",
+    "N": 1896316,
+    "CODIGOS": 138
+   },
+   {
+    "StaCode": "IC00BI01",
+    "N": 1446939,
+    "CODIGOS": 27
+   },
+   {
+    "StaCode": "CBS001",
+    "N": 904294,
+    "CODIGOS": 195
+   },
+   {
+    "StaCode": "IBSUF001",
+    "N": 904294,
+    "CODIGOS": 195
+   },
+   {
+    "StaCode": "IC19BT02",
+    "N": 499922,
+    "CODIGOS": 21
+   },
+   {
+    "StaCode": "IS01",
+    "N": 462781,
+    "CODIGOS": 34
+   },
+   {
+    "StaCode": "IBSMU001",
+    "N": 462716,
+    "CODIGOS": 28
+   },
+   {
+    "StaCode": "IC00BO01",
+    "N": 383171,
+    "CODIGOS": 47
+   },
+   {
+    "StaCode": "CF00BO01",
+    "N": 359176,
+    "CODIGOS": 70
+   },
+   {
+    "StaCode": "PI00BO01",
+    "N": 355374,
+    "CODIGOS": 57
+   },
+   {
+    "StaCode": "CF00BI01",
+    "N": 121941,
+    "CODIGOS": 75
+   },
+   {
+    "StaCode": "PI00BI01",
+    "N": 119710,
+    "CODIGOS": 75
+   },
+   {
+    "StaCode": "IC12BT01",
+    "N": 46850,
+    "CODIGOS": 107
+   },
+   {
+    "StaCode": "IP00BO01",
+    "N": 38172,
+    "CODIGOS": 64
+   },
+   {
+    "StaCode": "STAL1934",
+    "N": 36472,
+    "CODIGOS": 31
+   },
+   {
+    "StaCode": "CF03BT01",
+    "N": 32147,
+    "CODIGOS": 51
+   },
+   {
+    "StaCode": "PI06BT01",
+    "N": 32147,
+    "CODIGOS": 51
+   },
+   {
+    "StaCode": "IP06BT02",
+    "N": 22417,
+    "CODIGOS": 30
+   },
+   {
+    "StaCode": "IC19BT03",
+    "N": 19104,
+    "CODIGOS": 37
+   },
+   {
+    "StaCode": "FCP001",
+    "N": 7806,
+    "CODIGOS": 58
+   },
+   {
+    "StaCode": "ICMSD01",
+    "N": 7806,
+    "CODIGOS": 58
+   },
+   {
+    "StaCode": "ICMSR01",
+    "N": 7806,
+    "CODIGOS": 58
+   },
+   {
+    "StaCode": "IP-NT",
+    "N": 6251,
+    "CODIGOS": 9
+   }
+  ]
+ },
+ {
+  "name": "tax1_ordem_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "AbsEntry": 739869,
+    "LineSeq": 5,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "VatPercent": "7.600000",
+    "BaseSum": "28.760000",
+    "VatSum": "2.190000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 739869,
+    "LineSeq": 6,
+    "TaxCode": "54050001",
+    "StaCode": "IC00BI01",
+    "VatPercent": "0.000000",
+    "BaseSum": "0.000000",
+    "VatSum": "0.000000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 739869,
+    "LineSeq": 7,
+    "TaxCode": "54050001",
+    "StaCode": "IP00BI01",
+    "VatPercent": "0.000000",
+    "BaseSum": "0.000000",
+    "VatSum": "0.000000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 739869,
+    "LineSeq": 8,
+    "TaxCode": "54050001",
+    "StaCode": "PI16BT01",
+    "VatPercent": "1.650000",
+    "BaseSum": "28.760000",
+    "VatSum": "0.470000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 572579,
+    "LineSeq": 1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "VatPercent": "7.600000",
+    "BaseSum": "79.900000",
+    "VatSum": "6.070000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 572579,
+    "LineSeq": 2,
+    "TaxCode": "54050001",
+    "StaCode": "IC00BI01",
+    "VatPercent": "0.000000",
+    "BaseSum": "0.000000",
+    "VatSum": "0.000000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 572579,
+    "LineSeq": 3,
+    "TaxCode": "54050001",
+    "StaCode": "IP00BI01",
+    "VatPercent": "0.000000",
+    "BaseSum": "0.000000",
+    "VatSum": "0.000000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 572579,
+    "LineSeq": 4,
+    "TaxCode": "54050001",
+    "StaCode": "PI16BT01",
+    "VatPercent": "1.650000",
+    "BaseSum": "79.900000",
+    "VatSum": "1.320000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 572579,
+    "LineSeq": 5,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "VatPercent": "7.600000",
+    "BaseSum": "37.900000",
+    "VatSum": "2.880000",
+    "IsItmLevel": "N"
+   },
+   {
+    "AbsEntry": 572579,
+    "LineSeq": 6,
+    "TaxCode": "54050001",
+    "StaCode": "IC00BI01",
+    "VatPercent": "0.000000",
+    "BaseSum": "0.000000",
+    "VatSum": "0.000000",
+    "IsItmLevel": "N"
+   }
+  ]
+ },
+ {
+  "name": "tax1_rate_vs_ostc",
+  "ok": true,
+  "rows": [
+   {
+    "Code": "54050001",
+    "OSTC_RATE": "9.250000",
+    "LINHAS_DOC": 3237438,
+    "TIPOS": 4
+   },
+   {
+    "Code": "RT540000",
+    "OSTC_RATE": "10.250000",
+    "LINHAS_DOC": 2724304,
+    "TIPOS": 8
+   },
+   {
+    "Code": "5405001R",
+    "OSTC_RATE": "10.250000",
+    "LINHAS_DOC": 1700517,
+    "TIPOS": 7
+   },
+   {
+    "Code": "11520001",
+    "OSTC_RATE": "0.000000",
+    "LINHAS_DOC": 1219300,
+    "TIPOS": 4
+   },
+   {
+    "Code": "51020002",
+    "OSTC_RATE": "28.750000",
+    "LINHAS_DOC": 837477,
+    "TIPOS": 4
+   },
+   {
+    "Code": "RT510001",
+    "OSTC_RATE": "29.750000",
+    "LINHAS_DOC": 796256,
+    "TIPOS": 8
+   },
+   {
+    "Code": "5102002R",
+    "OSTC_RATE": "29.750000",
+    "LINHAS_DOC": 443574,
+    "TIPOS": 7
+   },
+   {
+    "Code": "51020001",
+    "OSTC_RATE": "19.500000",
+    "LINHAS_DOC": 252272,
+    "TIPOS": 4
+   },
+   {
+    "Code": "RT510000",
+    "OSTC_RATE": "20.500000",
+    "LINHAS_DOC": 167472,
+    "TIPOS": 8
+   },
+   {
+    "Code": "5102001R",
+    "OSTC_RATE": "20.500000",
+    "LINHAS_DOC": 110686,
+    "TIPOS": 7
+   },
+   {
+    "Code": "15560001",
+    "OSTC_RATE": "0.000000",
+    "LINHAS_DOC": 96236,
+    "TIPOS": 4
+   },
+   {
+    "Code": "1403009R",
+    "OSTC_RATE": "4.650000",
+    "LINHAS_DOC": 72240,
+    "TIPOS": 6
+   }
+  ]
+ },
+ {
+  "name": "aliquotapadrao_todas",
+  "ok": true,
+  "rows": [
+   {
+    "Id": 1,
+    "TipoAliquotaId": 1,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 2,
+    "TipoAliquotaId": 2,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 3,
+    "TipoAliquotaId": 3,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 4,
+    "TipoAliquotaId": 4,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 5,
+    "TipoAliquotaId": 5,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   }
+  ]
+ },
+ {
+  "name": "taxcode_dia",
+  "ok": true,
+  "rows": [
+   {
+    "N": 0
+   }
+  ]
+ }
+]

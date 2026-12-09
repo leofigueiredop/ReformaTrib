@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa do Produtor — diagnóstico da reforma tributária para 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#F3F5F1;--tinta:#16201D;--grafite:#56625C;--fio:#D2D8D2;--branco:#FFFFFF;
+  --acento:#1F5F3B;--acento-suave:#E3EDE5;--atencao:#8A5200;--critico:#B3261E;--pendente:#5F6B76;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --texto:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 17px/1.65 var(--texto)}
+.page{max-width:1080px;margin:0 auto;padding-left:24px;padding-right:24px}
+a{color:var(--acento);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+.topo{background:var(--tinta);color:#fff;font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.topo .page{display:flex;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.capa{padding-top:52px;padding-bottom:8px}
+.selo{display:inline-flex;align-items:center;gap:9px;font:500 11.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acento);border:1.5px solid currentColor;border-radius:3px;padding:7px 10px}
+.selo::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+h1{margin:22px 0 8px;font:800 clamp(32px,5vw,58px)/1.02 var(--display);letter-spacing:-.035em}
+.ambiente{margin:0 0 30px;font:400 14.5px/1.5 var(--display);color:var(--grafite)}
+.tese{margin:0 0 14px;font:700 clamp(22px,3.2vw,36px)/1.2 var(--display);letter-spacing:-.02em;max-width:980px}
+.lead{margin:0;max-width:860px;font-size:19px;line-height:1.6}
+.fichas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:36px 0 0;background:var(--branco);border:1px solid var(--tinta)}
+.ficha{padding:16px 18px 18px;border-left:1px solid var(--fio);min-width:0}
+.ficha:first-child{border-left:0}
+.rotulo{font:500 11px/1.35 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--grafite)}
+.valor{margin-top:10px;font:700 clamp(24px,3.1vw,38px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.detalhe{margin-top:8px;font:400 13.5px/1.45 var(--display);color:var(--grafite)}
+.regua{margin-top:36px}
+.regua .leg{display:flex;justify-content:space-between;gap:4px 20px;flex-wrap:wrap;margin-bottom:12px;font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--grafite)}
+.regua .leg b{color:var(--tinta);font-weight:500}
+.trilho{position:relative;display:flex;height:22px;border:1px solid var(--tinta);background:var(--branco)}
+.dia{flex:1 1 0;min-width:0;background:var(--acento);transform-origin:center bottom;animation:diaEntra .3s ease-out both;animation-delay:calc(var(--i)*18ms)}
+.dia+.dia{border-left:1px solid var(--branco)}
+.dia.folga{background:var(--fio)}
+.dia.hoje{background:var(--tinta)}
+@keyframes diaEntra{from{opacity:0;transform:scaleY(.25)}to{opacity:1;transform:none}}
+.marca{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--tinta);box-shadow:0 0 0 1px var(--branco)}
+.marca.hoje{left:-1px}
+.marca.senado{left:56.5%}
+.marca.fim{right:-1px}
+.prazo{position:relative;height:24px;margin-top:9px;font:400 12.5px/1.35 var(--display);color:var(--grafite)}
+.prazo span{position:absolute;left:56.5%;transform:translateX(-50%);white-space:nowrap}
+.prazo b{margin-right:4px;color:var(--tinta);font:700 14px/1.3 var(--display)}
+.dias{display:flex;flex-wrap:wrap;gap:4px 20px;font:400 13px/1.5 var(--display);color:var(--grafite)}
+.dias i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:1px solid var(--tinta)}
+.dias .d-hoje{background:var(--tinta)}
+.dias .d-util{background:var(--acento)}
+.dias .d-folga{background:var(--fio)}
+.sumario{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;padding:16px 0;border-top:1px solid var(--fio);border-bottom:1px solid var(--fio);font:500 13.5px/1.5 var(--display)}
+.sumario a{text-decoration:none;color:var(--tinta);border-bottom:1px solid var(--fio)}
+.sumario a:hover{color:var(--acento);border-color:var(--acento)}
+.bloco{display:grid;grid-template-columns:172px minmax(0,1fr);gap:30px;padding:44px 0 46px;border-bottom:1px solid var(--fio)}
+.bloco:last-of-type{border-bottom:0}
+.bloco>aside{text-align:right}
+.bloco>aside>div{position:sticky;top:16px}
+.carimbo{display:inline-block;font:500 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:6px 8px;border:1.5px solid currentColor;border-radius:3px}
+.c-med{color:var(--acento)}
+.c-oficial{color:var(--tinta)}
+.c-relato{color:var(--atencao)}
+.c-pend{color:var(--critico);border-style:dashed}
+.fonte{margin-top:12px;font:400 12.5px/1.5 var(--display);color:var(--grafite)}
+h2{margin:0 0 14px;font:700 clamp(22px,2.7vw,30px)/1.2 var(--display);letter-spacing:-.02em}
+h3{margin:30px 0 10px;font:700 17px/1.4 var(--display)}
+p{margin:0 0 14px}
+p.menor{font-family:var(--display);font-size:14.5px;color:var(--grafite)}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+li::marker{color:var(--acento)}
+strong{font-weight:600}
+code{font:500 .88em/1.4 var(--mono);background:var(--branco);border:1px solid var(--fio);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+.tabela{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font:400 14.5px/1.5 var(--display)}
+th{text-align:left;font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--grafite);padding:10px 12px;border-bottom:2px solid var(--tinta);vertical-align:bottom}
+td{padding:13px 12px;border-bottom:1px solid var(--fio);vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:3px;white-space:nowrap}
+.p-baixo{background:var(--acento-suave);color:var(--acento)}
+.p-medio{background:#FBF1E2;color:var(--atencao)}
+.p-alto{background:#FBEAE8;color:var(--critico)}
+.p-nao{background:#E7EAEC;color:var(--pendente)}
+.aviso{margin:18px 0;padding:16px 18px;border-left:4px solid var(--acento);background:var(--acento-suave)}
+.aviso.crit{border-color:var(--critico);background:#FBEAE8}
+.aviso.rel{border-color:var(--atencao);background:#FBF1E2}
+.aviso .tit{margin-bottom:6px;font:700 15.5px/1.4 var(--display)}
+.aviso p:last-child{margin-bottom:0}
+.aviso blockquote{margin:0;font-size:17.5px;line-height:1.6}
+.quadro{margin:18px 0;background:var(--branco);border:1px solid var(--tinta);border-top:4px solid var(--acento)}
+.quadro .qcab{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--fio);font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--grafite)}
+.quadro .qcab b{color:var(--tinta);font-weight:500}
+.quadro .qcorpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.quadro .qcol{padding:18px;border-left:1px solid var(--fio)}
+.quadro .qcol:first-child{border-left:0}
+.quadro .qcol p{font-family:var(--display);font-size:14.5px}
+.graf{display:flex;align-items:stretch;gap:8px;height:230px;margin:22px 0 4px;padding-top:28px;border-bottom:2px solid var(--tinta)}
+.mes{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.mes .sem{background:var(--critico)}
+.mes .com{background:var(--acento)}
+.mes .pct{position:absolute;top:-24px;left:0;right:0;text-align:center;font:500 11.5px/1 var(--display);font-variant-numeric:tabular-nums}
+.meses{display:flex;gap:8px;margin-top:6px;font:500 12px/1.4 var(--display);color:var(--grafite)}
+.meses span{flex:1 1 0;text-align:center}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font:400 13.5px/1.5 var(--display);color:var(--grafite)}
+.legenda i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}
+.passos{list-style:none;margin:20px 0 0;padding:0;counter-reset:p}
+.passos li{position:relative;margin-left:17px;padding:0 0 24px 46px;border-left:2px solid var(--fio);counter-increment:p}
+.passos li:last-child{padding-bottom:0;border-color:transparent}
+.passos li::before{content:counter(p);position:absolute;left:-17px;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--tinta);color:#fff;font:700 15px/32px var(--display);text-align:center}
+.passos .t{display:block;margin:3px 0 4px;font:700 16.5px/1.4 var(--display)}
+.passos li>p,.passos li>ul{font-size:16px}
+.alvo{background:var(--acento-suave)}
+.rodape{margin-top:10px;padding:28px 0 72px;border-top:3px solid var(--tinta);font:400 14px/1.6 var(--display);color:var(--grafite)}
+.rodape b{color:var(--tinta)}
+.rodape ul{padding-left:18px}
+.rodape li{margin-bottom:6px}
+@media screen and (max-width:860px){
+  .fichas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ficha:nth-child(3){border-left:0}
+  .ficha:nth-child(n+3){border-top:1px solid var(--fio)}
+  .quadro .qcorpo{grid-template-columns:minmax(0,1fr)}
+  .quadro .qcol:first-child{border-left:0;border-bottom:1px solid var(--fio)}
+}
+@media screen and (max-width:760px){
+  body{font-size:16px}
+  .bloco{grid-template-columns:minmax(0,1fr);gap:14px;padding:34px 0}
+  .bloco>aside{text-align:left}
+  .bloco>aside>div{position:static}
+  .fonte{margin-top:8px}
+  .lead{font-size:17.5px}
+  .graf{height:180px;gap:4px}
+  .graf .pct{font-size:10px}
+  .meses{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  @page{size:A4;margin:11mm 12mm}
+  html{zoom:.74}
+  .bloco{grid-template-columns:140px minmax(0,1fr);gap:22px}
+  table{font-size:13.5px}
+  th{padding:7px 9px}
+  td{padding:9px 9px}
+  body{background:var(--papel);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:none}
+  .topo{background:var(--tinta);color:#fff}
+  .capa{padding-top:34px;padding-bottom:4px}
+  h1{font-size:46px}
+  .tese{font-size:29px}
+  .lead{font-size:18px;max-width:none}
+  .fichas{margin-top:26px}
+  .regua{margin-top:26px}
+  .sumario{margin-top:20px}
+  .bloco{padding:26px 0 28px;border-bottom-color:var(--fio)}
+  .bloco>aside>div{position:static}
+  h2{font-size:25px;break-after:avoid}
+  h3{font-size:17px;margin:22px 0 8px;break-after:avoid}
+  .fichas,.regua,.quadro,.aviso,.graf,.legenda,.passos li,tr,.tabela thead{break-inside:avoid}
+  .tabela{overflow:visible;margin:12px 0}
+  thead{display:table-header-group}
+  .passos{margin-top:14px}
+  .rodape{padding:22px 0 6px}
+  .dia{animation:none}
+  .selo,.carimbo,.pill,.aviso,.quadro,.trilho,.dia,.marca,.alvo,.fichas,.topo,.passos li::before,.graf .mes,.graf .pct{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="topo"><div class="page"><span>Relatório de diagnóstico · Reforma tributária 2027</span><span>Leitura somente · emitido em 09/12/2026</span></div></div>
+
+<header class="capa page">
+  <span class="selo">Medido em produção</span>
+  <h1>Casa do Produtor e Melo Pet Shop</h1>
+  <p class="ambiente">Add-on fiscal Invent Tax Plus · SAP Business One 10.0 · banco HANA</p>
+  <p class="tese">A maior parte da operação já emite com CBS e IBS. O que falta está concentrado em um código de imposto, e nada está cadastrado para 2027.</p>
+  <p class="lead">De agosto a novembro de 2026, 86,7% das linhas de nota de saída saíram com CBS e IBS calculados. Das 59.184 linhas que saíram sem, 59.159 são de um único código: o do balcão da loja. Em paralelo, a alíquota padrão do add-on vale até 31/12/2026 e não há configuração alguma com vigência em 2027.</p>
+
+  <div class="fichas">
+    <div class="ficha"><div class="rotulo">Notas de saída em 2026</div><div class="valor">433.166</div><div class="detalhe">não canceladas, até 09/12</div></div>
+    <div class="ficha"><div class="rotulo">Linhas de item</div><div class="valor">1.238.134</div><div class="detalhe">63,4% com linha de CBS</div></div>
+    <div class="ficha"><div class="rotulo">Códigos de imposto em uso</div><div class="valor">72</div><div class="detalhe">36 calculam CBS; 36 não calculam</div></div>
+    <div class="ficha"><div class="rotulo">Último dia de vigência cadastrada</div><div class="valor">31/12</div><div class="detalhe">alíquota padrão do add-on; nada para 2027</div></div>
+  </div>
+
+  <div class="regua" role="img" aria-label="De 09/12/2026 a 01/01/2027 há 23 dias: o de hoje, 15 dias úteis de trabalho e 7 dias de fim de semana ou feriado. O prazo do Senado para fixar a alíquota da CBS termina em 22/12.">
+    <div class="leg" aria-hidden="true"><span><b>09/12/2026</b> · hoje</span><span>15 dias úteis de trabalho até a virada</span><span><b>01/01/2027</b> · CBS plena</span></div>
+    <div class="trilho" aria-hidden="true">
+      <span class="dia hoje" style="--i:0"></span>
+      <span class="dia" style="--i:1"></span>
+      <span class="dia" style="--i:2"></span>
+      <span class="dia folga" style="--i:3"></span>
+      <span class="dia folga" style="--i:4"></span>
+      <span class="dia" style="--i:5"></span>
+      <span class="dia" style="--i:6"></span>
+      <span class="dia" style="--i:7"></span>
+      <span class="dia" style="--i:8"></span>
+      <span class="dia" style="--i:9"></span>
+      <span class="dia folga" style="--i:10"></span>
+      <span class="dia folga" style="--i:11"></span>
+      <span class="dia" style="--i:12"></span>
+      <span class="dia" style="--i:13"></span>
+      <span class="dia" style="--i:14"></span>
+      <span class="dia" style="--i:15"></span>
+      <span class="dia folga" style="--i:16"></span>
+      <span class="dia folga" style="--i:17"></span>
+      <span class="dia folga" style="--i:18"></span>
+      <span class="dia" style="--i:19"></span>
+      <span class="dia" style="--i:20"></span>
+      <span class="dia" style="--i:21"></span>
+      <span class="dia" style="--i:22"></span>
+      <span class="marca hoje"></span><span class="marca senado"></span><span class="marca fim"></span>
+    </div>
+    <div class="prazo" aria-hidden="true"><span><b>22/12</b>prazo do Senado para a alíquota da CBS</span></div>
+    <div class="dias" aria-hidden="true"><span><i class="d-hoje"></i>hoje</span><span><i class="d-util"></i>15 dias úteis</span><span><i class="d-folga"></i>7 dias de fim de semana ou feriado</span></div>
+  </div>
+
+  <nav class="sumario" aria-label="Sumário">
+    <a href="#resumo">Resumo</a>
+    <a href="#adocao">A CBS nas notas de 2026</a>
+    <a href="#atencao">O que precisa de atenção</a>
+    <a href="#descricao">Descrição × alíquota</a>
+    <a href="#fazer">O que fazer até a virada</a>
+    <a href="#esforco">Esforço por frente</a>
+    <a href="#addons">Inventi × Skill</a>
+    <a href="#automatizar">Automatizar ou não</a>
+    <a href="#receita">O que a Receita definiu</a>
+    <a href="#videos">Os dois vídeos</a>
+    <a href="#metodo">Método e pendências</a>
+  </nav>
+</header>
+
+<main class="page">
+
+<section class="bloco" id="resumo">
+  <aside><div><span class="carimbo c-med">Medido em produção</span><div class="fonte">Consultas somente leitura em 09/12/2026. Os números de 03 a 08/12/2026 estão indicados no texto.</div></div></aside>
+  <div>
+    <h2>Em resumo</h2>
+    <ul>
+      <li><strong>A migração para códigos com CBS aconteceu em 2026.</strong> A participação de linhas com CBS passou de 0,2% em março para 65,2% em abril e, desde maio, fica entre 81,5% e 90,0%.</li>
+      <li><strong>Quase tudo o que sai sem CBS vem de um código só:</strong> o <code>11520001</code>, usado nas vendas do balcão da loja. Foram 59.159 linhas de agosto a novembro, no valor de R$ 8.735.391,84.</li>
+      <li><strong>O erro relatado pelo consultor tem correspondente no cadastro.</strong> Em 34 códigos o nome troca IBS por CBS: está escrito “IBS-0,9 | CBS-0,1”, e o código calcula CBS a 0,90% e IBS a 0,10%.</li>
+      <li><strong>Para ICMS, IPI, PIS, COFINS e ISS não foi encontrada diferença</strong> entre a alíquota escrita no nome e a alíquota calculada, nos 73 códigos usados no ano.</li>
+      <li><strong>Não existe configuração para 2027.</strong> A alíquota padrão do add-on termina em 31/12/2026 e a determinação de código de imposto não tem nenhuma linha cobrindo 2027.</li>
+      <li><strong>O banco não mostra a nota fiscal.</strong> Se o XML autorizado sai com CBS, IBS e a classificação tributária corretas, só o XML responde. Esse teste ainda não foi feito.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" id="adocao">
+  <aside><div><span class="carimbo c-med">Medido em produção</span><div class="fonte">Notas de saída não canceladas. Uma linha de item equivale a uma linha de PIS no registro de impostos.</div></div></aside>
+  <div>
+    <h2>A CBS nas notas de 2026</h2>
+    <p>O gráfico mostra, mês a mês, a parcela das linhas de nota de saída que têm linha de CBS calculada.</p>
+    <div class="graf" role="img" aria-label="Participação das linhas com CBS em 2026: 0% de janeiro a fevereiro, 0,2% em março, 65,2% em abril, 90,0% em maio, 81,5% em junho, 87,5% em julho, 87,0% em agosto, 86,4% em setembro, 85,8% em outubro, 87,8% em novembro e 82,7% em dezembro até o dia 9.">
+      <div class="mes"><span class="pct">0%</span><span class="sem" style="height:100%"></span><span class="com" style="height:0%"></span></div>
+      <div class="mes"><span class="pct">0%</span><span class="sem" style="height:100%"></span><span class="com" style="height:0%"></span></div>
+      <div class="mes"><span class="pct">0,2%</span><span class="sem" style="height:99.8%"></span><span class="com" style="height:0.2%"></span></div>
+      <div class="mes"><span class="pct">65,2%</span><span class="sem" style="height:34.8%"></span><span class="com" style="height:65.2%"></span></div>
+      <div class="mes"><span class="pct">90,0%</span><span class="sem" style="height:10%"></span><span class="com" style="height:90%"></span></div>
+      <div class="mes"><span class="pct">81,5%</span><span class="sem" style="height:18.5%"></span><span class="com" style="height:81.5%"></span></div>
+      <div class="mes"><span class="pct">87,5%</span><span class="sem" style="height:12.5%"></span><span class="com" style="height:87.5%"></span></div>
+      <div class="mes"><span class="pct">87,0%</span><span class="sem" style="height:13%"></span><span class="com" style="height:87%"></span></div>
+      <div class="mes"><span class="pct">86,4%</span><span class="sem" style="height:13.6%"></span><span class="com" style="height:86.4%"></span></div>
+      <div class="mes"><span class="pct">85,8%</span><span class="sem" style="height:14.2%"></span><span class="com" style="height:85.8%"></span></div>
+      <div class="mes"><span class="pct">87,8%</span><span class="sem" style="height:12.2%"></span><span class="com" style="height:87.8%"></span></div>
+      <div class="mes"><span class="pct">82,7%</span><span class="sem" style="height:17.3%"></span><span class="com" style="height:82.7%"></span></div>
+    </div>
+    <div class="meses" aria-hidden="true"><span>jan</span><span>fev</span><span>mar</span><span>abr</span><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div>
+    <div class="legenda"><span><i style="background:var(--acento)"></i>com linha de CBS</span><span><i style="background:var(--critico)"></i>sem linha de CBS</span><span>dezembro até o dia 9</span></div>
+
+    <h3>O que o gráfico diz</h3>
+    <ul>
+      <li>A participação era nula até fevereiro e de 0,2% em março. Em abril foi para 65,2% e, de maio em diante, nunca caiu abaixo de 81,5%.</li>
+      <li>Depois de 03/08/2026, quando NF-e e NFC-e passaram a exigir o destaque de CBS e IBS, a fatia sem CBS ficou entre 12,2% e 14,2% das linhas: 59.184 de 446.181 linhas de agosto a novembro.</li>
+      <li>Por nota, a fatia é menor: 4.460 das 151.201 notas do período (3,0%) saíram sem nenhuma linha de CBS.</li>
+    </ul>
+    <p class="menor">O gráfico mostra o que o sistema calculou e gravou na nota. Não mostra o que saiu no XML.</p>
+
+    <details>
+      <summary>Ver os números de cada mês</summary>
+      <div class="tabela"><table>
+        <thead><tr><th>Mês</th><th class="num">Linhas de item</th><th class="num">Com CBS</th><th class="num">%</th><th class="num">Notas</th><th class="num">Notas com CBS</th></tr></thead>
+        <tbody>
+          <tr><td>jan/2026</td><td class="num">97.302</td><td class="num">4</td><td class="num">0,0</td><td class="num">36.659</td><td class="num">1</td></tr>
+          <tr><td>fev/2026</td><td class="num">97.423</td><td class="num">4</td><td class="num">0,0</td><td class="num">36.366</td><td class="num">3</td></tr>
+          <tr><td>mar/2026</td><td class="num">109.254</td><td class="num">218</td><td class="num">0,2</td><td class="num">40.366</td><td class="num">186</td></tr>
+          <tr><td>abr/2026</td><td class="num">109.264</td><td class="num">71.209</td><td class="num">65,2</td><td class="num">39.703</td><td class="num">27.036</td></tr>
+          <tr><td>mai/2026</td><td class="num">124.828</td><td class="num">112.297</td><td class="num">90,0</td><td class="num">43.339</td><td class="num">41.953</td></tr>
+          <tr><td>jun/2026</td><td class="num">112.025</td><td class="num">91.248</td><td class="num">81,5</td><td class="num">36.913</td><td class="num">35.740</td></tr>
+          <tr><td>jul/2026</td><td class="num">110.108</td><td class="num">96.293</td><td class="num">87,5</td><td class="num">38.085</td><td class="num">37.095</td></tr>
+          <tr><td>ago/2026</td><td class="num">110.241</td><td class="num">95.887</td><td class="num">87,0</td><td class="num">37.410</td><td class="num">36.289</td></tr>
+          <tr><td>set/2026</td><td class="num">106.743</td><td class="num">92.208</td><td class="num">86,4</td><td class="num">36.536</td><td class="num">35.432</td></tr>
+          <tr><td>out/2026</td><td class="num">115.691</td><td class="num">99.271</td><td class="num">85,8</td><td class="num">39.190</td><td class="num">37.994</td></tr>
+          <tr><td>nov/2026</td><td class="num">113.506</td><td class="num">99.631</td><td class="num">87,8</td><td class="num">38.065</td><td class="num">37.026</td></tr>
+          <tr><td>dez/2026 (até 09/12)</td><td class="num">31.749</td><td class="num">26.245</td><td class="num">82,7</td><td class="num">10.534</td><td class="num">10.217</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section class="bloco" id="atencao">
+  <aside><div><span class="carimbo c-med">Medido em produção</span><div class="fonte">Cadastro de impostos, alíquotas, combinações e determinação, lidos em 07 e 08/12/2026. Uso por código em 09/12/2026.</div></div></aside>
+  <div>
+    <h2>O que precisa de atenção</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Prioridade</th><th>Achado</th><th>O que foi medido</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p-alto">Definir</span></td><td><strong>Um código concentra as linhas sem CBS</strong></td><td>O <code>11520001</code> responde por 59.159 das 59.184 linhas sem CBS de agosto a novembro (99,96%). Detalhe no quadro abaixo.</td></tr>
+        <tr><td><span class="pill p-alto">Fazer</span></td><td><strong>Nada cadastrado para 2027</strong></td><td>A alíquota padrão do add-on tem 5 linhas, todas com vigência até 31/12/2026. A determinação de código de imposto não tem nenhuma linha com vigência em 2027. Os 587 códigos de imposto não têm data de vigência preenchida.</td></tr>
+        <tr><td><span class="pill p-medio">Fazer</span></td><td><strong>CBS marcada como “incluso no preço”</strong></td><td>A linha de alíquota da CBS está com a marcação ligada (<code>OSTA.TaxInPrice</code> = Sim), igual ao PIS e ao COFINS. O IPI está com a marcação desligada. A marcação não tem data de validade.</td></tr>
+        <tr><td><span class="pill p-medio">Testar</span></td><td><strong>A base da CBS desconta ICMS, PIS e COFINS</strong></td><td>A fórmula usada pela CBS e pelo IBS estadual é <code>BaseAmt = (TotalB × Base) − (ICMS_TaxAmt + PIS_TaxAmt + COFINS_TaxAmt)</code>. Em 2027, PIS e COFINS deixam de existir e o imposto se chama CBS.</td></tr>
+        <tr><td><span class="pill p-medio">Decidir</span></td><td><strong>Devoluções e pedidos na virada</strong></td><td>41 pedidos em aberto, R$ 11.135,06, nenhum com vencimento em 2027. No banco há 9.349 notas de crédito de devolução: 4.939 copiadas de uma nota e 4.410 sem documento de origem.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="quadro">
+      <div class="qcab"><span>Código <b>11520001</b></span><span>Balcão da loja</span></div>
+      <div class="qcorpo">
+        <div class="qcol">
+          <div class="rotulo">Nome no cadastro</div>
+          <p><code>ICMS 0% CST 00 - IPI 0% CST 99 - PIS 0% CST 70 - COFINS 0% CST 70</code></p>
+          <div class="rotulo">Impostos que o código calcula</div>
+          <p>ICMS, IPI, PIS e COFINS. Não calcula CBS nem IBS.</p>
+          <div class="rotulo">O que é vendido com ele (ago a nov)</div>
+          <p>Ração 29.165 linhas · Farmácia 14.126 · Petisco 5.683 · Acessórios 5.460 · Higiene 4.028 · os demais grupos 697.</p>
+          <div class="rotulo">Para quem</div>
+          <p>6 cadastros de cliente, todos no Paraná.</p>
+        </div>
+        <div class="qcol">
+          <div class="rotulo">Volume</div>
+          <p><strong>59.159 linhas e R$ 8.735.391,84</strong> de agosto a novembro. No ano, 134.194 linhas e R$ 22.001.784,84. O uso cresceu de 4.917 linhas em janeiro para 13.860 em novembro.</p>
+          <div class="rotulo">O que explicar</div>
+          <p>Um código com a mesma tributação e com CBS e IBS existe no cadastro, o <code>1152001R</code>, e foi usado em 3 linhas no ano. O balcão continuou no código sem CBS.</p>
+          <p>A combinação de CST registrada (ICMS a 0% com CST 00, PIS e COFINS a 0% com CST 70) precisa ser explicada pela contabilidade. Se essas vendas forem de empresa optante do Simples Nacional, não ter CBS em 2026 é esperado: a lei diz que as alíquotas de teste não se aplicam às operações de optantes do Simples, e o cronograma da Receita prevê o Simples Nacional para 01/03/2027. Se não forem, este é o maior ajuste pendente.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="aviso crit">
+      <div class="tit">O banco não prova a nota fiscal</div>
+      <p>O campo de classificação tributária nas linhas de 2026 está vazio em 1.211.063 das 1.211.108 linhas. Isso é esperado: o campo é preenchido na emissão e pode ficar em branco. A conferência que vale é abrir um XML autorizado recente e ver se saem o grupo de CBS, o grupo de IBS e a classificação tributária. Esse teste ainda não foi feito.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="descricao">
+  <aside><div><span class="carimbo c-relato">Relato</span><br><span class="carimbo c-med" style="margin-top:8px">Medido em produção</span><div class="fonte">73 códigos usados em 2026. Nome do cadastro contra a alíquota gravada em cada nota.</div></div></aside>
+  <div>
+    <h2>Descrição do código × alíquota calculada</h2>
+    <div class="aviso rel">
+      <div class="tit">O que o consultor relatou em 07/12/2026</div>
+      <blockquote>“Foi um erro que deu porque eu fiz na mão. Na descrição do código de imposto foi descrita uma alíquota, só que dentro do código a alíquota era outra. Saíram umas cinco ou seis notas com o código errado, porque quem escolheu olhou pela descrição e não conferiu as alíquotas de dentro. Se a análise pedir para conferir se a descrição bate com a alíquota de dentro do código, ajuda a não ter esse erro. Não só aqui, para todos os clientes.”</blockquote>
+    </div>
+    <p>A conferência foi feita: o nome de cada código foi comparado com a alíquota que o próprio código calculou nas notas de 2026.</p>
+    <div class="tabela"><table>
+      <thead><tr><th>Resultado da conferência</th><th class="num">Códigos (de 73)</th><th class="num">Linhas de imposto em 2026</th><th>Leitura</th></tr></thead>
+      <tbody>
+        <tr><td>ICMS, IPI, PIS, COFINS e ISS com a alíquota do nome igual à calculada</td><td class="num">73</td><td class="num">—</td><td>Nenhuma diferença encontrada. Não há caso de “nome diz 18% e o código calcula 12%”.</td></tr>
+        <tr><td>IBS e CBS com os valores trocados no nome</td><td class="num">34</td><td class="num">686.347</td><td>O nome diz IBS 0,9 e CBS 0,1. O código calcula CBS a 0,90% e IBS estadual a 0,10%.</td></tr>
+        <tr><td>“FCP 2%” no nome e linha de FCP calculada a 0%</td><td class="num">37</td><td class="num">1.984</td><td>Pode estar correto se a operação não tem substituição tributária. A confirmar com o fiscal.</td></tr>
+        <tr><td>Calculam CBS e IBS sem citar no nome</td><td class="num">3</td><td class="num">114.562</td><td><code>RT510000</code>, <code>RT510001</code> e <code>RT510002</code>.</td></tr>
+        <tr><td>Nenhum desses achados</td><td class="num">18</td><td class="num">—</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p class="menor">Um código pode ter mais de um achado, por isso as linhas não somam 73. “Linhas de imposto” são todas as linhas de imposto geradas com esses códigos, de todos os tipos.</p>
+
+    <h3>O caso mais usado</h3>
+    <div class="quadro">
+      <div class="qcab"><span>Código <b>RT540000</b></span><span>286.899 linhas de ago a nov</span></div>
+      <div class="qcorpo">
+        <div class="qcol">
+          <div class="rotulo">Nome no cadastro</div>
+          <p><code>ICMS 0 CST60 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01|IBS-0,9|CBS-0,1|</code></p>
+        </div>
+        <div class="qcol">
+          <div class="rotulo">O que o código calcula</div>
+          <p>CBS a 0,90% · IBS estadual a 0,10% · IBS municipal a 0,00%.</p>
+        </div>
+      </div>
+    </div>
+    <p>Quem escolhe esse código pela descrição entende que o IBS é 0,9 e a CBS é 0,1. É o mesmo tipo de armadilha do relato acima. Em 2026 os valores destacados são pequenos; em 2027, com a CBS na casa de dois dígitos, a diferença deixa de ser detalhe.</p>
+
+    <h3>O que a conferência não cobre</h3>
+    <ul>
+      <li>Compara o nome com a alíquota gravada na linha de imposto. Não abre o XML nem avalia se o CST ou a classificação tributária estão certos.</li>
+      <li>Abrange só os códigos usados em 2026. Dos 587 cadastrados, os que nunca foram usados no ano não foram conferidos.</li>
+      <li>O total do código (a soma das alíquotas) também foi comparado com a soma das linhas e não apresentou diferença.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" id="fazer">
+  <aside><div><span class="carimbo c-pend">A fazer</span><div class="fonte">Ordem por dependência: cada passo depende do anterior. O escopo de cada um vem das medições deste relatório.</div></div></aside>
+  <div>
+    <h2>O que fazer até 01/01/2027</h2>
+    <ol class="passos">
+      <li><span class="t">Obter da contabilidade as regras de 2027</span>
+        <p>Seis respostas que o sistema precisa: o regime de cada CNPJ (Simples ou não); a alíquota da CBS a usar; o CST e a classificação tributária de cada tipo de operação; como tratar devolução de nota de 2026 recebida em 2027; como contabilizar a CBS fora do preço; e se o Paraná inclui IBS e CBS na base do ICMS.</p></li>
+      <li><span class="t">Testar a validade por data numa cópia da base</span>
+        <p>Cadastrar uma alíquota de teste com início em 2027 e emitir a mesma nota com data de 2026 e com data de 2027. Se a data do documento fizer o sistema trocar a alíquota, a virada é só cadastro. Esse teste ainda não foi feito e decide o caminho dos passos seguintes.</p></li>
+      <li><span class="t">Cadastrar as alíquotas de 2027</span>
+        <p>As 5 linhas da alíquota padrão do add-on e as linhas de alíquota de CBS, IBS estadual, IBS municipal, PIS e COFINS, cada uma com início de vigência em 01/01/2027. PIS e COFINS passam a alíquota zero. O fornecedor do add-on tem um parâmetro para deixar de gerar os grupos de PIS e COFINS no XML a partir de 01/01/2027 (base de conhecimento Invent, KB 608393).</p></li>
+      <li><span class="t">Montar as combinações de imposto de 2027</span>
+        <p>Os códigos em uso pertencem a 7 combinações. No cadastro, 475 dos 587 códigos estão nessas combinações. A combinação de 2027 deve apontar para as alíquotas novas.</p></li>
+      <li><span class="t">Resolver o código do balcão</span>
+        <p>Se a contabilidade confirmar que o <code>11520001</code> deve calcular CBS e IBS, trocar o código usado nas vendas do balcão. Se confirmar que não deve, registrar a justificativa para a auditoria de 2027.</p></li>
+      <li><span class="t">Corrigir descrições e a marcação da CBS</span>
+        <p>Escrever nos 55 códigos com achado um nome que corresponda ao que o código calcula, e desligar a marcação de “incluso no preço” da CBS. A marcação não tem validade, então só pode ser trocada na janela da virada.</p></li>
+      <li><span class="t">Homologar a emissão e ler o XML</span>
+        <p>Emitir em ambiente de teste uma NF-e, uma NFC-e, uma devolução de nota de 2026 e a conversão de um pedido fechado em 2026. Conferir no XML o grupo de CBS, o grupo de IBS, a classificação tributária e o total da nota.</p></li>
+      <li><span class="t">Preparar a virada</span>
+        <p>Definir o que acontece com os pedidos em aberto, fechar a primeira emissão de janeiro e conferir o primeiro lote contra a apuração. Repetir essa conferência a cada mês de 2027.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloco" id="esforco">
+  <aside><div><span class="carimbo c-med">Escopo medido</span><div class="fonte">Tamanho é a grandeza do que foi medido. Não é estimativa de horas: horas só depois do passo 1 e do teste do passo 2.</div></div></aside>
+  <div>
+    <h2>Esforço por frente</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Frente</th><th>Escopo medido</th><th>Tamanho</th><th>Depende de</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Regras de 2027</strong></td><td>6 decisões a obter (passo 1)</td><td><span class="pill p-medio">Decisão</span></td><td>Contabilidade e fiscal do cliente</td></tr>
+        <tr><td><strong>Teste de validade por data</strong></td><td>1 alíquota de teste, 2 emissões</td><td><span class="pill p-baixo">Baixo</span></td><td>Cópia da base com o add-on em funcionamento</td></tr>
+        <tr><td><strong>Alíquotas de 2027</strong></td><td>5 linhas de alíquota padrão mais as linhas de CBS, IBS estadual, IBS municipal, PIS e COFINS</td><td><span class="pill p-baixo">Baixo</span></td><td>Regras e teste de validade</td></tr>
+        <tr><td><strong>Combinações de 2027</strong></td><td>7 combinações em uso, 475 códigos no cadastro</td><td><span class="pill p-medio">Médio</span></td><td>Alíquotas de 2027</td></tr>
+        <tr><td><strong>Código do balcão</strong></td><td>1 código, 59.159 linhas de ago a nov</td><td><span class="pill p-baixo">Baixo</span></td><td>Decisão do fiscal; o ajuste em si é pequeno</td></tr>
+        <tr><td><strong>Descrições e marcação</strong></td><td>55 códigos com achado e 1 linha de marcação</td><td><span class="pill p-baixo">Baixo</span></td><td>Combinações de 2027</td></tr>
+        <tr><td><strong>Fórmula do ICMS</strong></td><td>1 fórmula, usada por 24 combinações (408 dos 587 códigos)</td><td><span class="pill p-alto">Alto se mudar</span></td><td>Regra do estado sobre a base do ICMS</td></tr>
+        <tr><td><strong>Homologação do XML</strong></td><td>4 emissões de teste</td><td><span class="pill p-medio">Médio</span></td><td>Ambiente de teste do fornecedor do add-on</td></tr>
+        <tr><td><strong>Virada</strong></td><td>41 pedidos em aberto; 9.349 devoluções no banco</td><td><span class="pill p-baixo">Baixo</span></td><td>Demais frentes</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="bloco" id="addons">
+  <aside><div><span class="carimbo c-med">Medido</span><br><span class="carimbo c-pend" style="margin-top:8px">A confirmar</span><div class="fonte">Invent: produção da Casa do Produtor. Skill: base de testes da Mservice e guia do parceiro.</div></div></aside>
+  <div>
+    <h2>Inventi × Skill</h2>
+    <p>Os dois add-ons resolvem o mesmo problema de formas diferentes. A configuração de um cliente não se copia para o outro.</p>
+    <div class="tabela"><table>
+      <thead><tr><th></th><th class="alvo">Invent (Tax Plus) · este cliente</th><th>Skill (Triple One) · Mservice</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Classificação tributária</strong></td><td class="alvo">Em tabelas do próprio add-on: 11 CST e 90 linhas que combinam CST com tipo de alíquota.</td><td>Em campo do cadastro do código de imposto (<code>OSTA.U_SkCTrib</code>), copiado para a linha do documento na emissão.</td></tr>
+        <tr><td><strong>Alíquotas da reforma</strong></td><td class="alvo">Tabela de alíquota padrão com 5 linhas por tipo de alíquota, cada uma com validade.</td><td>Tabela de alíquotas de referência do add-on (<code>@SKILL_IBPT_ALIQ</code>).</td></tr>
+        <tr><td><strong>Tipos de imposto</strong></td><td class="alvo">Usa os tipos do próprio Business One: CBS, IBS estadual, IBS municipal e Imposto Seletivo, cada um com uma fórmula.</td><td>Cria categorias e tipos próprios (<code>SKILL-CBS</code>, <code>SKILL-IBS</code>, <code>SKILL-IS</code>) e grava os valores em campos próprios.</td></tr>
+        <tr><td><strong>Campos criados</strong></td><td class="alvo">Campos de usuário com o prefixo <code>U_TX_</code> nas tabelas de documento e de item.</td><td>Campos <code>U_Sk*</code> e <code>U_SKILL_*</code>, e tabelas <code>@SKILL_*</code>: 224 com dados e 493 vazias na base de testes.</td></tr>
+        <tr><td><strong>Campo de classificação na linha</strong></td><td class="alvo"><code>U_TX_cclasstr</code>. Vazio em praticamente todas as linhas; não é achado.</td><td><code>U_SkCTrib</code> e <code>U_SkCTribR</code>. Vazios em todas as linhas; também não é achado por si só.</td></tr>
+        <tr><td><strong>Nome dos códigos com CBS</strong></td><td class="alvo">“IBS-0,9 | CBS-0,1” em 34 códigos, com os valores trocados.</td><td>“CBS-0,9 | IBSUF-0,1” no exemplo medido, na ordem correta.</td></tr>
+        <tr><td><strong>Versão</strong></td><td class="alvo">Produção no Business One 10.0.</td><td>O guia do parceiro pede Business One 9.3 e add-on PL284 ou superior. A base de testes está no 9.2.</td></tr>
+        <tr><td><strong>Como automatizar</strong></td><td class="alvo">Banco HANA. O Business One 10.0 traz Service Layer, que não foi testada neste cliente.</td><td>SQL Server 2008 R2 sem Service Layer: o caminho é script executado no SSMS.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="bloco" id="automatizar">
+  <aside><div><span class="carimbo c-oficial">Avaliação</span><div class="fonte">Baseada no que rodou neste diagnóstico e no que o banco permite provar.</div></div></aside>
+  <div>
+    <h2>O que vale a pena automatizar</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Tarefa</th><th>Vale?</th><th>Motivo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Medir o uso de cada código</strong> (quantas linhas, quanto valor, desde quando)</td><td><span class="pill p-baixo">Vale</span></td><td>Rodou em segundos e achou o código do balcão. Diz por onde começar.</td></tr>
+        <tr><td><strong>Conferir descrição × alíquota</strong> em todos os códigos</td><td><span class="pill p-baixo">Vale</span></td><td>É a checagem pedida pelo consultor, feita de uma vez e repetível em cada cliente.</td></tr>
+        <tr><td><strong>Gerar o plano de alteração</strong> (valor atual e valor proposto, linha a linha)</td><td><span class="pill p-baixo">Vale</span></td><td>São poucas dezenas de linhas, mas cada uma precisa de rastro para a revisão humana.</td></tr>
+        <tr><td><strong>Auditar 2027 todo mês</strong> (linhas sem CBS, centavos nas operações interestaduais)</td><td><span class="pill p-baixo">Vale</span></td><td>É trabalho repetitivo que depende de consulta ao banco.</td></tr>
+        <tr><td><strong>Simulador de carga tributária</strong></td><td><span class="pill p-nao">Não vale</span></td><td>A Invent já tem um, e a calculadora da Receita é a referência. Não é o gargalo.</td></tr>
+        <tr><td><strong>Aplicar a virada em produção sem o teste de validade e sem o XML</strong></td><td><span class="pill p-nao">Não vale</span></td><td>Automatizar antes de saber se a data do documento troca a alíquota automatiza o erro.</td></tr>
+        <tr><td><strong>Descobrir a classificação tributária pelo banco</strong></td><td><span class="pill p-nao">Não vale</span></td><td>O campo da linha vem vazio. A resposta está no XML.</td></tr>
+        <tr><td><strong>Decidir regra fiscal</strong> (regime, CST, classificação, base do ICMS)</td><td><span class="pill p-nao">Não vale</span></td><td>É decisão da contabilidade. A ferramenta executa e registra quem aprovou.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="bloco" id="receita">
+  <aside><div><span class="carimbo c-oficial">Fonte oficial</span><div class="fonte">Textos conferidos em 09/12/2026: Lei Complementar 214/2025, cronograma e notícia da Receita Federal, Agência Senado e imprensa do dia.</div></div></aside>
+  <div>
+    <h2>O que a Receita já definiu para 2027</h2>
+    <h3>Alíquotas</h3>
+    <ul>
+      <li><strong>CBS:</strong> a alíquota de referência fixada pelo Senado, <strong>reduzida em 0,1 ponto percentual</strong> (art. 347).</li>
+      <li><strong>IBS:</strong> 0,05% para o estado e 0,05% para o município em 2027 e 2028 (art. 344).</li>
+      <li><strong>Alíquota de referência:</strong> o Senado tinha prazo até 31 de outubro de 2026. Passado 22 de dezembro sem resolução, vale a alíquota calculada pelo TCU. Uma alíquota fixada depois dessa data passa a valer no início do segundo mês seguinte ao da fixação (art. 349, §§ 1º e 2º).</li>
+      <li><strong>Andamento em 09/12/2026:</strong> o TCU calculou 11,3%. O relator, senador Eduardo Braga, propôs 10,5% de alíquota de referência, e a votação na comissão estava marcada para as 12h deste dia. O resultado da votação não foi conferido para este relatório.</li>
+    </ul>
+    <div class="aviso">
+      <div class="tit">Cuidado com o número da CBS</div>
+      <p>O vídeo do consultor cadastra a CBS de 2027 em 11,3%, que é o número calculado pelo TCU para a alíquota de referência. Pela lei, a CBS de 2027 é essa alíquota menos 0,1 ponto percentual: 11,2% se prevalecer o cálculo do TCU, ou 10,4% se o Senado aprovar os 10,5% propostos pelo relator. O número a cadastrar no sistema deve vir da resolução do Senado e da contabilidade.</p>
+    </div>
+    <h3>Documentos fiscais</h3>
+    <ul>
+      <li><strong>03/08/2026:</strong> NF-e e NFC-e passam a exigir o destaque de CBS e IBS.</li>
+      <li><strong>01/01/2027:</strong> entram NFS-e em várias hipóteses, a Declaração de Regimes Especiais transacional, a Duimp e a NF-e de importação.</li>
+      <li><strong>15/02/2027:</strong> Declaração de Regimes Especiais mensal.</li>
+      <li><strong>01/03/2027:</strong> Simples Nacional, demais hipóteses (NF-e, NFC-e, CT-e e NFS-e).</li>
+    </ul>
+    <p class="menor">Cronograma da Receita Federal (Ato Conjunto RFB/CGIBS nº 4/2026, alterado pelo nº 7/2026).</p>
+    <h3>Nota técnica de dezembro</h3>
+    <ul>
+      <li>Em 04/12/2026 a Receita anunciou uma nota técnica que amplia as exceções para devoluções, notas de crédito e de débito e documentos de operações anteriores à vigência da CBS e do IBS, e cria tolerâncias para pequenas diferenças de cálculo. A versão da nota não foi informada na notícia. Interessa diretamente à devolução de nota de 2026 recebida em 2027.</li>
+      <li>No texto da NT 2025.002 consultado, continuam as regras que rejeitam a NF-e sem o grupo do PIS (rejeição 745) e sem o grupo da COFINS (rejeição 748), com tolerância de R$ 0,01 para mais ou para menos. Se isso muda em 2027 não está confirmado. Por isso, o parâmetro do add-on para deixar de gerar esses grupos precisa ser validado em emissão de teste.</li>
+      <li>Em 2026, o IBS e a CBS recolhidos são compensados com PIS e COFINS (art. 348). As alíquotas de teste não se aplicam às operações de optantes do Simples Nacional (art. 348, III, “c”).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco" id="videos">
+  <aside><div><span class="carimbo c-relato">Terceiros</span><div class="fonte">Transcrições dos dois vídeos, lidas em 09/12/2026.</div></div></aside>
+  <div>
+    <h2>Os dois vídeos</h2>
+    <h3>Vídeo 1 — Simulador da Reforma Tributária (Invent, 23/04/2025)</h3>
+    <p><a href="https://www.youtube.com/watch?v=St7qgo3c8fk">youtube.com/watch?v=St7qgo3c8fk</a>. É um webinar da Invent, e não da SAP.</p>
+    <ul>
+      <li>Apresenta o simulador da empresa, que roda na nuvem e lê SPED Fiscal, SPED de Contribuições, SPED Contábil e os XML das notas. Calcula o efeito da reforma na carga de tributos de cada CNPJ e permite abrir o resultado por fornecedor e por item.</li>
+      <li><strong>Serve para</strong> mostrar ao cliente o impacto no faturamento. <strong>Não serve para</strong> decidir cadastro no SAP: foi gravado antes da LC 214/2025 e das notas técnicas de 2026.</li>
+    </ul>
+    <h3>Vídeo 2 — alterar o código atual ou criar um novo (consultor independente, 07/12/2026)</h3>
+    <p><a href="https://youtu.be/E1PL5kfQ8OM">youtu.be/E1PL5kfQ8OM</a>. Usa o add-on da Invent, mas não é material oficial da Invent.</p>
+    <ul>
+      <li>Mostra dois caminhos: dar validade a partir de 01/01/2027 no código atual, ou criar um código novo só para 2027. No primeiro, o ponto de atenção são as devoluções; no segundo, é ajustar a determinação de código para apontar para o novo.</li>
+      <li>Os conselhos que se aplicam aqui: zerar PIS e COFINS com validade; desligar a marcação de “incluso no preço” da CBS, que passa a ser cobrada fora do preço; evitar documentos abertos atravessando a virada; revisar a classificação tributária; e refazer a fórmula do ICMS se o estado incluir IBS e CBS na base dele.</li>
+      <li><strong>Correção:</strong> o vídeo usa 11,3% para a CBS de 2027. Pela lei, é a alíquota de referência menos 0,1 ponto percentual.</li>
+    </ul>
+    <h3>Skill</h3>
+    <p>Não foi localizado material público com demonstração da Skill. O que se sabe dela vem do guia do parceiro e do banco da Mservice.</p>
+  </div>
+</section>
+
+<section class="bloco" id="metodo">
+  <aside><div><span class="carimbo c-med">Método</span><div class="fonte">Arquivos de evidência na pasta ReformaTrib, ao lado deste relatório.</div></div></aside>
+  <div>
+    <h2>Método, fontes e o que não foi medido</h2>
+    <h3>Como os números foram obtidos</h3>
+    <ul>
+      <li>Consultas somente leitura ao banco de produção, em 09/12/2026, com os scripts <code>audit-desc-x-aliq.js</code>, <code>audit-desc-x-aliq2.js</code>, <code>audit-desc-x-aliq3.js</code> e <code>audit-desc-x-aliq4.js</code>. As saídas estão nos arquivos <code>evidencia-desc-x-aliq.txt</code>, <code>evidencia-desc-x-aliq2.txt</code>, <code>evidencia-desc-x-aliq3.txt</code> e <code>evidencia-desc-x-aliq5.txt</code>.</li>
+      <li>As medidas de 03 a 08/12/2026 (alíquota padrão, combinações, fórmulas, determinação, pedidos e devoluções) estão em <code>evidencia-fml1.txt</code>, <code>evidencia-fml2.txt</code>, <code>evidencia-familias.txt</code> e <code>auditoria-sugestao-2027.md</code>.</li>
+      <li>Os 72 códigos contam as notas não canceladas. A conferência de descrição usou 73 códigos, porque inclui também as notas canceladas no cabeçalho.</li>
+      <li>O que foi calculado a partir de outros números aparece como porcentagem ou como soma, e pode ser refeito a partir das saídas.</li>
+    </ul>
+    <h3>O que não foi medido</h3>
+    <ul>
+      <li>XML autorizado: se sai com CBS, com IBS e com a classificação tributária.</li>
+      <li>Teste de validade por data numa cópia da base.</li>
+      <li>Regime tributário de cada CNPJ, em especial o das vendas feitas com o código <code>11520001</code>.</li>
+      <li>Alíquota definitiva da CBS de 2027: em 09/12/2026 o relator propôs 10,5% de alíquota de referência, e o resultado da votação não foi conferido.</li>
+      <li>Se os grupos de PIS e COFINS continuam obrigatórios no XML em 2027.</li>
+      <li>Regra do Paraná sobre IBS e CBS na base do ICMS e o regime de contabilização escolhido pelo cliente.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape page">
+  <p><strong>Fontes oficiais:</strong> <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm">Lei Complementar 214/2025</a> (arts. 344, 347, 348 e 349) · <a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria/cronograma">cronograma da Receita Federal</a> · <a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/nota-tecnica-amplia-flexibilidade-para-implementacao-da-reforma-tributaria">notícia da Receita de 04/12/2026</a> · <a href="https://www12.senado.leg.br/noticias/materias/2026/12/08/reforma-tributaria-cae-adia-analise-da-aliquota-da-cbs-para-quarta">Agência Senado de 08/12/2026</a> · <a href="https://exame.com/economia/reforma-tributaria-relator-propoe-aliquota-da-cbs-de-105/">Exame de 09/12/2026</a> · Nota Técnica 2025.002-RTC · base de conhecimento Invent 608393 · SAP KBA 3806621.</p>
+  <p><strong>Material de terceiros citado:</strong> webinar da Invent de 23/04/2025 e demonstração de consultor independente de 07/12/2026 (vídeos 1 e 2).</p>
+</footer>
+
+</body>
+</html>

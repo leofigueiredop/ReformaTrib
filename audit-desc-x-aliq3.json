@@ -1,0 +1,724 @@
+{
+ "rows": [
+  {
+   "k": "00000000",
+   "n": 1064,
+   "c": 0,
+   "n4": 76,
+   "c4": 0,
+   "p": 266,
+   "nm": "SEM IMPOSTO",
+   "fam": 40
+  },
+  {
+   "k": "11020001",
+   "n": 4,
+   "c": 0,
+   "n4": 4,
+   "c4": 0,
+   "p": 1,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 99 - PIS 0% CST 70 - COFINS 0% CST 70",
+   "fam": 40
+  },
+  {
+   "k": "11020007",
+   "n": 16,
+   "c": 0,
+   "n4": 16,
+   "c4": 0,
+   "p": 4,
+   "nm": "ICMS 0% CST 00 - IPI 0% CST 99 - PIS 0% CST 50 - COFINS 0% CST 50",
+   "fam": 40
+  },
+  {
+   "k": "1102007R",
+   "n": 6,
+   "c": 1,
+   "n4": 6,
+   "c4": 1,
+   "p": 1,
+   "nm": "ICMS 0 CST00 - IPI 0 CST99 - PIS 0 CST50 - COFINS 0 CST50|IBS-0,9|CBS-0,1|",
+   "fam": 74
+  },
+  {
+   "k": "11520001",
+   "n": 536776,
+   "c": 0,
+   "n4": 236636,
+   "c4": 0,
+   "p": 134194,
+   "nm": "ICMS 0% CST 00 - IPI 0% CST 99 - PIS 0% CST 70 - COFINS 0% CST 70",
+   "fam": 40
+  },
+  {
+   "k": "1152001R",
+   "n": 6,
+   "c": 1,
+   "n4": 0,
+   "c4": 0,
+   "p": 1,
+   "nm": "ICMS 0 CST00 - IPI 0 CST99 - PIS 0 CST70 - COFINS 0 CST70|IBS-0,9|CBS-0,1|",
+   "fam": 74
+  },
+  {
+   "k": "1556002R",
+   "n": 12,
+   "c": 2,
+   "n4": 12,
+   "c4": 2,
+   "p": 2,
+   "nm": "ICMS 0 CST00 - IPI 0 CST99 - PIS 1,65 CST50 - COFINS 7,6 CST50|IBS-0,9|CBS-0,1|",
+   "fam": 74
+  },
+  {
+   "k": "19330001",
+   "n": 33,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 11,
+   "nm": "ISS 0,00% BT - PIS 0,00% BT - COFINS 0,00% BT",
+   "fam": 61
+  },
+  {
+   "k": "21020007",
+   "n": 4,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 1,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 49 - PIS 1,65% CST 50 - COFINS 7,6% CST 50",
+   "fam": 40
+  },
+  {
+   "k": "51020001",
+   "n": 79608,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 19902,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04",
+   "fam": 40
+  },
+  {
+   "k": "51020002",
+   "n": 233020,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 58255,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01",
+   "fam": 40
+  },
+  {
+   "k": "51020003",
+   "n": 2400,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 600,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 0% CST 06 - COFINS 0% CST 06",
+   "fam": 40
+  },
+  {
+   "k": "5102001R",
+   "n": 100626,
+   "c": 16770,
+   "n4": 28,
+   "c4": 4,
+   "p": 16770,
+   "nm": "ICMS 19,5 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "5102002R",
+   "n": 407358,
+   "c": 67890,
+   "n4": 35,
+   "c4": 5,
+   "p": 67890,
+   "nm": "ICMS 19,5 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "5102003R",
+   "n": 3054,
+   "c": 509,
+   "n4": 0,
+   "c4": 0,
+   "p": 509,
+   "nm": "ICMS 19,5 CST00 - IPI 0 CST03 - PIS 0 CST06 - COFINS 0 CST06|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "51520001",
+   "n": 2768,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 692,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04",
+   "fam": 40
+  },
+  {
+   "k": "54050001",
+   "n": 950588,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 237647,
+   "nm": "ICMS 0% CST 60 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01",
+   "fam": 40
+  },
+  {
+   "k": "54050002",
+   "n": 144,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 36,
+   "nm": "ICMS 0% CST 60 - IPI 0% CST 03 - PIS 0% CST 06 - COFINS 0% CST 06",
+   "fam": 40
+  },
+  {
+   "k": "5405001R",
+   "n": 1567677,
+   "c": 261275,
+   "n4": 133,
+   "c4": 19,
+   "p": 261275,
+   "nm": "ICMS 0 CST60 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "5405002R",
+   "n": 28,
+   "c": 4,
+   "n4": 14,
+   "c4": 2,
+   "p": 4,
+   "nm": "ICMS 0 CST60 - IPI 0 CST03 - PIS 0 CST06 - COFINS 0 CST06|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "54090001",
+   "n": 2196,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 549,
+   "nm": "ICMS 0% CST 60 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01",
+   "fam": 40
+  },
+  {
+   "k": "5409001R",
+   "n": 6,
+   "c": 1,
+   "n4": 0,
+   "c4": 0,
+   "p": 1,
+   "nm": "ICMS 0 CST60 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "59490001",
+   "n": 4,
+   "c": 0,
+   "n4": 4,
+   "c4": 0,
+   "p": 1,
+   "nm": "ICMS 19,5% CST 51 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04",
+   "fam": 40
+  },
+  {
+   "k": "61020009",
+   "n": 8,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 2,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01",
+   "fam": 40
+  },
+  {
+   "k": "6102007R",
+   "n": 28,
+   "c": 4,
+   "n4": 28,
+   "c4": 4,
+   "p": 4,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "6102009R",
+   "n": 14,
+   "c": 2,
+   "n4": 14,
+   "c4": 2,
+   "p": 2,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01|IBS-0,9|CBS-0,1|",
+   "fam": 104
+  },
+  {
+   "k": "61080005",
+   "n": 102,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 17,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 19% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080007",
+   "n": 60,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 10,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 20% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080011",
+   "n": 240,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 40,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 20% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080019",
+   "n": 30,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 5,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 20,5% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "6108001R",
+   "n": 90,
+   "c": 9,
+   "n4": 90,
+   "c4": 9,
+   "p": 9,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 19 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "61080023",
+   "n": 162,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 27,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 20,5% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080025",
+   "n": 18,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 3,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 17% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080029",
+   "n": 150,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 25,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 17% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080030",
+   "n": 6,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 1,
+   "nm": "ICMS 4% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 17% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080035",
+   "n": 12,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 2,
+   "nm": "ICMS 7% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 22% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080037",
+   "n": 1038,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 173,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 18% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080039",
+   "n": 18,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 3,
+   "nm": "ICMS 4% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 18% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080041",
+   "n": 3054,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 509,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 18% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080049",
+   "n": 78,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 13,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 17% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080053",
+   "n": 318,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 53,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 17% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080055",
+   "n": 318,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 53,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 20% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080057",
+   "n": 36,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 6,
+   "nm": "ICMS 4% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 20% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080059",
+   "n": 1794,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 299,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 20% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080060",
+   "n": 18,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 3,
+   "nm": "ICMS 4% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 20% FCP 2%",
+   "fam": 63
+  },
+  {
+   "k": "61080067",
+   "n": 102,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 17,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 17% FCP 0%",
+   "fam": 63
+  },
+  {
+   "k": "61080069",
+   "n": 18,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 3,
+   "nm": "ICMS 4% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04 - ALIQ DEST 17% FCP 0%",
+   "fam": 63
+  },
+  {
+   "k": "61080071",
+   "n": 1176,
+   "c": 0,
+   "n4": 0,
+   "c4": 0,
+   "p": 196,
+   "nm": "ICMS 12% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01 - ALIQ DEST 17% FCP 0%",
+   "fam": 63
+  },
+  {
+   "k": "6108007R",
+   "n": 110,
+   "c": 11,
+   "n4": 80,
+   "c4": 8,
+   "p": 11,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 20 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108011R",
+   "n": 260,
+   "c": 26,
+   "n4": 260,
+   "c4": 26,
+   "p": 26,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 20 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108013R",
+   "n": 40,
+   "c": 4,
+   "n4": 20,
+   "c4": 2,
+   "p": 4,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 18 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108019R",
+   "n": 70,
+   "c": 7,
+   "n4": 70,
+   "c4": 7,
+   "p": 7,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - A.DEST 20,5 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108021R",
+   "n": 30,
+   "c": 3,
+   "n4": 30,
+   "c4": 3,
+   "p": 3,
+   "nm": "ICMS 4 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - A.DEST 20,5 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108023R",
+   "n": 70,
+   "c": 7,
+   "n4": 70,
+   "c4": 7,
+   "p": 7,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 20,5 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108025R",
+   "n": 50,
+   "c": 5,
+   "n4": 50,
+   "c4": 5,
+   "p": 5,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 17 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108029R",
+   "n": 70,
+   "c": 7,
+   "n4": 70,
+   "c4": 7,
+   "p": 7,
+   "nm": "ICMS 7 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 17 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108030R",
+   "n": 20,
+   "c": 2,
+   "n4": 0,
+   "c4": 0,
+   "p": 2,
+   "nm": "ICMS 4 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 17 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108037R",
+   "n": 870,
+   "c": 87,
+   "n4": 820,
+   "c4": 82,
+   "p": 87,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 18 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108039R",
+   "n": 30,
+   "c": 3,
+   "n4": 30,
+   "c4": 3,
+   "p": 3,
+   "nm": "ICMS 4 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 18 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108041R",
+   "n": 2300,
+   "c": 230,
+   "n4": 1900,
+   "c4": 190,
+   "p": 230,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 18 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108042R",
+   "n": 10,
+   "c": 1,
+   "n4": 10,
+   "c4": 1,
+   "p": 1,
+   "nm": "ICMS 4 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 18 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108049R",
+   "n": 180,
+   "c": 18,
+   "n4": 180,
+   "c4": 18,
+   "p": 18,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 17 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108053R",
+   "n": 610,
+   "c": 61,
+   "n4": 480,
+   "c4": 48,
+   "p": 61,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 17 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108055R",
+   "n": 40,
+   "c": 4,
+   "n4": 40,
+   "c4": 4,
+   "p": 4,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 20 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108059R",
+   "n": 670,
+   "c": 67,
+   "n4": 610,
+   "c4": 61,
+   "p": 67,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 20 FCP 2|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108067R",
+   "n": 90,
+   "c": 9,
+   "n4": 60,
+   "c4": 6,
+   "p": 9,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 0 CST04 - COFINS 0 CST04 - ALIQ DEST 17 FCP 0|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108071R",
+   "n": 1170,
+   "c": 117,
+   "n4": 1090,
+   "c4": 109,
+   "p": 117,
+   "nm": "ICMS 12 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 17 FCP 0|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "6108072R",
+   "n": 70,
+   "c": 7,
+   "n4": 70,
+   "c4": 7,
+   "p": 7,
+   "nm": "ICMS 4 CST00 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01 - A.DEST 17 FCP 0|IBS-0,9|CBS-0,1|",
+   "fam": 102
+  },
+  {
+   "k": "RT510000",
+   "n": 156832,
+   "c": 19604,
+   "n4": 137920,
+   "c4": 17240,
+   "p": 19604,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 0% CST 04 - COFINS 0% CST 04",
+   "fam": 94
+  },
+  {
+   "k": "RT510001",
+   "n": 742040,
+   "c": 92755,
+   "n4": 653368,
+   "c4": 81671,
+   "p": 92755,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 1,65% CST 01 - COFINS 7,6% CST 01",
+   "fam": 94
+  },
+  {
+   "k": "RT510002",
+   "n": 5048,
+   "c": 631,
+   "n4": 4360,
+   "c4": 545,
+   "p": 631,
+   "nm": "ICMS 19,5% CST 00 - IPI 0% CST 03 - PIS 0% CST 06 - COFINS 0% CST 06",
+   "fam": 94
+  },
+  {
+   "k": "RT540000",
+   "n": 2595072,
+   "c": 324384,
+   "n4": 2295192,
+   "c4": 286899,
+   "p": 324384,
+   "nm": "ICMS 0 CST60 - IPI 0 CST03 - PIS 1,65 CST01 - COFINS 7,6 CST01|IBS-0,9|CBS-0,1|",
+   "fam": 94
+  }
+ ]
+}

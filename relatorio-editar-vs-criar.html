@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar ou Criar Novos? — Diagnóstico por Cliente</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#16213a; --muted:#5b6478;
+    --line:#e3e7f0; --accent:#0f4c81; --accent2:#1273eb;
+    --ok:#1a7f4b; --okbg:#e5f5ec; --warn:#9a6700; --warnbg:#fdf3d7;
+    --crit:#b42318; --critbg:#fde8e6; --info:#0b5fa5; --infobg:#e8f1fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:linear-gradient(135deg,#0f4c81 0%,#1273eb 100%);color:#fff;
+    border-radius:16px;padding:36px 36px 30px;margin-bottom:28px}
+  header.hero h1{margin:0 0 8px;font-size:28px;letter-spacing:-.3px}
+  header.hero p{margin:4px 0;opacity:.92}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:4px 12px;font-size:12.5px}
+  h2{font-size:21px;margin:40px 0 6px;color:var(--accent);display:flex;align-items:center;gap:10px}
+  h2 .n{background:var(--accent);color:#fff;width:30px;height:30px;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  h3{font-size:16px;margin:22px 0 8px}
+  .card h3{margin-top:0}
+  p.lead{color:var(--muted);margin:6px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin:14px 0;box-shadow:0 1px 2px rgba(22,33,58,.05)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th{background:#eef2f8;text-align:left;padding:9px 12px;font-weight:600;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .cmp th{white-space:normal}
+  .cmp td:first-child{width:16%;color:var(--muted);font-size:13px}
+  .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+  .b-ok{background:var(--okbg);color:var(--ok)} .b-warn{background:var(--warnbg);color:var(--warn)}
+  .b-crit{background:var(--critbg);color:var(--crit)} .b-info{background:var(--infobg);color:var(--info)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .tl{border-left:3px solid var(--accent2);margin:14px 0 6px 8px;padding-left:18px}
+  .tl div{margin:0 0 14px;position:relative}
+  .tl div::before{content:"";position:absolute;left:-24.5px;top:6px;width:10px;height:10px;
+    border-radius:50%;background:var(--accent2)}
+  .tl b{display:block}
+  .tl span{color:var(--muted);font-size:13.5px}
+  code{background:#eef2f8;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  ul,ol{margin:8px 0;padding-left:22px} li{margin:6px 0}
+  .verdict{background:#0f2540;color:#e8eef7;border-radius:12px;padding:22px 26px;margin:18px 0}
+  .verdict h3{color:#8ec1ff;margin-top:0}
+  .verdict b{color:#8ec1ff}
+  .verdict ol{padding-left:20px}
+  .alert{background:var(--infobg);border:1px solid #bcd6f2;border-left:5px solid var(--info);
+    border-radius:10px;padding:12px 18px;margin:16px 0;font-size:14px;color:#0b3f70}
+  .alert.warn{background:var(--warnbg);border-color:#ecd9a0;border-left-color:var(--warn);color:#5c3d00}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media print{body{background:#fff}.card,.kpi{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Editar ou Criar Novos? — Diagnóstico por Cliente</h1>
+  <p>As duas abordagens para a reforma tributária de 2027, conferidas contra o cadastro, e o retrato de cada cliente</p>
+  <p>Bases medidas: <strong>Casa do Produtor / Melo Pet Shop</strong> (produção, HANA) e <strong>Mservice</strong> (base de testes, SQL Server)</p>
+  <div class="meta">
+    <span class="chip">Atualizado em 09/12/2026 · medições de 03 a 09/12/2026</span>
+    <span class="chip">Add-ons fiscais: Inventi (Tax Plus) e Skill (Triple One)</span>
+    <span class="chip">Acesso: somente leitura</span>
+  </div>
+</header>
+
+<div class="verdict">
+  <h3>Resumo executivo</h3>
+  <ol>
+    <li><b>A decisão entre editar e criar foi reaberta.</b> Nenhuma das duas mexe na alíquota: o código de imposto só aponta para uma combinação de impostos, e a alíquota fica em outra tabela, que já tem data de vigência. Na Casa do Produtor, os 85 códigos usados em vendas usam apenas 7 combinações. Existe um caminho menor que os dois, que depende de um teste de um dia (seção 1).</li>
+    <li><b>Criar códigos novos continua sendo o caminho mais conservador</b>, porque não depende de o sistema recalcular documentos antigos. Mas dois números que sustentavam essa indicação estavam errados: são 41 pedidos abertos (R$ 11.135,06), não zero; e não está provado que as devoluções recalculam com alíquota errada.</li>
+    <li><b>O diagnóstico tem de ser feito cliente por cliente.</b> São dois add-ons fiscais diferentes, dois bancos diferentes e pelo menos dois clientes sem Service Layer. A lista de conferência é a mesma para todos; as tabelas consultadas mudam conforme o add-on.</li>
+    <li><b>A versão do B1 não é o que decide o cálculo.</b> Quem cadastra os impostos novos, as fórmulas e o grupo da nota é o add-on. O requisito de "B1 9.3" citado no relatório da Mservice vem do guia da própria Skill, não de medição: falta a Skill confirmar se dá suporte ao módulo na versão 9.2.</li>
+  </ol>
+</div>
+
+<h2><span class="n">1</span> As duas opções da reunião, conferidas contra o cadastro</h2>
+<p class="lead">As duas foram discutidas em 07/12. Nos dois dias seguintes o cadastro foi lido por completo, e isso muda o tamanho de cada uma.</p>
+
+<div class="card">
+  <table class="cmp">
+    <tr><th></th><th>Opção A — manter os códigos e mudar a fórmula do ICMS</th><th>Opção B — criar códigos novos e trocar na determinação</th></tr>
+    <tr><td><strong>O que é</strong></td>
+      <td>Manter os códigos atuais e alterar a fórmula do ICMS para que ela calcule ICMS e CBS juntos, sem mudar a ordem das combinações de imposto.</td>
+      <td>Criar os códigos de 2027, deixá-los prontos e testados antes e, na virada, substituir os antigos pelos novos na determinação de código de imposto.</td></tr>
+    <tr><td><strong>Vantagem real</strong></td>
+      <td>Nenhum código novo, nenhuma troca na determinação e nada para o usuário reaprender.</td>
+      <td>Nada do que foi emitido em 2026 é alterado, e o trabalho pode ser preparado antes da virada.</td></tr>
+    <tr><td><strong>O que a medição mostrou</strong></td>
+      <td>
+        <ul>
+          <li>A fórmula do ICMS é a mesma em todas as combinações em uso. Alterá-la atinge 24 das 46 combinações, ou seja, 408 dos 587 códigos.</li>
+          <li>O CBS calculado dentro da fórmula do ICMS não tem onde ser gravado: cada fórmula grava o resultado no imposto ao qual pertence.</li>
+          <li>A ordem hoje é dependência de cálculo: a base do CBS já desconta o ICMS, o PIS e o COFINS calculados antes dela.</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>O risco de devolução é menor do que se dizia. Das 9.349 devoluções dos últimos 2 anos, 4.939 foram copiadas de uma nota, que é a cópia que a SAP documenta como sendo sem recálculo de imposto (KBA 3806621). As outras 4.410 não têm nota de origem.</li>
+          <li>Pedidos abertos que cruzam a virada: 41, total de R$ 11.135,06, nenhum com entrega marcada para 2027.</li>
+          <li>O saldo do ICMS não muda em 2027: não há redução de ICMS neste ano.</li>
+        </ul>
+      </td></tr>
+    <tr><td><strong>O que falta para fechar</strong></td>
+      <td>Não há teste que mostre o resultado saindo certo na nota e no XML.</td>
+      <td>Validar a troca em massa na determinação numa cópia da base, e emitir uma nota de teste.</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>O que a leitura do cadastro acrescentou</h3>
+  <ul>
+    <li><strong>O código de imposto não guarda alíquota nem fórmula.</strong> Ele só aponta para uma combinação de impostos. Os 85 códigos usados em vendas na Casa do Produtor usam 7 combinações, de um total de 46.</li>
+    <li><strong>A alíquota fica em uma tabela própria, com data de vigência.</strong> As linhas de CBS de 2026 foram criadas com vigência a partir de 01/01/2026. Não existe alíquota de CBS "por código de imposto".</li>
+    <li><strong>A combinação com CBS já existe e já está em uso.</strong> 36 dos 85 códigos em uso pertencem a combinações que têm CBS e IBS. Os outros 49 pertencem a 3 combinações que não têm.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>O terceiro caminho, menor que os dois</h3>
+  <p>Se a combinação e a alíquota aceitam vigência, a virada de 2027 pode ser feita sem alterar nada que os documentos de 2026 usam e sem criar 85 códigos:</p>
+  <ol>
+    <li>Cadastrar as alíquotas de 2027 com vigência a partir de 01/01/2027, sem tocar nas de 2026 (de 5 a 10 linhas).</li>
+    <li>Criar as combinações de 2027 (7 em uso), mantendo as antigas.</li>
+    <li>Apontar os códigos para as combinações novas: os 85 em uso, ou os 475 que pertencem a elas no cadastro.</li>
+    <li>Abrir a vigência de 2027 na tabela de alíquotas padrão do add-on (5 linhas).</li>
+  </ol>
+  <p>São cerca de 7 combinações e 15 linhas de cadastro, reversíveis uma a uma.</p>
+  <div class="alert"><strong>Teste que ainda não foi feito (um dia de trabalho):</strong> numa cópia da base de produção, cadastrar uma alíquota de teste com vigência em 2027 e emitir a mesma nota com data de 2026 e com data de 2027. Se a data do documento fizer o sistema escolher a alíquota certa, a virada é de cadastro e não precisa de código novo. Se não fizer, vale a Opção B.</div>
+</div>
+
+<h2><span class="n">2</span> Casa do Produtor — produção</h2>
+<p class="lead">Medições feitas direto na base de produção da Casa do Produtor, somente leitura.</p>
+
+<div class="grid">
+  <div class="kpi"><div class="v">85</div><div class="l">códigos usados em vendas em 2 anos, em 7 combinações</div></div>
+  <div class="kpi"><div class="v">49</div><div class="l">deles em 3 combinações sem CBS e IBS</div></div>
+  <div class="kpi"><div class="v">9.349</div><div class="l">devoluções desde janeiro de 2025</div></div>
+  <div class="kpi"><div class="v">41</div><div class="l">pedidos abertos (R$ 11.135,06)</div></div>
+  <div class="kpi"><div class="v">Nenhuma</div><div class="l">linha de determinação com vigência a partir de 2027</div></div>
+  <div class="kpi"><div class="v">408</div><div class="l">dos 587 códigos usam a fórmula do ICMS</div></div>
+</div>
+
+<div class="card">
+  <h3>Descrição do código × o que ele calcula</h3>
+  <p>O risco relatado na reunião é concreto: um código cujo nome diz uma alíquota e cujo cálculo usa outra gera nota errada sem avisar. A conferência foi feita cruzando o nome de cada código com as linhas de imposto que ele gerou nos documentos.</p>
+  <table>
+    <tr><th>Resultado da conferência</th><th>Códigos</th></tr>
+    <tr><td>Nome e cálculo coerentes: citam IBS e CBS e geraram as linhas de 0,9% e 0,1%</td><td><strong>187</strong></td></tr>
+    <tr><td>Nome cita IBS e CBS, mas não geraram linha de IBS e CBS em nenhum documento</td><td><strong>86</strong></td></tr>
+    <tr><td>Geraram linha de IBS e CBS sem citar no nome</td><td><strong>14</strong></td></tr>
+    <tr><td>Geraram CBS de 0,9% sem a classificação tributária gravada na linha</td><td><strong>5</strong></td></tr>
+  </table>
+  <ul>
+    <li>A contagem vale para os códigos que já apareceram em documentos. Código nunca emitido não tem linha, portanto os 86 incluem códigos fora de uso.</li>
+    <li>Entre os 85 códigos em uso, a causa está identificada: os 49 sem CBS pertencem a 3 combinações que não têm esse imposto.</li>
+    <li>A conferência, dígito a dígito, entre a alíquota escrita no nome e a alíquota calculada foi feita em 09/12/2026: ICMS, IPI, PIS, COFINS e ISS batem nos 73 códigos usados no ano, e 34 códigos têm IBS e CBS com os valores trocados no nome. O resultado está no <a href="relatorio-casa-do-produtor.html">relatório da Casa do Produtor</a>.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>O que ainda não está pronto para 2027</h3>
+  <table>
+    <tr><th>Item</th><th>Situação medida</th></tr>
+    <tr><td><strong>Alíquota padrão do add-on</strong></td><td>5 linhas, com vigência até 31/12/2026. Nada cadastrado para 2027.</td></tr>
+    <tr><td><strong>Determinação de código de imposto</strong></td><td>Nenhuma linha com vigência a partir de 2027. As regras de 2026 continuam abertas.</td></tr>
+    <tr><td><strong>Combinações sem CBS e IBS</strong></td><td>3 das 7 em uso (49 códigos). Antes de incluir, confirmar se são operações que realmente devem ter CBS: pode ser diferimento, tributação monofásica ou imunidade.</td></tr>
+    <tr><td><strong>Classificação tributária na nota</strong></td><td>O add-on tem 90 classificações cadastradas por CST e tipo de alíquota. Falta confirmar em uma nota autorizada se a classificação de CBS e IBS sai no XML.</td></tr>
+  </table>
+</div>
+
+<h2><span class="n">3</span> Mservice — base de testes</h2>
+<div class="alert warn"><strong>Escopo:</strong> tudo nesta seção foi lido da base de testes em 09/12/2026 e está detalhado no relatório específico da Mservice. A produção ainda não foi medida.</div>
+
+<div class="grid">
+  <div class="kpi"><div class="v">92.183</div><div class="l">notas de saída</div></div>
+  <div class="kpi"><div class="v">2.638.706</div><div class="l">linhas de imposto emitidas</div></div>
+  <div class="kpi"><div class="v">0</div><div class="l">linhas com a classificação tributária da reforma preenchida</div></div>
+  <div class="kpi"><div class="v">0</div><div class="l">linhas na tabela de alíquotas de referência do add-on</div></div>
+</div>
+
+<div class="card">
+  <h3>Descrição do código × alíquota</h3>
+  <p>O mesmo problema aparece com exemplos claros. Dos códigos já usados em documentos, 20 geram 9 alíquotas diferentes para o mesmo tipo de imposto.</p>
+  <table>
+    <tr><th>Código</th><th>Nome</th><th>Total registrado no cadastro</th></tr>
+    <tr><td><code>ST0000DF</code></td><td>"ICMS ST 0%"</td><td>5,93</td></tr>
+    <tr><td><code>1800DF</code></td><td>"ICMS 18%"</td><td>23,93</td></tr>
+    <tr><td><code>6108068R</code></td><td>—</td><td>9 alíquotas distintas em 3.757 linhas</td></tr>
+  </table>
+  <p>Cada caso precisa ser conferido antes de qualquer ajuste: o total do código soma vários impostos, e só a comparação imposto a imposto mostra se o nome está errado.</p>
+</div>
+
+<div class="card">
+  <h3>Versão do B1: o que é fato e o que é requisito de suporte</h3>
+  <table>
+    <tr><th>Ponto</th><th>Situação</th></tr>
+    <tr><td><strong>Add-on instalado</strong></td><td>Triple One da Skill. A versão instalada tem o módulo de Reforma Tributária (confirmado em 09/12/2026).</td></tr>
+    <tr><td><strong>Quem calcula a reforma</strong></td><td>O add-on. Os impostos novos, as fórmulas e o grupo de IBS e CBS da nota são cadastrados por ele; o B1 executa o cálculo a partir desse cadastro. Não é o B1 que precisa de uma versão nova para conhecer a reforma.</td></tr>
+    <tr><td><strong>Requisito de versão</strong></td><td>O guia do parceiro da Skill pede B1 9.3 ou superior e Triple One PL284 ou superior para o módulo de reforma. A base é 9.2, conforme o relatório da Mservice.</td></tr>
+    <tr><td><strong>O que esse requisito afeta</strong></td><td>O suporte. Se a Skill não atender o módulo em 9.2, um defeito na virada fica sem respaldo do parceiro. Não é um bloqueio de cálculo.</td></tr>
+    <tr><td><strong>O que fazer</strong></td><td>Perguntar à Skill, por escrito, se o módulo é suportado em B1 9.2 na versão instalada. Medir na produção a versão do B1 e a do Triple One.</td></tr>
+  </table>
+  <p class="lead" style="margin-bottom:0">À parte da reforma: o SQL Server 2008 R2 está sem suporte da Microsoft desde 2014. É um risco do ambiente, não uma exigência da reforma tributária.</p>
+</div>
+
+<h2><span class="n">4</span> Cliente por cliente</h2>
+<p class="lead">A conta feita na reunião de 07/12 fechou em quatro clientes para executar (Odin, Equimatec, Mservice e Cornaglia), mais a Casa do Produtor, que ainda ia confirmar.</p>
+
+<div class="card">
+  <table>
+    <tr><th>Cliente</th><th>Add-on fiscal</th><th>Banco</th><th>Service Layer</th><th>Diagnóstico</th></tr>
+    <tr><td><strong>Casa do Produtor</strong></td><td>Inventi (confirmado pelos objetos no banco)</td><td>HANA</td><td>Não demonstrado; o acesso usado foi leitura direta no banco</td><td><span class="badge b-ok">Produção medida</span></td></tr>
+    <tr><td><strong>Mservice</strong></td><td>Skill (confirmado pelos objetos no banco)</td><td>SQL Server</td><td>Não tem, conforme a reunião</td><td><span class="badge b-warn">Só base de testes medida</span></td></tr>
+    <tr><td><strong>Cornaglia</strong></td><td>Skill, conforme a reunião</td><td>SQL Server, conforme a reunião</td><td>A confirmar</td><td><span class="badge b-crit">Não medido</span></td></tr>
+    <tr><td><strong>Odin</strong></td><td>Inventi, conforme a reunião</td><td>Não informado</td><td>Não informado</td><td><span class="badge b-crit">Não medido</span></td></tr>
+    <tr><td><strong>Equimatec</strong></td><td>Não informado</td><td>Não informado</td><td>Não informado</td><td><span class="badge b-crit">Não medido</span></td></tr>
+    <tr><td><strong>FertiService</strong></td><td>Não informado</td><td>Não informado</td><td>Não tem; acesso só pelo banco, conforme a reunião</td><td><span class="badge b-info">Fora desta etapa de produção</span></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Inventi × Skill: a mesma informação em lugares diferentes</h3>
+  <table>
+    <tr><th>Informação</th><th>Inventi (Casa do Produtor)</th><th>Skill (Mservice)</th></tr>
+    <tr><td>Classificação tributária no cadastro</td><td>Tabela do add-on: 11 CST × tipo de alíquota, 90 classificações</td><td>Campo <code>U_SkCTrib</code> no cadastro do código de imposto</td></tr>
+    <tr><td>Classificação na linha da nota</td><td>Campo <code>U_TX_cclasstr</code></td><td>Campos <code>U_SkCTrib</code> e <code>U_SkCTribR</code></td></tr>
+    <tr><td>Alíquota padrão com vigência</td><td>Tabela <code>AliquotaPadrao</code> (5 linhas, até 31/12/2026)</td><td>Tabela <code>@SKILL_IBPT_ALIQ</code> (vazia na base de testes)</td></tr>
+    <tr><td>Impostos da reforma</td><td>Tipos CBS, IBS estadual, IBS municipal e Imposto Seletivo, com fórmula própria</td><td>Categorias SKILL-CBS, SKILL-IBS e SKILL-IS e os mesmos tipos de imposto</td></tr>
+  </table>
+  <p class="lead" style="margin-bottom:0">Para a ferramenta, isso significa um roteiro de diagnóstico único e uma forma de leitura para cada add-on e para cada banco.</p>
+</div>
+
+<h2><span class="n">5</span> Lista de conferência por cliente</h2>
+<p class="lead">A mesma lista vale para todos. As duas últimas colunas mostram o que já foi medido.</p>
+
+<div class="card">
+  <table>
+    <tr><th>Item</th><th>Por que importa</th><th>Casa do Produtor</th><th>Mservice (testes)</th></tr>
+    <tr><td><strong>Add-on fiscal e versão</strong></td><td>Define em quais tabelas a ferramenta vai ler</td><td>Inventi</td><td>Skill</td></tr>
+    <tr><td><strong>Versão do B1 e do add-on frente ao mínimo exigido pelo parceiro</strong></td><td>Risco de ficar sem suporte do parceiro</td><td>B1 10.0 (build 1000270)</td><td>B1 9.2; o guia da Skill pede 9.3, a confirmar</td></tr>
+    <tr><td><strong>Banco e forma de acesso</strong></td><td>Define como a ferramenta entra no cliente: pela API ou direto no banco</td><td>HANA</td><td>SQL Server, sem Service Layer</td></tr>
+    <tr><td><strong>Alíquota de 2027 cadastrada com vigência</strong></td><td>Sem isso, a nota de 2027 sai com alíquota errada ou vazia</td><td>Não há: a tabela padrão termina em 31/12/2026</td><td>Não há: a tabela de alíquotas do add-on está vazia</td></tr>
+    <tr><td><strong>Códigos usados em 2026 e a combinação de cada um</strong></td><td>Código em combinação sem CBS e IBS não calcula esses impostos</td><td>85 em uso; 49 em combinações sem CBS e IBS</td><td>Não medido no cadastro</td></tr>
+    <tr><td><strong>Descrição do código × alíquota calculada</strong></td><td>Nome divergente gera nota errada sem aviso</td><td>86 códigos citam IBS e CBS no nome sem gerar a linha; 14 fazem o inverso</td><td>20 códigos com 9 alíquotas para o mesmo tipo de imposto</td></tr>
+    <tr><td><strong>Classificação tributária por produto e operação</strong></td><td>A contabilidade precisa enviar a correta; depende do produto e da operação</td><td>90 classificações cadastradas no add-on</td><td>0 de 2.638.706 linhas preenchidas</td></tr>
+    <tr><td><strong>Determinação de código de imposto</strong></td><td>É onde o sistema escolhe o código pela utilização</td><td>Nenhuma regra com vigência a partir de 2027</td><td>Não medido</td></tr>
+    <tr><td><strong>CBS fora do preço</strong></td><td>Em 2027 a CBS vai para fora do preço, como o IPI. A marcação só pode ser trocada com a empresa parada</td><td>A decidir com o cliente</td><td>A decidir com o cliente</td></tr>
+    <tr><td><strong>Contabilização da CBS e do IBS</strong></td><td>O contador decide: só credita no passivo, ou credita e debita como dedução</td><td>A decidir com o contador</td><td>A decidir com o contador</td></tr>
+    <tr><td><strong>Pedidos abertos e devoluções</strong></td><td>Volume que cruza a virada do ano</td><td>41 pedidos, nenhum com entrega em 2027; 9.349 devoluções em 2 anos</td><td>Não medido em produção</td></tr>
+    <tr><td><strong>Cópia da produção no mesmo servidor</strong></td><td>Permite preparar, testar antes e comparar com a produção na hora de aplicar</td><td>Proposta feita na reunião</td><td>A base medida é de testes</td></tr>
+  </table>
+</div>
+
+<h2><span class="n">6</span> Plano até a virada</h2>
+
+<div class="card">
+  <div class="tl">
+    <div><b>Até 12/12 — pedir às contabilidades</b><span>Enviar o pedido de classificação tributária correta por produto e operação e as duas decisões: CBS fora do preço e forma de contabilizar. Enquanto a empresa ainda está trabalhando, dá tempo de receber a resposta; depois da virada, não.</span></div>
+    <div><b>Até 24/12 — medir e testar</b><span>Rodar a lista de conferência em cada cliente, medir a produção da Mservice, obter a resposta da Skill sobre o B1 9.2 e fazer o teste de vigência numa cópia da base.</span></div>
+    <div><b>Assim que a alíquota for publicada — cadastrar</b><span>A alíquota de referência da CBS só é publicada em dezembro. Sem ela, não há alíquota de 2027 a cadastrar.</span></div>
+    <div><b>Dia 31/12 e 01/01 — aplicar</b><span>Na janela em que a empresa parar: trocar a marcação de CBS fora do preço, aplicar o que foi preparado e testado, e emitir as primeiras notas de teste.</span></div>
+    <div><b>2027 — conferir todo mês</b><span>Auditoria mensal das notas emitidas. A retificação sem multa por divergência de interpretação vale até 31/12/2027.</span></div>
+  </div>
+</div>
+
+<div class="verdict">
+  <h3>Recomendação</h3>
+  <p><b>Casa do Produtor:</b> antes de criar 85 códigos ou de alterar a fórmula do ICMS, fazer o teste de vigência (um dia). Corrigir agora a descrição dos códigos divergentes e decidir, com o fiscal do cliente, as 3 combinações que ainda não têm CBS e IBS.</p>
+  <p><b>Mservice:</b> o upgrade do B1 não entra como etapa obrigatória enquanto a Skill não se posicionar sobre o 9.2. O trabalho real apontado pela medição é a revisão dos códigos de imposto e o preenchimento da classificação tributária, e isso só pode ser dimensionado na produção.</p>
+  <p><b>Demais clientes:</b> rodar a lista de conferência da seção 5 antes de decidir qualquer caminho.</p>
+  <p><b>Ferramenta:</b> um roteiro único de diagnóstico, com uma forma de leitura para cada banco (HANA e SQL Server) e para cada add-on (Inventi e Skill). A aplicação de alterações só depois do teste de vigência.</p>
+</div>
+
+<footer>
+  <p><strong>Fontes:</strong> medições somente leitura em Casa do Produtor (produção, HANA) e Mservice (base de testes, SQL Server), de 03 a 09/12/2026 · auditoria do cadastro de 07 e 08/12/2026 (<code>auditoria-sugestao-2027.md</code>) · relatório de diagnóstico da Mservice de 09/12/2026 · transcrição da reunião de 07/12/2026 · guia do parceiro Skill, módulo Reforma Tributária · SAP KBA 3806621 · EC 132/2023 e LC 214/2025.</p>
+  <p><strong>Pendências:</strong> medição da produção da Mservice · resposta da Skill sobre suporte em B1 9.2 · teste de vigência em cópia da base · nota autorizada com a classificação tributária de CBS e IBS conferida no XML.</p>
+</footer>
+
+</div>
+</body>
+</html>

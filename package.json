@@ -1,0 +1,15 @@
+{
+  "name": "rnv-mcp-sapb1",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "packages/brain",
+    "packages/agent"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "build:shared": "npm run build -w packages/shared",
+    "build:brain": "npm run build -w packages/brain",
+    "build:agent": "npm run build -w packages/agent"
+  }
+}

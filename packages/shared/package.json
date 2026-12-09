@@ -1,0 +1,19 @@
+{
+  "name": "@rnv/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" },
+    "./sql": { "import": "./dist/sql/index.js", "types": "./dist/sql/index.d.ts" },
+    "./protocol": { "import": "./dist/protocol.js", "types": "./dist/protocol.d.ts" }
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,2757 @@
+[
+ {
+  "name": "schemas",
+  "ok": true,
+  "rows": [
+   {
+    "SCHEMA_NAME": "02CDPRODUTOR"
+   },
+   {
+    "SCHEMA_NAME": "98ONETESTE"
+   },
+   {
+    "SCHEMA_NAME": "ALLOC"
+   },
+   {
+    "SCHEMA_NAME": "AUGE_CDP_ONP"
+   },
+   {
+    "SCHEMA_NAME": "B1AS"
+   },
+   {
+    "SCHEMA_NAME": "B1IF"
+   },
+   {
+    "SCHEMA_NAME": "B1LOGGING"
+   },
+   {
+    "SCHEMA_NAME": "B1_3031434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_3031434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_3032434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_3032434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_3130304153544552_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_3130304153544552_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39375445535445434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39375445535445434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39384F4E455445535445_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39384F4E455445535445_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39385F5445535445434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39385F5445535445434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39385F54455354455F434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39385F54455354455F434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_3939434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_3939434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395245464F524D4154524942555441524941_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395245464F524D4154524942555441524941_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395445535445434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395445535445434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395F5445535445434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395F5445535445434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395F54455354455F434450524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395F54455354455F434450524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395F54455354455F435350524F4455544F52_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_39395F54455354455F435350524F4455544F52_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_53424F424C555452414445_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_53424F424C555452414445_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_53424F44454D4F4252_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_53424F44454D4F4252_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_54454D504C4154454E455854_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_54454D504C4154454E455854_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_7A5265666F726D6154726962757461726961_RO"
+   },
+   {
+    "SCHEMA_NAME": "B1_7A5265666F726D6154726962757461726961_RW"
+   },
+   {
+    "SCHEMA_NAME": "B1_SBOCOMMON"
+   },
+   {
+    "SCHEMA_NAME": "B1_SBOCOMMON_RO"
+   },
+   {
+    "SCHEMA_NAME": "COCKPIT_MONITOR"
+   },
+   {
+    "SCHEMA_NAME": "COMMON"
+   },
+   {
+    "SCHEMA_NAME": "CP_LEITURA"
+   },
+   {
+    "SCHEMA_NAME": "DBInvOne"
+   },
+   {
+    "SCHEMA_NAME": "HANA_XS_BASE"
+   },
+   {
+    "SCHEMA_NAME": "HOMOLOGAPLONE"
+   },
+   {
+    "SCHEMA_NAME": "IFDBUSR_B1IF"
+   },
+   {
+    "SCHEMA_NAME": "IFDBUSR_IFSERV"
+   },
+   {
+    "SCHEMA_NAME": "IFDBUSR_IFSERV2"
+   },
+   {
+    "SCHEMA_NAME": "IFSERV"
+   },
+   {
+    "SCHEMA_NAME": "IFSERV2"
+   },
+   {
+    "SCHEMA_NAME": "IntegrationBank"
+   },
+   {
+    "SCHEMA_NAME": "LOG_CLEANER"
+   },
+   {
+    "SCHEMA_NAME": "LOG_WRITER"
+   },
+   {
+    "SCHEMA_NAME": "NORDWARE"
+   },
+   {
+    "SCHEMA_NAME": "PDV"
+   },
+   {
+    "SCHEMA_NAME": "PLONE"
+   }
+  ]
+ },
+ {
+  "name": "cols_ostc",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "Code",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "Name",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "Rate",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "Freight",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "UserSign",
+    "DATA_TYPE_NAME": "SMALLINT"
+   },
+   {
+    "COLUMN_NAME": "ValidForAR",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "ValidForAP",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "TfcId",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "Lock",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "TaxIcms",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "IsItmLevel",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "CfopIn",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "CfopOut",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "LogInstanc",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "UserSign2",
+    "DATA_TYPE_NAME": "SMALLINT"
+   },
+   {
+    "COLUMN_NAME": "UpdateDate",
+    "DATA_TYPE_NAME": "TIMESTAMP"
+   },
+   {
+    "COLUMN_NAME": "FADebit",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "IsSystem",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "VatExempt",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "HashInpNm",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "CheckDate",
+    "DATA_TYPE_NAME": "TIMESTAMP"
+   },
+   {
+    "COLUMN_NAME": "EfctDate",
+    "DATA_TYPE_NAME": "TIMESTAMP"
+   },
+   {
+    "COLUMN_NAME": "Provider",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   }
+  ]
+ },
+ {
+  "name": "cols_tax1",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "AbsEntry",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "LineSeq",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "SrcArrType",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "SrcLineNum",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "SrcGrpNum",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "TaxCode",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "StaCode",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "StaType",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "StaIndex",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "IsLiable",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "TaxType",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "IsAcq",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "Isdeferred",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "ValueDate",
+    "DATA_TYPE_NAME": "TIMESTAMP"
+   },
+   {
+    "COLUMN_NAME": "VatPercent",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "NdPercent",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqPercent",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "BaseObjTyp",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "BaseAbs",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "BaseArrTyp",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "BaseLinNum",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "BaseGrpNum",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "BaseSum",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "BaseSumSc",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "BaseSumFc",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "VatSum",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "VatSumSc",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "VatSumFc",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "DeductSum",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "DedctSumSC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "DedctSumFC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqSum",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqSumSC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqSumFC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "TaxAcct",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "DefAcct",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "NdAcct",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "AcqAcct",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "ExpAcct",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "CrditDebit",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "PostingTyp",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "BasePaid",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "BasePaidSC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "BasePaidFC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "VatPaid",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "VatPaidSC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "VatPaidFC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "DeductPaid",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "DdctPaidSC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "DdctPaidFC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqPaid",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqPaidSC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "EqPaidFC",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "TransAcct",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "LnDataNum",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "InPrice",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "Exempt",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "InGrossRev",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "PostStatus",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "IsItmLevel",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   }
+  ]
+ },
+ {
+  "name": "cols_otax",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "AbsEntry",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "SrcObjType",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   },
+   {
+    "COLUMN_NAME": "SrcObjAbs",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "OrdinLNum",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "Cancelled",
+    "DATA_TYPE_NAME": "NVARCHAR"
+   }
+  ]
+ },
+ {
+  "name": "tabelas_de_imposto",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "OSAL"
+   },
+   {
+    "TABLE_NAME": "OSTC"
+   },
+   {
+    "TABLE_NAME": "OTAX"
+   },
+   {
+    "TABLE_NAME": "OVTG"
+   },
+   {
+    "TABLE_NAME": "OVTP"
+   },
+   {
+    "TABLE_NAME": "TAX1"
+   },
+   {
+    "TABLE_NAME": "TAX2"
+   }
+  ]
+ },
+ {
+  "name": "tax1_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "AbsEntry": 126532,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "0.020000",
+    "BaseSumSc": "0.020000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "0.000000",
+    "VatSumSc": "0.000000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "0.000000",
+    "DedctSumSC": "0.000000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "0.020000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "0.020000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217446,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217549,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217573,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217695,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217728,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217859,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   },
+   {
+    "AbsEntry": 217961,
+    "LineSeq": 1,
+    "SrcArrType": 12,
+    "SrcLineNum": 1,
+    "SrcGrpNum": -1,
+    "TaxCode": "54050001",
+    "StaCode": "CF76BT01",
+    "StaType": 21,
+    "StaIndex": 3,
+    "IsLiable": "Y",
+    "TaxType": "Y",
+    "IsAcq": "N",
+    "Isdeferred": "N",
+    "ValueDate": null,
+    "VatPercent": "7.600000",
+    "NdPercent": "0.000000",
+    "EqPercent": "0.000000",
+    "BaseObjTyp": "-1",
+    "BaseAbs": -1,
+    "BaseArrTyp": -1,
+    "BaseLinNum": -1,
+    "BaseGrpNum": -1,
+    "BaseSum": "69.900000",
+    "BaseSumSc": "69.900000",
+    "BaseSumFc": "0.000000",
+    "VatSum": "5.310000",
+    "VatSumSc": "5.310000",
+    "VatSumFc": "0.000000",
+    "DeductSum": "5.310000",
+    "DedctSumSC": "5.310000",
+    "DedctSumFC": "0.000000",
+    "EqSum": "0.000000",
+    "EqSumSC": "0.000000",
+    "EqSumFC": "0.000000",
+    "TaxAcct": "2110040003",
+    "DefAcct": null,
+    "NdAcct": null,
+    "AcqAcct": null,
+    "ExpAcct": "3120010004",
+    "CrditDebit": "C",
+    "PostingTyp": "R",
+    "BasePaid": "0.000000",
+    "BasePaidSC": "0.000000",
+    "BasePaidFC": "0.000000",
+    "VatPaid": "0.000000",
+    "VatPaidSC": "0.000000",
+    "VatPaidFC": "0.000000",
+    "DeductPaid": "0.000000",
+    "DdctPaidSC": "0.000000",
+    "DdctPaidFC": "0.000000",
+    "EqPaid": "0.000000",
+    "EqPaidSC": "0.000000",
+    "EqPaidFC": "0.000000",
+    "TransAcct": null,
+    "LnDataNum": 1,
+    "InPrice": "Y",
+    "Exempt": "N",
+    "InGrossRev": "N",
+    "PostStatus": "Y",
+    "IsItmLevel": "N",
+    "MinTAmt": "0.000000",
+    "MinTAmtSC": "0.000000",
+    "MinTAmtFC": "0.000000",
+    "MaxTAmt": "0.000000",
+    "MaxTAmtSC": "0.000000",
+    "MaxTAmtFC": "0.000000",
+    "FlatTAmt": "0.000000",
+    "FlatTAmtSC": "0.000000",
+    "FlatTAmtFC": "0.000000",
+    "EqTaxAcct": null,
+    "Reposted": "N",
+    "Unencumbrd": "N",
+    "IsSplitPay": "N",
+    "SplitPayAc": null,
+    "TaxOnRI": "N",
+    "RvsChrgPrc": "0.000000",
+    "RvsChrgSum": "0.000000",
+    "RvsChrgSC": "0.000000",
+    "RvsChrgFC": "0.000000",
+    "GstPayAct": null,
+    "RvsPaid": "0.000000",
+    "RvsPaidSC": "0.000000",
+    "RvsPaidFC": "0.000000",
+    "InFirstIns": "N",
+    "GstRecvAct": null,
+    "IsCstmAct": "N",
+    "CAOutCode": null,
+    "CABasSum": "0.000000",
+    "CABasSumSc": "0.000000",
+    "CABasSumFc": "0.000000",
+    "CAVatSum": "0.000000",
+    "CAVatSumSc": "0.000000",
+    "CAVatSumFc": "0.000000",
+    "CAOutAcct": null,
+    "ExtVatPcnt": "0.000000",
+    "ExtVatSum": "0.000000",
+    "VatSumSrc": "S",
+    "ExtVatSumF": "0.000000",
+    "ExtVatSumS": "0.000000",
+    "AcqRevTax": null,
+    "VatExmPrc": "0.000000",
+    "VatExmBase": "0.000000",
+    "RevCharge": "N",
+    "U_Base": "100.000000",
+    "U_Isento": "0.000000",
+    "U_Outros": "0.000000",
+    "U_Minimo": "0.000000",
+    "U_Unidades": "0.000000",
+    "U_Medida": null,
+    "U_PrecoMin": "0.000000",
+    "U_Moeda": null,
+    "U_Lucro": "0.000000",
+    "U_Reducao1": "0.000000",
+    "U_Reducao2": "0.000000",
+    "U_ReduICMS": "0.000000",
+    "U_PrecoFix": "0.000000",
+    "U_FatorPrc": "0.000000",
+    "U_PercCrSN": "0.000000",
+    "U_AliqDest": "0.000000",
+    "U_IntPart": "0.000000",
+    "U_PDif": "0.000000",
+    "U_ICMSMod": null,
+    "U_ICMSTMod": null,
+    "U_ExcAmtL": "0.000000",
+    "U_ExcAmtF": "0.000000",
+    "U_ExcAmtS": "0.000000",
+    "U_OthAmtL": "0.000000",
+    "U_OthAmtF": "0.000000",
+    "U_OthAmtS": "0.000000",
+    "U_TotalBL": "69.900000",
+    "U_TotalBF": "0.000000",
+    "U_TotalBS": "69.900000",
+    "U_VDifL": "0.000000",
+    "U_VDifF": "0.000000",
+    "U_VDifS": "0.000000",
+    "U_QtdeBCL": "0.000000",
+    "U_QtdeBCF": "0.000000",
+    "U_QtdeBCS": "0.000000",
+    "U_ValCrSNL": "0.000000",
+    "U_ValCrSNF": "0.000000",
+    "U_ValCrSNS": "0.000000",
+    "U_ExcPCL": "0.000000",
+    "U_ExcPCF": "0.000000",
+    "U_ExcPCS": "0.000000",
+    "U_VICMSOpL": "0.000000",
+    "U_VICMSOpF": "0.000000",
+    "U_VICMSOpS": "0.000000",
+    "U_PDif51": "0.000000",
+    "U_vICMS51L": "0.000000",
+    "U_vICMS51F": "0.000000",
+    "U_vICMS51S": "0.000000",
+    "U_vICMSubL": "0.000000",
+    "U_vICMSubF": "0.000000",
+    "U_vICMSubS": "0.000000",
+    "U_modBCST": null,
+    "U_pICUFD": "0.000000",
+    "U_pICIn": "0.000000",
+    "U_pICInP": "0.000000",
+    "U_pBCUFD": "0.000000",
+    "U_pFCUFD": "0.000000",
+    "U_vBCUFDL": "0.000000",
+    "U_vBCUFDF": "0.000000",
+    "U_vBCUFDS": "0.000000",
+    "U_vICUFDL": "0.000000",
+    "U_vICUFDF": "0.000000",
+    "U_vICUFDS": "0.000000",
+    "U_vICUFRL": "0.000000",
+    "U_vICUFRF": "0.000000",
+    "U_vICUFRS": "0.000000",
+    "U_vFCUFDL": "0.000000",
+    "U_vFCUFDF": "0.000000",
+    "U_vFCUFDS": "0.000000",
+    "U_vBCFCPDL": "0.000000",
+    "U_vBCFCPDF": "0.000000",
+    "U_vBCFCPDS": "0.000000",
+    "U_TX_cclas": null
+   }
+  ]
+ },
+ {
+  "name": "tax1_linhas_por_codigo",
+  "ok": false,
+  "err": "invalid column name: ItemCode: line 1 col 81 (at pos 80)"
+ },
+ {
+  "name": "tax1_top_codigos",
+  "ok": false,
+  "err": "invalid column name: ItemCode: line 1 col 54 (at pos 53)"
+ },
+ {
+  "name": "tax1_sem_item",
+  "ok": false,
+  "err": "invalid column name: ItemCode: line 1 col 69 (at pos 68)"
+ },
+ {
+  "name": "tabelas_com_taxcode_e_rate",
+  "ok": false,
+  "err": "not a GROUP BY expression: The function LISTAGG is not supported aggregate function or 'TABLE_COLUMNS.COLUMN_NAME' must be in group by clause.: line 1 col 28 (at pos 27)"
+ },
+ {
+  "name": "inv_all_tables",
+  "ok": true,
+  "rows": [
+   {
+    "TABLE_NAME": "INV1"
+   },
+   {
+    "TABLE_NAME": "INV10"
+   },
+   {
+    "TABLE_NAME": "INV11"
+   },
+   {
+    "TABLE_NAME": "INV12"
+   },
+   {
+    "TABLE_NAME": "INV12_SALES_REVENUE_DELTA_TABLE"
+   },
+   {
+    "TABLE_NAME": "INV13"
+   },
+   {
+    "TABLE_NAME": "INV14"
+   },
+   {
+    "TABLE_NAME": "INV15"
+   },
+   {
+    "TABLE_NAME": "INV16"
+   },
+   {
+    "TABLE_NAME": "INV17"
+   },
+   {
+    "TABLE_NAME": "INV18"
+   },
+   {
+    "TABLE_NAME": "INV19"
+   },
+   {
+    "TABLE_NAME": "INV1_DELTA_TABLE"
+   },
+   {
+    "TABLE_NAME": "INV2"
+   },
+   {
+    "TABLE_NAME": "INV20"
+   },
+   {
+    "TABLE_NAME": "INV21"
+   },
+   {
+    "TABLE_NAME": "INV22"
+   },
+   {
+    "TABLE_NAME": "INV23"
+   },
+   {
+    "TABLE_NAME": "INV24"
+   },
+   {
+    "TABLE_NAME": "INV25"
+   },
+   {
+    "TABLE_NAME": "INV26"
+   },
+   {
+    "TABLE_NAME": "INV27"
+   },
+   {
+    "TABLE_NAME": "INV28"
+   },
+   {
+    "TABLE_NAME": "INV3"
+   },
+   {
+    "TABLE_NAME": "INV4"
+   },
+   {
+    "TABLE_NAME": "INV5"
+   },
+   {
+    "TABLE_NAME": "INV6"
+   },
+   {
+    "TABLE_NAME": "INV7"
+   },
+   {
+    "TABLE_NAME": "INV8"
+   },
+   {
+    "TABLE_NAME": "INV9"
+   },
+   {
+    "TABLE_NAME": "PCH1"
+   },
+   {
+    "TABLE_NAME": "PCH10"
+   },
+   {
+    "TABLE_NAME": "PCH11"
+   },
+   {
+    "TABLE_NAME": "PCH12"
+   },
+   {
+    "TABLE_NAME": "PCH13"
+   },
+   {
+    "TABLE_NAME": "PCH14"
+   },
+   {
+    "TABLE_NAME": "PCH15"
+   },
+   {
+    "TABLE_NAME": "PCH16"
+   },
+   {
+    "TABLE_NAME": "PCH17"
+   },
+   {
+    "TABLE_NAME": "PCH18"
+   }
+  ]
+ },
+ {
+  "name": "orin_total",
+  "ok": true,
+  "rows": [
+   {
+    "ORIN_2025_PLUS": 9349
+   }
+  ]
+ },
+ {
+  "name": "orin_base_tipo",
+  "ok": true,
+  "rows": [
+   {
+    "BASE_OBJTYPE": "13",
+    "ORIN": 4939,
+    "LINHAS": 5198
+   }
+  ]
+ },
+ {
+  "name": "orin_sem_base",
+  "ok": true,
+  "rows": [
+   {
+    "ORIN_SEM_BASE": 4410
+   }
+  ]
+ },
+ {
+  "name": "inv6_objtype_label",
+  "ok": true,
+  "rows": [
+   {
+    "T": "OINV",
+    "N": 701501
+   },
+   {
+    "T": "ORIN",
+    "N": 9349
+   },
+   {
+    "T": "ORDR",
+    "N": 71398
+   },
+   {
+    "T": "ODLN",
+    "N": 1
+   },
+   {
+    "T": "OSHP",
+    "N": 20
+   }
+  ]
+ },
+ {
+  "name": "pedidos_abertos",
+  "ok": true,
+  "rows": [
+   {
+    "ABERTOS": 43
+   }
+  ]
+ },
+ {
+  "name": "pedidos_abertos_com_data_futura",
+  "ok": false,
+  "err": "invalid column name: DocDeliveryDate: line 1 col 64 (at pos 63)"
+ },
+ {
+  "name": "entregas_abertas",
+  "ok": true,
+  "rows": [
+   {
+    "ENTREGAS_ABERTAS": 1
+   }
+  ]
+ },
+ {
+  "name": "cols_aliquotapadrao",
+  "ok": true,
+  "rows": [
+   {
+    "COLUMN_NAME": "Id",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "TipoAliquotaId",
+    "DATA_TYPE_NAME": "INTEGER"
+   },
+   {
+    "COLUMN_NAME": "VigenciaInicio",
+    "DATA_TYPE_NAME": "TIMESTAMP"
+   },
+   {
+    "COLUMN_NAME": "VigenciaFim",
+    "DATA_TYPE_NAME": "TIMESTAMP"
+   },
+   {
+    "COLUMN_NAME": "Ativo",
+    "DATA_TYPE_NAME": "TINYINT"
+   },
+   {
+    "COLUMN_NAME": "AliquotaCBS",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "AliquotaIBS",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "AliquotaIBSUF",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "AliquotaIBSMun",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "PercentualDiferimento",
+    "DATA_TYPE_NAME": "DECIMAL"
+   },
+   {
+    "COLUMN_NAME": "PercentualCredPresumido",
+    "DATA_TYPE_NAME": "DECIMAL"
+   }
+  ]
+ },
+ {
+  "name": "aliquotapadrao_amostra",
+  "ok": true,
+  "rows": [
+   {
+    "Id": 1,
+    "TipoAliquotaId": 1,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 2,
+    "TipoAliquotaId": 2,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 3,
+    "TipoAliquotaId": 3,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 4,
+    "TipoAliquotaId": 4,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   },
+   {
+    "Id": 5,
+    "TipoAliquotaId": 5,
+    "VigenciaInicio": "2025-11-01T00:00:00",
+    "VigenciaFim": "2026-12-31T00:00:00",
+    "Ativo": 1,
+    "AliquotaCBS": "0.900000",
+    "AliquotaIBS": "0.000000",
+    "AliquotaIBSUF": "0.100000",
+    "AliquotaIBSMun": "0.000000",
+    "PercentualDiferimento": "0.000000",
+    "PercentualCredPresumido": "0.000000"
+   }
+  ]
+ },
+ {
+  "name": "aliquotapadrao_vigencia",
+  "ok": false,
+  "err": "invalid column name: DataInicial: line 1 col 32 (at pos 31)"
+ },
+ {
+  "name": "oitm_taxcode_dist",
+  "ok": false,
+  "err": "invalid column name: TaxCode: line 1 col 42 (at pos 41)"
+ },
+ {
+  "name": "crd1_taxcode_dist",
+  "ok": true,
+  "rows": [
+   {
+    "ENDERECOS": 359084,
+    "CODIGOS_DISTINTOS": 1
+   }
+  ]
+ },
+ {
+  "name": "ostc_validfor",
+  "ok": true,
+  "rows": [
+   {
+    "ValidForAR": "Y",
+    "ValidForAP": "Y",
+    "N": 587
+   }
+  ]
+ },
+ {
+  "name": "cufd_ostc_flags",
+  "ok": true,
+  "rows": [
+   {
+    "TableID": "TAX1",
+    "FieldID": 0,
+    "AliasID": "Base",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 1,
+    "AliasID": "Isento",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 2,
+    "AliasID": "Outros",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 3,
+    "AliasID": "Minimo",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 4,
+    "AliasID": "Unidades",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 5,
+    "AliasID": "Medida",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 6,
+    "AliasID": "PrecoMin",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 7,
+    "AliasID": "Moeda",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 8,
+    "AliasID": "Lucro",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 9,
+    "AliasID": "Reducao1",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 10,
+    "AliasID": "Reducao2",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 11,
+    "AliasID": "ReduICMS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 12,
+    "AliasID": "PrecoFix",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 13,
+    "AliasID": "FatorPrc",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 14,
+    "AliasID": "PercCrSN",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 15,
+    "AliasID": "AliqDest",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 16,
+    "AliasID": "IntPart",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 17,
+    "AliasID": "PDif",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 18,
+    "AliasID": "ICMSMod",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 19,
+    "AliasID": "ICMSTMod",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 20,
+    "AliasID": "ExcAmtL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 21,
+    "AliasID": "ExcAmtF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 22,
+    "AliasID": "ExcAmtS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 23,
+    "AliasID": "OthAmtL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 24,
+    "AliasID": "OthAmtF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 25,
+    "AliasID": "OthAmtS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 26,
+    "AliasID": "TotalBL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 27,
+    "AliasID": "TotalBF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 28,
+    "AliasID": "TotalBS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 29,
+    "AliasID": "VDifL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 30,
+    "AliasID": "VDifF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 31,
+    "AliasID": "VDifS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 32,
+    "AliasID": "QtdeBCL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 33,
+    "AliasID": "QtdeBCF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 34,
+    "AliasID": "QtdeBCS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 35,
+    "AliasID": "ValCrSNL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 36,
+    "AliasID": "ValCrSNF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 37,
+    "AliasID": "ValCrSNS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 38,
+    "AliasID": "ExcPCL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 39,
+    "AliasID": "ExcPCF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 40,
+    "AliasID": "ExcPCS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 41,
+    "AliasID": "VICMSOpL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 42,
+    "AliasID": "VICMSOpF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 43,
+    "AliasID": "VICMSOpS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 44,
+    "AliasID": "PDif51",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 45,
+    "AliasID": "vICMS51L",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 46,
+    "AliasID": "vICMS51F",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 47,
+    "AliasID": "vICMS51S",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 48,
+    "AliasID": "vICMSubL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 49,
+    "AliasID": "vICMSubF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 50,
+    "AliasID": "vICMSubS",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 51,
+    "AliasID": "modBCST",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 52,
+    "AliasID": "pICUFD",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 53,
+    "AliasID": "pICIn",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 54,
+    "AliasID": "pICInP",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 55,
+    "AliasID": "pBCUFD",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 56,
+    "AliasID": "pFCUFD",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 57,
+    "AliasID": "vBCUFDL",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 58,
+    "AliasID": "vBCUFDF",
+    "Descr": null
+   },
+   {
+    "TableID": "TAX1",
+    "FieldID": 59,
+    "AliasID": "vBCUFDS",
+    "Descr": null
+   }
+  ]
+ }
+]
