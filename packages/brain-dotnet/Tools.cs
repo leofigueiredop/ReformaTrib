@@ -12,9 +12,11 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
     [Description("Lê código de imposto com composição completa: OSTC + família (OTFC/TFC1 com nomes de tipo) + alíquotas (OSTA). Use para consultar códigos existentes antes de criar novos.")]
     public async Task<string> ReadTaxCode(
         [Description("ID do tenant/cliente. Opcional — usa o primeiro conectado.")] string? tenantId = null,
-        [Description("Código específico (ex: \"5102002R\"). Se omitido, lista os primeiros 200.")] string? code = null,
+        [Description("Código específico (ex: \"5102002R\"). Se omitido, lista paginado (use limit/offset).")] string? code = null,
         [Description("Incluir composição da família (TFC1).")] bool includeFamily = true,
         [Description("Incluir alíquotas OSTA com vigência.")] bool includeRates = true,
+        [Description("Na listagem (sem code): códigos por página, 1-200 (default 100).")] int limit = 100,
+        [Description("Na listagem (sem code): deslocamento inicial (default 0).")] int offset = 0,
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
@@ -27,9 +29,11 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         {
             if (string.IsNullOrEmpty(code))
             {
-                var q = TaxCodes.ListTaxCodes(d, schema);
+                var lim = Math.Clamp(limit, 1, 200);
+                var off = Math.Max(0, offset);
+                var q = TaxCodes.ListTaxCodes(d, schema, lim, off);
                 var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
-                return Util.Json(rows);
+                return Util.Json(new { offset = off, limit = lim, count = rows.Count, items = rows });
             }
 
             var codeQ = TaxCodes.GetTaxCode(d, schema);

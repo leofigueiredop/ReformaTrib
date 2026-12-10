@@ -46,6 +46,8 @@ public class AgentWorker : BackgroundService
         var url = $"{_config.BrainUrl.TrimEnd('/')}/hubs/agents?token={Uri.EscapeDataString(_config.BrainToken)}";
         _conn = new HubConnectionBuilder()
             .WithUrl(url)
+            .WithKeepAliveInterval(TimeSpan.FromSeconds(15))
+            .WithServerTimeout(TimeSpan.FromSeconds(60))
             .AddJsonProtocol(o =>
             {
                 o.PayloadSerializerOptions.PropertyNameCaseInsensitive = true;

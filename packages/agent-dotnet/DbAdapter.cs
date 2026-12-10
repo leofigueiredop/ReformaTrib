@@ -10,6 +10,9 @@ public class DbAdapter
     private readonly ILogger<DbAdapter> _logger;
     private OdbcConnection? _hanaConn;
     private SqlConnection? _mssqlConn;
+    // Single reusable connection is not thread-safe; SignalR dispatches each RunQuery/RunMutate on
+    // its own thread-pool task, so serialize all DB access through one gate to avoid collisions.
+    private readonly SemaphoreSlim _gate = new(1, 1);
 
     public DbAdapter(Microsoft.Extensions.Options.IOptions<AgentConfig> config, ILogger<DbAdapter> logger)
     {
@@ -38,6 +41,9 @@ public class DbAdapter
 
     public async Task<List<Dictionary<string, object?>>> QueryAsync(string sql, List<object?>? parameters)
     {
+        await _gate.WaitAsync();
+        try
+        {
         if (_config.DbType == "hana")
             await EnsureHanaConnectionAsync();
         else
@@ -72,10 +78,15 @@ public class DbAdapter
             results.Add(row);
         }
         return results;
+        }
+        finally { _gate.Release(); }
     }
 
     public async Task<int> MutateAsync(string sql, List<object?>? parameters)
     {
+        await _gate.WaitAsync();
+        try
+        {
         if (_config.DbType == "hana")
             await EnsureHanaConnectionAsync();
         else
@@ -95,6 +106,8 @@ public class DbAdapter
             }
         }
         return await cmd.ExecuteNonQueryAsync();
+        }
+        finally { _gate.Release(); }
     }
 
     private static object ToDbValue(object? v)
@@ -121,7 +134,12 @@ public class DbAdapter
 
     public async Task CloseAsync()
     {
-        if (_hanaConn?.State == System.Data.ConnectionState.Open) await _hanaConn.CloseAsync();
-        if (_mssqlConn?.State == System.Data.ConnectionState.Open) await _mssqlConn.CloseAsync();
+        await _gate.WaitAsync();
+        try
+        {
+            if (_hanaConn?.State == System.Data.ConnectionState.Open) await _hanaConn.CloseAsync();
+            if (_mssqlConn?.State == System.Data.ConnectionState.Open) await _mssqlConn.CloseAsync();
+        }
+        finally { _gate.Release(); }
     }
 }

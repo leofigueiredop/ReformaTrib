@@ -10,7 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Default MaximumReceiveMessageSize is 32KB; a large RunQuery result (e.g. 200 tax codes
 // with family+rates) exceeds it and SignalR aborts the agent connection mid-call -> surfaces
 // as "Connection '...' disconnected." Raise the inbound cap so batch reads return instead.
-builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 33_554_432).AddJsonProtocol(opt =>
+// KeepAlive/ClientTimeout widened so a busy agent servicing a large payload isn't mistaken for dead.
+builder.Services.AddSignalR(o =>
+{
+    o.MaximumReceiveMessageSize = 33_554_432; // 32 MB
+    o.KeepAliveInterval = TimeSpan.FromSeconds(15);
+    o.ClientTimeoutInterval = TimeSpan.FromSeconds(90);
+}).AddJsonProtocol(opt =>
 {
     opt.PayloadSerializerOptions.PropertyNameCaseInsensitive = true;
     opt.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));

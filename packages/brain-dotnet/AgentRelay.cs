@@ -7,7 +7,9 @@ public sealed class AgentRelay
 {
     private readonly IHubContext<AgentHub> _hub;
     private readonly AgentRegistry _registry;
-    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+    // Must exceed the slowest legitimate batch read/mutate on the client link; the MCP request
+    // deadline (Adília side) is ~75s, so keep the agent-call budget just under it.
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(70);
 
     public AgentRelay(IHubContext<AgentHub> hub, AgentRegistry registry)
     {

@@ -10,13 +10,14 @@ public static class D
 
 public static class TaxCodes
 {
-    public static QuerySpec ListTaxCodes(DbDialect d, string? schema, int limit = 200)
+    public static QuerySpec ListTaxCodes(DbDialect d, string? schema, int limit = 100, int offset = 0)
     {
         var ostc = T(d, "OSTC", schema);
-        var top = d.Top(limit);
-        var lim = d.Name == "hana" ? $" LIMIT {limit}" : "";
+        var page = d.Name == "hana"
+            ? $" LIMIT {limit} OFFSET {offset}"
+            : $" OFFSET {offset} ROWS FETCH NEXT {limit} ROWS ONLY";
         return new QuerySpec(
-            $"SELECT {top}{C(d, "Code")}, {C(d, "Name")}, {C(d, "Rate")}, {C(d, "TfcId")}, {C(d, "ValidForAR")}, {C(d, "ValidForAP")} FROM {ostc} ORDER BY {C(d, "Code")}{lim}",
+            $"SELECT {C(d, "Code")}, {C(d, "Name")}, {C(d, "Rate")}, {C(d, "TfcId")}, {C(d, "ValidForAR")}, {C(d, "ValidForAP")} FROM {ostc} ORDER BY {C(d, "Code")}{page}",
             new List<object?>());
     }
 
