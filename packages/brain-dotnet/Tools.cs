@@ -170,7 +170,11 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                     return "Erro: familyLines deve ser JSON válido.";
                 }
 
-                var newTfcId = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() % 100000;
+                // OTFC.AbsId não tem sequence exposta; alocar max+1 na hora. O hack anterior
+                // (timestamp % 100000) podia colidir com uma família já existente na base.
+                var nextQ = Writes.NextId(d, schema, "OTFC", "AbsId");
+                var nextRows = await relay.QueryAsync(tenantId, nextQ.Sql, nextQ.Params, ct);
+                var newTfcId = nextRows.Count > 0 ? Util.AsNumber(nextRows[0], "NextId") ?? 1L : 1L;
                 var famQ = Writes.InsertTaxFamily(d, schema);
                 sqls.Add(famQ.Sql);
                 allParams.Add(new List<object?> { newTfcId, code });
@@ -251,10 +255,22 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
             catch { /* pre-read is best-effort (TS swallows) */ }
         }
 
+        // EfctTo é TIMESTAMP nullable — vazio tem que ser NULL, não string vazia (estourava no binding).
+        var efctToVal = string.IsNullOrEmpty(efctTo) ? null : (object?)efctTo;
+
+        // TCD3.AbsId é INTEGER NOT NULL sem auto: alocar max+1 antes de inserir.
+        long newAbsId = 0;
+        if (action == "INSERT")
+        {
+            var nextQ = Writes.NextId(d, schema, "TCD3", "AbsId");
+            var nextRows = await relay.QueryAsync(tenantId, nextQ.Sql, nextQ.Params, ct);
+            newAbsId = nextRows.Count > 0 ? Util.AsNumber(nextRows[0], "NextId") ?? 1L : 1L;
+        }
+
         var q = action == "INSERT" ? Writes.InsertDeterminationLine(d, schema) : Writes.UpdateDeterminationLine(d, schema);
         var sqlParams = action == "INSERT"
-            ? new List<object?> { tcd2Id, efctFrom, string.IsNullOrEmpty(efctTo) ? "" : efctTo, taxCode }
-            : new List<object?> { taxCode, efctFrom, string.IsNullOrEmpty(efctTo) ? "" : efctTo, tcd3Id };
+            ? new List<object?> { newAbsId, tcd2Id, efctFrom, efctToVal, taxCode }
+            : new List<object?> { taxCode, efctFrom, efctToVal, tcd3Id };
 
         if (confirm == "NO")
         {
@@ -315,16 +331,23 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
     }
 
     [McpServerTool(Name = "sapb1_write_default_rate", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Insere ou atualiza linha de AliquotaPadrao (virada 2027). confirm=\"NO\" para preview.")]
+    [Description("Insere ou atualiza linha de AliquotaPadrao. ATENÇÃO: é tabela GLOBAL do add-on — uma linha por tipo de alíquota × vigência, " +
+        "NÃO por código de imposto. As alíquotas vão em colunas separadas (cbs/ibs/ibsUf/ibsMun). confirm=\"NO\" para preview.")]
     public async Task<string> WriteDefaultRate(
         [Description("NO=preview, YES=executar.")] string confirm,
-        [Description("INSERT para nova linha, UPDATE para alterar.")] string action,
-        [Description("ID do tipo (1-5).")] long typeId,
-        [Description("Alíquota (ex: 0.9 para 0.9%).")] double rate,
-        [Description("Data início vigência (YYYY-MM-DD).")] string startDate,
-        [Description("Data fim vigência (YYYY-MM-DD).")] string endDate,
+        [Description("INSERT para nova linha, UPDATE para alterar (chave = id).")] string action,
+        [Description("Tipo de alíquota: 1 Fixa, 2 Padrão, 3 Sem Alíquota, 4 Uniforme Nacional, 5 Uniforme Setorial.")] long tipoAliquotaId,
+        [Description("Início de vigência (YYYY-MM-DD).")] string vigenciaInicio,
+        [Description("Fim de vigência (YYYY-MM-DD). Vazio = indeterminado.")] string vigenciaFim,
         [Description("ID do tenant/cliente.")] string? tenantId = null,
-        [Description("Código de imposto (obrigatório para INSERT).")] string? taxCode = null,
+        [Description("Id da linha (obrigatório para UPDATE; no INSERT é alocado como max+1).")] long? id = null,
+        [Description("1 = ativa, 0 = inativa.")] long ativo = 1,
+        [Description("AliquotaCBS (ex: 0.9 para 0,9%).")] double cbs = 0,
+        [Description("AliquotaIBS.")] double ibs = 0,
+        [Description("AliquotaIBSUF.")] double ibsUf = 0,
+        [Description("AliquotaIBSMun.")] double ibsMun = 0,
+        [Description("PercentualDiferimento.")] double diferimento = 0,
+        [Description("PercentualCredPresumido.")] double credPresumido = 0,
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
@@ -333,28 +356,41 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
 
-        if (action == "INSERT" && string.IsNullOrEmpty(taxCode)) return "Erro: taxCode obrigatório para INSERT.";
-
-        var q = action == "INSERT" ? DefaultRates.InsertDefaultRate(d, schema) : DefaultRates.UpdateDefaultRate(d, schema);
-        var sqlParams = action == "INSERT"
-            ? new List<object?> { typeId, taxCode, rate, startDate, endDate }
-            : new List<object?> { rate, startDate, endDate, typeId };
-
-        if (confirm == "NO")
-        {
-            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "NO", q.Sql, sqlParams);
-            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}\n\nPara executar, reenvie com confirm=\"YES\".";
-        }
+        if (action != "INSERT" && action != "UPDATE") return "Erro: action deve ser INSERT ou UPDATE.";
+        if (action == "UPDATE" && (id is null || id == 0)) return "Erro: id obrigatório para UPDATE — AliquotaPadrao é chaveada por Id (tipo de alíquota se repete entre vigências).";
 
         try
         {
+            long rowId = id ?? 0;
+            if (action == "INSERT")
+            {
+                var nextQ = Writes.NextId(d, schema, "AliquotaPadrao", "Id");
+                var nextRows = await relay.QueryAsync(tenantId, nextQ.Sql, nextQ.Params, ct);
+                rowId = nextRows.Count > 0 ? Util.AsNumber(nextRows[0], "NextId") ?? 1L : 1L;
+            }
+
+            var inicio = string.IsNullOrEmpty(vigenciaInicio) ? null : (object?)vigenciaInicio;
+            var fim = string.IsNullOrEmpty(vigenciaFim) ? null : (object?)vigenciaFim;
+            var values = new List<object?> { tipoAliquotaId, inicio, fim, ativo, cbs, ibs, ibsUf, ibsMun, diferimento, credPresumido };
+
+            var q = action == "INSERT" ? DefaultRates.InsertDefaultRate(d, schema) : DefaultRates.UpdateDefaultRate(d, schema);
+            var sqlParams = action == "INSERT"
+                ? new List<object?> { rowId }.Concat(values).ToList()
+                : new List<object?>(values) { rowId };
+
+            if (confirm == "NO")
+            {
+                Audit.Log(agent.TenantId, "sapb1_write_default_rate", "NO", q.Sql, sqlParams);
+                return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}\n\nPara executar, reenvie com confirm=\"YES\".";
+            }
+
             var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
-            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r });
-            return $"{action} AliquotaPadrao executado. rowsAffected: {r}";
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r, ["id"] = rowId });
+            return $"{action} AliquotaPadrao executado (Id {rowId}). rowsAffected: {r}";
         }
         catch (Exception ex)
         {
-            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, null, null, ex.Message);
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", null, null, null, ex.Message);
             return $"Erro: {ex.Message}";
         }
     }

@@ -32,8 +32,9 @@ public static class TaxCodes
     public static QuerySpec GetTaxCodeFamily(DbDialect d, string? schema)
     {
         var tfc1 = T(d, "TFC1", schema);
+        // TFC1 não tem AbsId (só OTFC tem); a FK da linha é TfcId.
         return new QuerySpec(
-            $"SELECT {C(d, "AbsId")}, {C(d, "DispOrder")}, {C(d, "TypeId")}, {C(d, "FmlId")} FROM {tfc1} WHERE {C(d, "AbsId")} = {d.Param(0)} ORDER BY {C(d, "DispOrder")}",
+            $"SELECT {C(d, "TfcId")}, {C(d, "DispOrder")}, {C(d, "TypeId")}, {C(d, "FmlId")} FROM {tfc1} WHERE {C(d, "TfcId")} = {d.Param(0)} ORDER BY {C(d, "DispOrder")}",
             new List<object?>());
     }
 

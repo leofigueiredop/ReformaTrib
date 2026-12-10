@@ -28,14 +28,15 @@ public static class Formulas
             new List<object?>());
     }
 
-    // Fidelity: joins f."AbsId" = OTFC."AbsId" and aliases f.AbsId AS TfcId (documented quirk — reproduced).
+    // TFC1 referencia a família por TfcId (OTFC.AbsId = f.TfcId). A versão antiga usava f."AbsId",
+    // coluna que não existe em TFC1 — o read estourava em vez de retornar uso de fórmula.
     public static QuerySpec GetFormulaUsage(DbDialect d, string? schema)
     {
         var tfc1 = T(d, "TFC1", schema);
         var otfc = T(d, "OTFC", schema);
         return new QuerySpec(
-            $"SELECT f.{C(d, "AbsId")} AS {C(d, "TfcId")}, o.{C(d, "Code")} AS {C(d, "FamilyCode")}, f.{C(d, "DispOrder")}, f.{C(d, "TypeId")}, f.{C(d, "FmlId")} " +
-            $"FROM {tfc1} f JOIN {otfc} o ON o.{C(d, "AbsId")} = f.{C(d, "AbsId")} WHERE f.{C(d, "FmlId")} = {d.Param(0)} ORDER BY o.{C(d, "Code")}, f.{C(d, "DispOrder")}",
+            $"SELECT f.{C(d, "TfcId")} AS {C(d, "TfcId")}, o.{C(d, "Code")} AS {C(d, "FamilyCode")}, f.{C(d, "DispOrder")}, f.{C(d, "TypeId")}, f.{C(d, "FmlId")} " +
+            $"FROM {tfc1} f JOIN {otfc} o ON o.{C(d, "AbsId")} = f.{C(d, "TfcId")} WHERE f.{C(d, "FmlId")} = {d.Param(0)} ORDER BY o.{C(d, "Code")}, f.{C(d, "DispOrder")}",
             new List<object?>());
     }
 }

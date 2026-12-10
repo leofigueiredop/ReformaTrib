@@ -15,10 +15,19 @@ public static class Writes
         return new SqlOp($"INSERT INTO {ostc} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", ps)})", 6);
     }
 
+    // PK das tabelas de objeto do add-on não tem identity/sequence (medido 2026-12-10 em 98ONETESTE:
+    // TFC1.TfcId, TCD3.AbsId e AliquotaPadrao.Id são INTEGER NOT NULL sem auto). Quem insere tem que atribuir.
+    public static QuerySpec NextId(DbDialect d, string? schema, string table, string idCol)
+    {
+        var t = T(d, table, schema);
+        return new QuerySpec($"SELECT COALESCE(MAX({C(d, idCol)}), 0) + 1 AS {C(d, "NextId")} FROM {t}", new List<object?>());
+    }
+
     public static SqlOp InsertTaxCodeFamily(DbDialect d, string? schema)
     {
         var tfc1 = T(d, "TFC1", schema);
-        var cols = new[] { "AbsId", "DispOrder", "TypeId", "FmlId" }.Select(c => C(d, c)).ToList();
+        // TFC1 liga à família pelo seu PRÓPRIO nome de coluna: TfcId (aponta para OTFC.AbsId). AbsId não existe aqui.
+        var cols = new[] { "TfcId", "DispOrder", "TypeId", "FmlId" }.Select(c => C(d, c)).ToList();
         var ps = Enumerable.Range(0, cols.Count).Select(i => d.Param(i));
         return new SqlOp($"INSERT INTO {tfc1} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", ps)})", 4);
     }
@@ -34,9 +43,10 @@ public static class Writes
     public static SqlOp InsertDeterminationLine(DbDialect d, string? schema)
     {
         var tcd3 = T(d, "TCD3", schema);
-        var cols = new[] { "Tcd2Id", "EfctFrom", "EfctTo", "TaxCode" }.Select(c => C(d, c)).ToList();
+        // TCD3.AbsId é NOT NULL sem auto; vem do NextId("TCD3","AbsId") resolvido pela tool.
+        var cols = new[] { "AbsId", "Tcd2Id", "EfctFrom", "EfctTo", "TaxCode" }.Select(c => C(d, c)).ToList();
         var ps = Enumerable.Range(0, cols.Count).Select(i => d.Param(i));
-        return new SqlOp($"INSERT INTO {tcd3} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", ps)})", 4);
+        return new SqlOp($"INSERT INTO {tcd3} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", ps)})", 5);
     }
 
     public static SqlOp UpdateDeterminationLine(DbDialect d, string? schema)
