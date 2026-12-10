@@ -18,13 +18,18 @@ public static class MutationGuard
         if (!upper.StartsWith("INSERT") && !upper.StartsWith("UPDATE"))
             return (false, "Operacao nao reconhecida: apenas INSERT/UPDATE permitidos");
 
+        // Capture the (possibly schema-qualified) target object and use its final segment as the
+        // table. Handles "SCHEMA"."TABLE", SCHEMA.TABLE, [dbo].[TABLE] and bare TABLE.
         var tableMatch = System.Text.RegularExpressions.Regex.Match(sql,
-            @"(?:INSERT\s+INTO|UPDATE)\s+\[?""?(\w+)""?\]?", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            @"(?:INSERT\s+INTO|UPDATE)\s+(?<obj>(?:\[?""?\w+""?\]?\.){0,1}\[?""?\w+""?\]?)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         if (!tableMatch.Success)
             return (false, "Nao foi possivel identificar a tabela");
 
-        var table = tableMatch.Groups[1].Value;
+        var obj = tableMatch.Groups["obj"].Value;
+        var last = obj.Substring(obj.LastIndexOf('.') + 1);
+        var table = last.Trim('"', '[', ']', ' ');
         if (!AllowedTables.Contains(table))
             return (false, $"Tabela '{table}' nao esta na whitelist");
 
