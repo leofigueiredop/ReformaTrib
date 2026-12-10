@@ -20,7 +20,7 @@ public class DbAdapter
     private async Task EnsureHanaConnectionAsync()
     {
         if (_hanaConn?.State == System.Data.ConnectionState.Open) return;
-        var cs = $"Driver={{HDBODBC}};Server={_config.HanaHost}:{_config.HanaPort};UID={_config.HanaUser};PWD={_config.HanaPassword};";
+        var cs = $"Driver={{HDBODBC}};ServerNode={_config.HanaHost}:{_config.HanaPort};UID={_config.HanaUser};PWD={_config.HanaPassword};";
         _hanaConn = new OdbcConnection(cs);
         await _hanaConn.OpenAsync();
         using var cmd = _hanaConn.CreateCommand();

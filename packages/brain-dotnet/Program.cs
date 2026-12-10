@@ -7,10 +7,13 @@ using Rnv.McpBrain;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSignalR().AddJsonProtocol(o =>
+// Default MaximumReceiveMessageSize is 32KB; a large RunQuery result (e.g. 200 tax codes
+// with family+rates) exceeds it and SignalR aborts the agent connection mid-call -> surfaces
+// as "Connection '...' disconnected." Raise the inbound cap so batch reads return instead.
+builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 33_554_432).AddJsonProtocol(opt =>
 {
-    o.PayloadSerializerOptions.PropertyNameCaseInsensitive = true;
-    o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+    opt.PayloadSerializerOptions.PropertyNameCaseInsensitive = true;
+    opt.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
 builder.Services.AddSingleton<AgentRegistry>();
 builder.Services.AddSingleton<AgentRelay>();
