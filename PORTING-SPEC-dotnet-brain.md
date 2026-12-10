@@ -4,18 +4,18 @@ Source of truth (all read in full, line-by-line):
 
 | File | Role |
 |---|---|
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/index.ts` | Bootstrap, MCP server identity, HTTP endpoints |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/config.ts` | Brain env config |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/hub.ts` | Socket.IO hub, agent registry, handshake auth |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/agent-pool.ts` | requestId correlation, timeout, response unwrap |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/audit.ts` | JSONL audit writer |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/tools/read.ts` | 2 MCP tools |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/tools/write.ts` | 3 MCP tools |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/src/tools/domain.ts` | 5 MCP tools |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/brain/package.json` | Dependencies |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/shared/src/protocol.ts` | Wire types |
-| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/packages/shared/src/sql/{index,dialect,tax-codes,determination,write,formulas,default-rates,cst-classification,schema}.ts` | SQL builders |
-| Cross-read (needed for §3/§6): `packages/agent/src/{index,handlers,config,mutation-guard}.ts`, `packages/agent/src/db/{types,hana,mssql}.ts`, `packages/agent-dotnet/{AgentWorker,MutationGuard,DbAdapter,AgentConfig}.cs` | Edge-agent contract |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/index.ts` | Bootstrap, MCP server identity, HTTP endpoints |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/config.ts` | Brain env config |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/hub.ts` | Socket.IO hub, agent registry, handshake auth |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/agent-pool.ts` | requestId correlation, timeout, response unwrap |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/audit.ts` | JSONL audit writer |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/tools/read.ts` | 2 MCP tools |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/tools/write.ts` | 3 MCP tools |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/src/tools/domain.ts` | 5 MCP tools |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/brain/package.json` | Dependencies |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/shared/src/protocol.ts` | Wire types |
+| `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/legacy/node/shared/src/sql/{index,dialect,tax-codes,determination,write,formulas,default-rates,cst-classification,schema}.ts` | SQL builders |
+| Cross-read (needed for §3/§6): `legacy/node/agent/src/{index,handlers,config,mutation-guard}.ts`, `legacy/node/agent/src/db/{types,hana,mssql}.ts`, `packages/agent-dotnet/{AgentWorker,MutationGuard,DbAdapter,AgentConfig}.cs` | Edge-agent contract |
 
 There are exactly **10 MCP tools** (verified: `registerTool` appears only in `read.ts`, `write.ts`, `domain.ts`). No MCP resources, no prompts, no `outputSchema`, no `structuredContent`.
 
@@ -23,7 +23,7 @@ There are exactly **10 MCP tools** (verified: `registerTool` appears only in `re
 
 ## 0. Process model, bootstrap order, and HTTP surface
 
-`packages/brain/src/index.ts` (`main()`):
+`legacy/node/brain/src/index.ts` (`main()`):
 
 1. `readConfig()` — throws if a required env var is missing (see §4).
 2. `new McpServer({ name: 'rnv-mcp-sapb1', version: '1.0.0' })` — **one shared instance for the process lifetime**.
@@ -342,9 +342,9 @@ Success: `` `${action} AliquotaPadrao executado. rowsAffected: ${r?.rowsAffected
 
 ---
 
-## 2. SQL GENERATION (`packages/shared/src/sql`)
+## 2. SQL GENERATION (`legacy/node/shared/src/sql`)
 
-> **Verification note:** every template below was machine-verified by executing the builders from `packages/shared/dist/sql/index.js` for both `hanaDialect` and `mssqlDialect` (with `schema = "S"` and with `schema` undefined). The strings are byte-exact, including the multi-line indentation in the determination tree queries and the trailing space inside `TOP n `. The `limit` argument of `listTaxCodes` is not exposed by any tool — always 200 in practice (`LIMIT 50` / `TOP 50 ` only appear if the builder is called directly).
+> **Verification note:** every template below was machine-verified by executing the builders from `legacy/node/shared/dist/sql/index.js` for both `hanaDialect` and `mssqlDialect` (with `schema = "S"` and with `schema` undefined). The strings are byte-exact, including the multi-line indentation in the determination tree queries and the trailing space inside `TOP n `. The `limit` argument of `listTaxCodes` is not exposed by any tool — always 200 in practice (`LIMIT 50` / `TOP 50 ` only appear if the builder is called directly).
 
 ### 2.0 Dialect abstraction — `dialect.ts`
 
@@ -741,11 +741,11 @@ There is **no retry, no idempotency key persistence, no per-request cancellation
 | HANA connect timeout | 8 000 ms → `HANA: timeout na conexão` |
 | HANA query/mutate timeout | 75 000 ms → `HANA: timeout na query` / `HANA: timeout na mutação` |
 | MSSQL | `connectionTimeout: 8000`, `requestTimeout: 75000`, `encrypt: false`, `trustServerCertificate: true` |
-| Docker healthcheck | `interval 30s, timeout 10s, start-period 5s, retries 3`, probes `GET /api/status`, `EXPOSE 3010`, `CMD node packages/brain/dist/index.js` |
+| Docker healthcheck | `interval 30s, timeout 10s, start-period 5s, retries 3`, probes `GET /api/status`, `EXPOSE 3010`, `CMD node legacy/node/brain/dist/index.js` |
 
 **Brain 30 s < agent 75 s DB timeout**: a slow query/mutation is reported to the MCP client as `Timeout: …` while the agent may still complete it server-side. For `MUTATE` this means a write can succeed after the tool reports failure. Any port that shortens/lengthens either number changes observable behavior.
 
-### 3.6 Agent-side handler validation (`packages/agent/src/handlers.ts`)
+### 3.6 Agent-side handler validation (`legacy/node/agent/src/handlers.ts`)
 
 Guards that decide whether the brain ever gets a reply — mirror these or the .NET agent contract drifts:
 * `QUERY`/`MUTATE`: drop silently (no reply) unless `typeof data.requestId === 'string' && typeof data.sql === 'string'`.
@@ -762,7 +762,7 @@ Guards that decide whether the brain ever gets a reply — mirror these or the .
 
 ### 4.1 Brain env variables (`brain/src/config.ts`)
 
-Loader: `dotenv.config({ path: resolve(dirname(import.meta.url), '../../.env') })` — i.e. `packages/.env` for both `src` (tsx) and `dist` layouts (`packages/brain/{src,dist}` → `../../` = `packages/`).
+Loader: `dotenv.config({ path: resolve(dirname(import.meta.url), '../../.env') })` — i.e. `packages/.env` for both `src` (tsx) and `dist` layouts (`legacy/node/brain/{src,dist}` → `../../` = `packages/`).
 
 | var | config field | type | default | purpose |
 |---|---|---|---|---|
@@ -785,7 +785,7 @@ Helpers: `env(key, fallback?)` returns the value if `!== undefined && !== ''`, e
 | `HANA_DATABASE` | `undefined` | no | → `dbName` in `hdb.createClient` only when non-empty |
 | `MSSQL_SERVER` / `MSSQL_PORT` / `MSSQL_USER` / `MSSQL_PASSWORD` / `MSSQL_DATABASE` | `—` / `1433` / required / required / required | yes except port | Only read when `DB_TYPE=mssql` |
 
-Example files: `.env.example` (`HTTP_PORT`, `BRAIN_TOKEN`, `MCP_PATH`), `agent.env.example` (agent block, incl. `HANA_SCHEMA=02CDPRODUTOR`), `packages/.env` (dev, `SOCKET_PORT=3010`, `BRAIN_TOKEN=test-token-123`, `HANA_SCHEMA=98ONETESTE`). `packages/agent-dotnet/appsettings.json` binds section `Agent` → `AgentConfig` (`BrainUrl, BrainToken, TenantId, DbType, HanaHost, HanaPort=30013, HanaUser, HanaPassword, HanaSchema`) and **contains live credentials + a token — do not copy it into the new brain's config; move to secrets.**
+Example files: `.env.example` (`HTTP_PORT`, `BRAIN_TOKEN`, `MCP_PATH`), `legacy/node/agent.env.example` (agent block, incl. `HANA_SCHEMA=02CDPRODUTOR`), `packages/.env` (dev, `SOCKET_PORT=3010`, `BRAIN_TOKEN=test-token-123`, `HANA_SCHEMA=98ONETESTE`). `packages/agent-dotnet/appsettings.json` binds section `Agent` → `AgentConfig` (`BrainUrl, BrainToken, TenantId, DbType, HanaHost, HanaPort=30013, HanaUser, HanaPassword, HanaSchema`) and **contains live credentials + a token — do not copy it into the new brain's config; move to secrets.**
 
 ### 4.3 How `BRAIN_TOKEN` actually authenticates
 
@@ -798,7 +798,7 @@ Example files: `.env.example` (`HTTP_PORT`, `BRAIN_TOKEN`, `MCP_PATH`), `agent.e
 ## 5. AUDIT (`brain/src/audit.ts`)
 
 * **Where:** a single append-only **JSON Lines file**, computed relative to the module directory:
-  `LOG_PATH = resolve(__dirname, '../../../audit-log.jsonl')` → for `packages/brain/{src,dist}` this resolves to the **monorepo root** `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/audit-log.jsonl`. Not stdout, not the database, not configurable by env var. Written with `appendFileSync(LOG_PATH, line, 'utf8')` — **synchronous/blocking**, `line = JSON.stringify(entry) + '\n'`, no rotation, no directory creation (fails if the parent path is invalid), and the directory must be writable by the service account. No `audit-log.jsonl` exists in the repo yet.
+  `LOG_PATH = resolve(__dirname, '../../../audit-log.jsonl')` → for `legacy/node/brain/{src,dist}` this resolves to the **monorepo root** `/Users/leofigueiredo/RNVSolucoes/ReformaTrib/audit-log.jsonl`. Not stdout, not the database, not configurable by env var. Written with `appendFileSync(LOG_PATH, line, 'utf8')` — **synchronous/blocking**, `line = JSON.stringify(entry) + '\n'`, no rotation, no directory creation (fails if the parent path is invalid), and the directory must be writable by the service account. No `audit-log.jsonl` exists in the repo yet.
 * **Record shape** (`AuditEntry`):
   ```ts
   { timestamp: string;   // ALWAYS overwritten: { ...entry, timestamp: new Date().toISOString() }
@@ -828,7 +828,7 @@ Example files: `.env.example` (`HTTP_PORT`, `BRAIN_TOKEN`, `MCP_PATH`), `agent.e
 
 ### 6.1 Mutation whitelist (enforced on the **agent**, not in the brain)
 
-`packages/agent/src/mutation-guard.ts`:
+`legacy/node/agent/src/mutation-guard.ts`:
 ```ts
 const ALLOWED_OPS    = /^\s*(INSERT\s+INTO|UPDATE)\s/i;
 const FORBIDDEN_OPS  = /\b(DROP|DELETE|TRUNCATE|ALTER|GRANT|REVOKE|EXEC|EXECUTE|CALL|MERGE|UPSERT)\b/i;

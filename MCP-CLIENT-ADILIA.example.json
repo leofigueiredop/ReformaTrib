@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "rnv-sapb1": {
+      "type": "http",
+      "url": "http://hqdrc49m9ee85psebn5wpdjw.212.28.181.231.sslip.io/mcp",
+      "headers": {
+        "Authorization": "Bearer PASTE_MCP_TOKEN"
+      }
+    }
+  }
+}

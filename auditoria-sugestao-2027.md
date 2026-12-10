@@ -2,7 +2,7 @@
 
 Objeto auditado: `relatorio-editar-vs-criar.html` (executive summary, l.84-87).
 Método: releitura da base de **produção** `02CDPRODUTOR` (HANA, somente leitura, 2026-12-07) + documentação SAP B1 + LC 214/2025, EC 132/2023, Ajustes CGIBS/RFB + transcrição da reunião de 2026-12-07.
-Scripts/evidência: `audit-premissas.js`→`.json`, `audit-premissas2`, `audit-premissas3`, `audit-premissas4`, `audit-premissas5`→`audit5.json` (mesmo diretório).
+Scripts/evidência: `audit-premissas.js`→`.json`, `audit-premissas2`, `audit-premissas3`, `audit-premissas4`, `audit-premissas5`→`audit5.json` — movidos para `legacy/auditoria/` (mesmo diretório entre si).
 
 ## Veredito
 
