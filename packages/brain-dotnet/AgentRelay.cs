@@ -19,14 +19,19 @@ public sealed class AgentRelay
 
     private ISingleClientProxy Target(string? tenantId)
     {
+        var pinned = TenantContext.Current;
+        if (!string.IsNullOrEmpty(pinned) && !string.IsNullOrEmpty(tenantId)
+            && !string.Equals(pinned, tenantId, StringComparison.OrdinalIgnoreCase))
+            throw new McpBrainException($"Esta rota esta fixada no tenant \"{pinned}\"; o argumento tenantId=\"{tenantId}\" foi recusado.");
+
         var agent = _registry.Resolve(tenantId)
             ?? throw new McpBrainException($"Nenhum agent conectado{(string.IsNullOrEmpty(tenantId) ? "" : $" para tenant \"{tenantId}\"")}");
         return _hub.Clients.Client(agent.ConnectionId);
     }
 
-    public async Task<IReadOnlyList<Dictionary<string, object?>>> QueryAsync(string? tenantId, string sql, IReadOnlyList<object?>? ps, CancellationToken ct)
+    public async Task<IReadOnlyList<Dictionary<string, object?>>> QueryAsync(string? tenantId, string sql, IReadOnlyList<object?>? ps, CancellationToken ct, int? maxRows = null)
     {
-        var res = await Invoke<QueryResult>(tenantId, "RunQuery", new QueryRequest(sql, ps), ct);
+        var res = await Invoke<QueryResult>(tenantId, "RunQuery", new QueryRequest(sql, ps, maxRows), ct);
         if (!string.IsNullOrEmpty(res.Error)) throw new McpBrainException(res.Error);
         return res.Rows ?? Array.Empty<Dictionary<string, object?>>();
     }

@@ -39,7 +39,7 @@ public class DbAdapter
         await _mssqlConn.OpenAsync();
     }
 
-    public async Task<List<Dictionary<string, object?>>> QueryAsync(string sql, List<object?>? parameters)
+    public async Task<List<Dictionary<string, object?>>> QueryAsync(string sql, List<object?>? parameters, int? maxRows = null)
     {
         await _gate.WaitAsync();
         try
@@ -76,6 +76,9 @@ public class DbAdapter
                 row[reader.GetName(i)] = val;
             }
             results.Add(row);
+            // Cap the rows leaving this process: an unbounded read over a large table blows the
+            // brain's 32MB SignalR inbound limit and drops the agent connection.
+            if (maxRows is > 0 && results.Count >= maxRows.Value) break;
         }
         return results;
         }

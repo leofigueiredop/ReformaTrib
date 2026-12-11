@@ -29,9 +29,15 @@ public sealed class AgentRegistry
                 _byTenant[kv.Key] = kv.Value with { LastHeartbeat = DateTimeOffset.UtcNow };
     }
 
-    // Mirrors the Node hub: exact tenant match, else fall back to the first connected agent.
+    // Pinned route (/mcp/<tenant>) wins and never falls back: a token issued for one client must
+    // not be able to resolve another client's agent. Without a pin, mirrors the Node hub: exact
+    // tenant match, else the first connected agent.
     public AgentInfo? Resolve(string? tenantId)
     {
+        var pinned = TenantContext.Current;
+        if (!string.IsNullOrEmpty(pinned))
+            return _byTenant.TryGetValue(pinned, out var byPin) ? byPin : null;
+
         if (!string.IsNullOrEmpty(tenantId) && _byTenant.TryGetValue(tenantId, out var exact))
             return exact;
         foreach (var v in _byTenant.Values) return v;

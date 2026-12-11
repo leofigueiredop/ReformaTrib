@@ -30,7 +30,8 @@ builder.Services.AddMcpServer(o => o.ServerInstructions =
     .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<ReadTools>()
     .WithTools<WriteTools>()
-    .WithTools<DomainTools>();
+    .WithTools<DomainTools>()
+    .WithTools<GeneralTools>();
 
 var app = builder.Build();
 
@@ -41,30 +42,70 @@ var token = app.Configuration["BRAIN_TOKEN"] ?? "dev-token-change-me";
 var mcpToken = app.Configuration["MCP_TOKEN"];
 if (string.IsNullOrEmpty(mcpToken)) mcpToken = token;
 var requireAuth = string.Equals(app.Configuration["MCP_REQUIRE_AUTH"], "true", StringComparison.OrdinalIgnoreCase);
+
+// One endpoint per tenant: MCP_TENANT_ROUTES="casa-do-produtor=/mcp/casa-do-produtor,ferticarga=/mcp/ferticarga"
+// with MCP_TOKENS="casa-do-produtor=<token>,ferticarga=<token>". A tenant route authenticates with its
+// own token and pins the tenant for every tool call, so one leaked token cannot reach another client.
+// The bare MCP_PATH stays open (global MCP_TOKEN) for clients that have not moved to a tenant route yet.
+var pathToTenant = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+foreach (var (tenant, route) in TenantRoutes.Parse(app.Configuration["MCP_TENANT_ROUTES"]))
+{
+    if (pathToTenant.TryGetValue(route, out var owner) && !string.Equals(owner, tenant, StringComparison.OrdinalIgnoreCase))
+        app.Logger.LogWarning("MCP_TENANT_ROUTES: rota {Route} já atribuída a {Owner}; ignorando {Tenant}", route, owner, tenant);
+    else
+        pathToTenant[route] = tenant;
+}
+var tenantTokens = TenantRoutes.ParseTokens(app.Configuration["MCP_TOKENS"]);
 var started = Process.GetCurrentProcess().StartTime.ToUniversalTime();
 
 app.Use(async (ctx, next) =>
 {
-    if (requireAuth && ctx.Request.Path.StartsWithSegments(mcpPath))
+    var path = ctx.Request.Path;
+
+    string? pinned = null;
+    foreach (var (route, tenant) in pathToTenant)
     {
+        if (!path.StartsWithSegments(route, StringComparison.OrdinalIgnoreCase)) continue;
+        pinned = tenant;
+        break;
+    }
+
+    if (pinned is null && !path.StartsWithSegments(mcpPath, StringComparison.OrdinalIgnoreCase))
+    {
+        await next();
+        return;
+    }
+
+    if (requireAuth)
+    {
+        var expected = pinned is not null && tenantTokens.TryGetValue(pinned, out var own) ? own : mcpToken;
         var auth = ctx.Request.Headers["Authorization"].ToString();
         var key = ctx.Request.Headers["x-api-key"].ToString();
-        if (auth != $"Bearer {mcpToken}" && key != mcpToken)
+        if (auth != $"Bearer {expected}" && key != expected)
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
             await ctx.Response.WriteAsync("unauthorized");
             return;
         }
     }
-    await next();
+
+    if (pinned is null)
+    {
+        await next();
+        return;
+    }
+
+    using (TenantContext.Begin(pinned)) await next();
 });
 
 app.MapMcp(mcpPath);
+foreach (var route in pathToTenant.Keys) app.MapMcp(route);
 app.MapHub<AgentHub>("/hubs/agents");
 
 app.MapGet("/api/status", (AgentRegistry reg) => Results.Json(new
 {
     status = "ok",
+    mcpRoutes = pathToTenant.Select(kv => new { path = kv.Key, tenantId = kv.Value }).ToList(),
     agents = reg.List().Select(a => new
     {
         tenantId = a.TenantId,

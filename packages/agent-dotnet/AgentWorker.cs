@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Options;
+using System.Net.Security;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -12,12 +13,35 @@ public class AgentWorker : BackgroundService
     private readonly DbAdapter _db;
     private readonly ILogger<AgentWorker> _logger;
     private HubConnection? _conn;
+    private readonly HttpClient _http;
+    private readonly HashSet<string> _slAllowedHosts;
+    private readonly string _slBaseUrl;
+    private readonly string _slBaseAuthority;
+    private string? _slCookie;
 
     public AgentWorker(IOptions<AgentConfig> config, DbAdapter db, ILogger<AgentWorker> logger)
     {
         _config = config.Value;
         _db = db;
         _logger = logger;
+
+        _slBaseUrl = (_config.SlBaseUrl ?? "").Trim().TrimEnd('/');
+        _slBaseAuthority = Uri.TryCreate(_slBaseUrl, UriKind.Absolute, out var u) ? u.Authority : "";
+        _slAllowedHosts = new HashSet<string>(
+            (_config.SlAllowedHosts ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            StringComparer.OrdinalIgnoreCase);
+
+        _http = new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            // Service Layer interno costuma usar certificado self-signed; liga por tenant, não por padrão.
+            SslOptions = _config.SlIgnoreCertValidation
+                ? new SslClientAuthenticationOptions
+                {
+                    RemoteCertificateValidationCallback = static (_, _, _, _) => true,
+                }
+                : null,
+        });
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -62,7 +86,9 @@ public class AgentWorker : BackgroundService
         {
             try
             {
-                var rows = await _db.QueryAsync(req.Sql, req.Params);
+                var guard = QueryGuard.Validate(req.Sql);
+                if (!guard.Ok) return new QueryResult(null, $"QueryGuard: {guard.Reason}");
+                var rows = await _db.QueryAsync(req.Sql, req.Params, req.MaxRows);
                 return new QueryResult(rows, null);
             }
             catch (Exception ex) { _logger.LogError(ex, "RunQuery falhou"); return new QueryResult(null, ex.Message); }
@@ -119,22 +145,109 @@ public class AgentWorker : BackgroundService
         }
     }
 
-    private static readonly HttpClient Http = new(new SocketsHttpHandler { AllowAutoRedirect = false });
+    // O host de SlBaseUrl é sempre permitido; URL absoluta só passa se estiver na allowlist.
+    private bool SlHostAllowed(string authority) =>
+        string.Equals(authority, _slBaseAuthority, StringComparison.OrdinalIgnoreCase)
+        || _slAllowedHosts.Contains(authority);
+
+    private (string? Url, string? Error) ResolveSlUrl(string? requested)
+    {
+        if (_slBaseUrl.Length == 0)
+            return (null, "Service Layer desligado neste agent (Agent:SlBaseUrl vazio no appsettings).");
+
+        if (string.IsNullOrWhiteSpace(requested)) return (_slBaseUrl + "/", null);
+
+        if (Uri.TryCreate(requested, UriKind.Absolute, out var abs))
+        {
+            if (!SlHostAllowed(abs.Authority))
+                return (null, $"Host bloqueado pelo agent: {abs.Authority}. Permitidos: {string.Join(", ", new[] { _slBaseAuthority }.Concat(_slAllowedHosts))}");
+            return (abs.ToString(), null);
+        }
+
+        return (_slBaseUrl + "/" + requested.TrimStart('/'), null);
+    }
 
     private async Task<SlRelayResult> RelayAsync(SlRelayRequest req)
     {
-        using var msg = new HttpRequestMessage(new HttpMethod(string.IsNullOrWhiteSpace(req.Method) ? "GET" : req.Method), req.Url);
-        if (req.Headers != null)
-            foreach (var h in req.Headers)
+        var (url, urlError) = ResolveSlUrl(req.Url);
+        if (url is null || urlError != null) return new SlRelayResult(null, urlError ?? "URL do Service Layer inválida.");
+
+        var method = string.IsNullOrWhiteSpace(req.Method) ? "GET" : req.Method.Trim();
+        // O cookie de sessão só acompanha chamadas à base configurada: um host allowlisted
+        // diferente não recebe a credencial do tenant.
+        var isBase = url.StartsWith(_slBaseUrl, StringComparison.OrdinalIgnoreCase);
+        var credenciado = isBase && !string.IsNullOrWhiteSpace(_config.SlUserName);
+
+        string? cookie = null;
+        if (credenciado)
+        {
+            cookie = _slCookie ?? await LoginAsync();
+            if (cookie == null)
+                return new SlRelayResult(null, "Service Layer: login falhou. Confira Agent:SlCompanyDb / SlUserName / SlPassword no appsettings do agent.");
+        }
+
+        var (status, text) = await SendAsync(url, method, req.Headers, req.Body, cookie);
+
+        // Sessão expirada no meio da operação: renova uma única vez e repete.
+        if (status == 401 && cookie != null)
+        {
+            _slCookie = null;
+            cookie = await LoginAsync();
+            if (cookie != null) (status, text) = await SendAsync(url, method, req.Headers, req.Body, cookie);
+        }
+
+        return new SlRelayResult(new RelayStatus(status, Cap(text), new List<string>()), null);
+    }
+
+    private async Task<string?> LoginAsync()
+    {
+        var payload = JsonSerializer.Serialize(new
+        {
+            CompanyDB = _config.SlCompanyDb,
+            UserName = _config.SlUserName,
+            Password = _config.SlPassword,
+        });
+
+        using var resp = await _http.PostAsync(_slBaseUrl + "/Login", new StringContent(payload, Encoding.UTF8, "application/json"));
+        if (!resp.IsSuccessStatusCode)
+        {
+            // O corpo do erro não é logado nem devolvido: pode ecoar a requisição com a senha.
+            _logger.LogWarning("Service Layer Login HTTP {Status} em {Base}", (int)resp.StatusCode, _slBaseUrl);
+            return null;
+        }
+
+        _slCookie = resp.Headers.TryGetValues("Set-Cookie", out var sc)
+            ? sc.FirstOrDefault(c => c.StartsWith("B1SESSION=", StringComparison.OrdinalIgnoreCase))
+            : null;
+        return _slCookie;
+    }
+
+    private async Task<(int Status, string? Text)> SendAsync(string url, string method, Dictionary<string, string>? headers, string? body, string? cookie)
+    {
+        using var msg = new HttpRequestMessage(new HttpMethod(method), url);
+        if (headers != null)
+            foreach (var h in headers)
+            {
+                // Cookie vem da sessão do agent, nunca do brain.
+                if (string.Equals(h.Key, "Cookie", StringComparison.OrdinalIgnoreCase)) continue;
                 if (!msg.Headers.TryAddWithoutValidation(h.Key, h.Value))
                     msg.Content ??= new StringContent("");
-        if (!string.IsNullOrEmpty(req.Body))
-            msg.Content = new StringContent(req.Body, Encoding.UTF8, "application/json");
+            }
+        if (!string.IsNullOrEmpty(body))
+            msg.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        if (!string.IsNullOrEmpty(cookie))
+            msg.Headers.TryAddWithoutValidation("Cookie", cookie);
 
-        using var resp = await Http.SendAsync(msg, HttpCompletionOption.ResponseContentRead);
+        using var resp = await _http.SendAsync(msg, HttpCompletionOption.ResponseContentRead);
         var text = await resp.Content.ReadAsStringAsync();
-        var cookies = resp.Headers.TryGetValues("Set-Cookie", out var sc) ? sc.ToList() : new List<string>();
-        return new SlRelayResult(new RelayStatus((int)resp.StatusCode, text, cookies), null);
+        return ((int)resp.StatusCode, text);
+    }
+
+    private string? Cap(string? text)
+    {
+        var cap = _config.SlMaxResponseChars;
+        if (text is null || cap <= 0 || text.Length <= cap) return text;
+        return text[..cap] + $"\n…[resposta truncada pelo agent em {cap} chars]";
     }
 
     public override async Task StopAsync(CancellationToken ct)

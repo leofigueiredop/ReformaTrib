@@ -1,6 +1,6 @@
 namespace Rnv.McpAgent;
 
-public sealed record QueryRequest(string Sql, List<object?>? Params = null);
+public sealed record QueryRequest(string Sql, List<object?>? Params = null, int? MaxRows = null);
 public sealed record MutateRequest(string Sql, List<object?>? Params = null);
 public sealed record SlRelayRequest(string Url, string Method, Dictionary<string, string>? Headers, string? Body);
 
