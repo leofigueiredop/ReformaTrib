@@ -40,9 +40,10 @@ public sealed class AgentHub : Hub
             registration.DbType,
             registration.Schema,
             string.IsNullOrWhiteSpace(registration.AgentVersion) ? "unknown" : registration.AgentVersion,
-            now, now));
-        _logger.LogInformation("[Hub] Agent registrado: tenant={Tenant} db={Db} schema={Schema}",
-            registration.TenantId, registration.DbType, registration.Schema ?? "-");
+            now, now, registration.Capabilities ?? Array.Empty<string>()));
+        _logger.LogInformation("[Hub] Agent registrado: tenant={Tenant} db={Db} schema={Schema} caps={Caps}",
+            registration.TenantId, registration.DbType, registration.Schema ?? "-",
+            string.Join(",", registration.Capabilities ?? Array.Empty<string>()));
     }
 
     public void Heartbeat() => _registry.TouchHeartbeatByConnection(Context.ConnectionId);

@@ -43,6 +43,22 @@ public sealed class AgentRelay
         return res.RowsAffected ?? 0;
     }
 
+    // Lote atômico: o agent executa as N statements numa transação só. O texto do erro carrega se
+    // alguma coisa ficou gravada — "desfeito por completo" vs "nenhuma foi executada" — porque é
+    // isso que o consultor precisa saber antes de pensar em limpeza manual.
+    public async Task<(int[] Rows, bool RolledBack)> MutateBatchAsync(string? tenantId,
+        IReadOnlyList<(string Sql, IReadOnlyList<object?> Ps)> statements, CancellationToken ct)
+    {
+        var req = new MutateBatchRequest(
+            statements.Select(s => new MutateStatement(s.Sql, s.Ps)).ToList());
+        var res = await Invoke<MutateBatchResult>(tenantId, "RunMutateBatch", req, ct);
+        if (!string.IsNullOrEmpty(res.Error))
+            throw new McpBrainException(res.RolledBack
+                ? $"{res.Error} — o lote foi desfeito por completo: nenhuma das {statements.Count} statements ficou gravada."
+                : $"{res.Error} — nenhuma das {statements.Count} statements foi executada.");
+        return (res.RowsAffected?.ToArray() ?? Array.Empty<int>(), res.RolledBack);
+    }
+
     public async Task<SlRelayResult> RelayAsync(string? tenantId, SlRelayRequest req, CancellationToken ct)
     {
         var res = await Invoke<SlRelayResult>(tenantId, "RunSlRelay", req, ct);

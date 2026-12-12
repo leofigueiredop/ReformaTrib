@@ -116,6 +116,29 @@ public class AgentWorker : BackgroundService
             catch (Exception ex) { LogRedacted(ex, "RunMutate falhou"); return new MutateResult(null, ex.Message); }
         });
 
+        // Lote atômico: TODAS as statements passam pelo MutationGuard antes de qualquer transação
+        // ser aberta — uma statement proibida no meio do lote não pode chegar ao banco nem deixar
+        // transação pendurada na conexão reutilizada.
+        _conn.On<MutateBatchRequest, MutateBatchResult>("RunMutateBatch", async req =>
+        {
+            var stmts = req.Statements as IReadOnlyList<MutateStatement> ?? Array.Empty<MutateStatement>();
+            if (stmts.Count == 0) return new MutateBatchResult(null, "MutationGuard: lote vazio", false);
+            for (var i = 0; i < stmts.Count; i++)
+            {
+                var guard = MutationGuard.Validate(stmts[i].Sql);
+                if (!guard.Ok)
+                    return new MutateBatchResult(null,
+                        $"MutationGuard: statement {i + 1} de {stmts.Count} recusada antes de abrir a transação — {guard.Reason}", false);
+            }
+            try
+            {
+                var (rows, rolledBack, error) = await _db.MutateBatchAsync(
+                    stmts.Select(s => (s.Sql, s.Params)).ToList());
+                return new MutateBatchResult(rows, error, rolledBack);
+            }
+            catch (Exception ex) { LogRedacted(ex, "RunMutateBatch falhou"); return new MutateBatchResult(null, ex.Message, false); }
+        });
+
         _conn.On<SlRelayRequest, SlRelayResult>("RunSlRelay", async req =>
         {
             try { return await RelayAsync(req); }
@@ -146,6 +169,10 @@ public class AgentWorker : BackgroundService
             dbType = _config.DbType,
             agentVersion = "1.0.0",
             schema = _config.HanaSchema,
+            // Um único capability por enquanto: o brain só oferece o lote atômico a um agent que
+            // declara RunMutateBatch. Agent antigo não manda o campo → brain cai no laço
+            // statement-a-statement em vez de falhar a escrita inteira.
+            capabilities = new[] { "mutate_batch" },
         });
     }
 

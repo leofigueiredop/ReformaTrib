@@ -113,6 +113,78 @@ public class DbAdapter
         finally { _gate.Release(); }
     }
 
+    // Lote atômico (corte mínimo do P1-1): N statements numa única transação — ou todas, ou nenhuma.
+    // As tools de escrita montam operações que dependem entre si (código OSTC + família OTFC +
+    // linhas TFC1 + referência); com commit por statement, uma falha na metade de baixo deixava
+    // código órfão no cadastro do cliente, e DELETE é barrado no MutationGuard — não havia como
+    // desfazer senão com SQL cru na base do cliente.
+    //
+    // Sem nível de isolamento pedido de propósito: BeginTransaction() usa o padrão do driver (HANA
+    // ODBC / SqlClient). Pedir um nível que o driver não implementa viraria erro nesta linha.
+    // OdbcConnection não aceita transação aninhada, por isso o lote inteiro vive aqui dentro e a
+    // conexão é única/serializada pelo _gate.
+    public async Task<(List<int>? Rows, bool RolledBack, string? Error)> MutateBatchAsync(
+        IReadOnlyList<(string Sql, List<object?>? Ps)> statements)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            System.Data.Common.DbConnection conn;
+            if (_config.DbType == "hana")
+            {
+                await EnsureHanaConnectionAsync();
+                conn = _hanaConn!;
+            }
+            else
+            {
+                await EnsureMssqlConnectionAsync();
+                conn = _mssqlConn!;
+            }
+
+            System.Data.Common.DbTransaction tx;
+            try { tx = conn.BeginTransaction(); }
+            catch (Exception ex) { return (null, false, "transação não pôde ser aberta: " + ex.Message); }
+
+            var rows = new List<int>();
+            try
+            {
+                foreach (var (sql, ps) in statements)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sql;
+                    if (ps != null)
+                    {
+                        for (var i = 0; i < ps.Count; i++)
+                        {
+                            var p = cmd.CreateParameter();
+                            if (_config.DbType != "hana") p.ParameterName = $"@p{i}";
+                            p.Value = ToDbValue(ps[i]);
+                            cmd.Parameters.Add(p);
+                        }
+                    }
+                    rows.Add(await cmd.ExecuteNonQueryAsync());
+                }
+                tx.Commit();
+                return (rows, false, null);
+            }
+            catch (Exception ex)
+            {
+                try { tx.Rollback(); }
+                catch
+                {
+                    // Rollback falhou: a conexão não é mais confiável e ficaria com transação ativa
+                    // (o BeginTransaction da próxima chamada daria "a transaction is currently
+                    // active"). Fechar força o Ensure* da próxima chamada a abrir uma nova.
+                    try { conn.Close(); } catch { }
+                }
+                return (null, true, ex.Message);
+            }
+            finally { tx.Dispose(); }
+        }
+        finally { _gate.Release(); }
+    }
+
     private static object ToDbValue(object? v)
     {
         if (v is null) return DBNull.Value;

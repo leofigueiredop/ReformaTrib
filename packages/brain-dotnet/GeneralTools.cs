@@ -107,7 +107,7 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
                 $"(use {string.Join(", ", WriteMethods)}). Para leitura use sapb1_sl_read. Nenhuma operação foi enviada ao SAP.");
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_sl_write. Nenhuma operação foi enviada ao SAP.");
 
         // Vinculo a chamada como o agente vai recebê-la: path relativo + método + corpo. Um redeploy do
         // brain invalida tokens em aberto (a prévia precisa ser refeita) — direção segura.
@@ -153,12 +153,22 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
                 Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", stmt, bind,
                     new Dictionary<string, object?> { ["status"] = res.Result?.Status }, null, previewFingerprint);
 
-            if (res.Result is null) return "Erro: agent não devolveu resposta do Service Layer.";
+            if (res.Result is null)
+            {
+                // audit=true => chamamento é sapb1_sl_write: falha tem que subir como erro MCP,
+                // senão o cliente lê "Erro:" em texto plano como se o documento tivesse sido criado.
+                if (audit) throw new McpException("Gravação não confirmada — o agent não devolveu resposta do Service Layer. Confira no SAP antes de repetir.");
+                return "Erro: agent não devolveu resposta do Service Layer.";
+            }
             return Util.Json(new { tenant = agent.TenantId, status = res.Result.Status, body = res.Result.Text });
         }
         catch (McpBrainException ex)
         {
-            if (audit) Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", stmt, bind, null, ex.Message, previewFingerprint);
+            if (audit)
+            {
+                Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", stmt, bind, null, ex.Message, previewFingerprint);
+                throw new McpException($"Gravação não executada — {ex.Message} Nenhuma confirmação do Service Layer foi recebida.");
+            }
             return $"Erro: {ex.Message}";
         }
     }

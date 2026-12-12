@@ -137,7 +137,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_tax_code", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_tax_code. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -172,7 +172,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 }
                 catch (JsonException)
                 {
-                    return "Erro: familyLines deve ser JSON válido.";
+                    throw new McpException("Gravação recusada — \"familyLines\" não é um array JSON válido (formato: [{\"dispOrder\":1,\"typeId\":33,\"fmlId\":22}]). Nenhuma operação foi enviada ao SAP.");
                 }
 
                 // OTFC.AbsId não tem sequence exposta; alocar max+1 na hora. O hack anterior
@@ -195,6 +195,13 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 allParams.Add(new List<object?> { newTfcId, code });
             }
 
+            // Um agent que não declara mutate_batch (build antigo) continua no laço
+            // statement-a-statement: melhor gravar sem rollback do que quebrar a escrita do cliente.
+            var atomic = agent.Capabilities?.Contains("mutate_batch", StringComparer.OrdinalIgnoreCase) == true;
+            var mode = atomic
+                ? $"Modo de execução: LOTE ATÔMICO — {sqls.Count} statements numa transação só; se uma falhar, nenhuma fica."
+                : $"Modo de execução: FALLBACK — {sqls.Count} chamadas separadas, sem rollback. O agent conectado não declara \"mutate_batch\"; reinstale para ter escrita atômica.";
+
             if (ConfirmationGate.IsPreview(confirm))
             {
                 var preview = string.Join("\n\n",
@@ -202,7 +209,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_write_tax_code", sqls, allParams);
                 Audit.Log(agent.TenantId, "sapb1_write_tax_code", "NO", sqls, allParams.SelectMany(x => x).ToList(),
                     null, null, ConfirmationGate.Fingerprint(token));
-                return $"PREVIEW (confirm=NO):\n\n{preview}{ConfirmationGate.PreviewInstruction(token)}";
+                return $"PREVIEW (confirm=NO):\n\n{preview}\n\n{mode}{ConfirmationGate.PreviewInstruction(token)}";
             }
 
             ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
@@ -211,6 +218,21 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
             var results = new List<Dictionary<string, object?>>();
             try
             {
+                if (atomic)
+                {
+                    var (rows, _) = await relay.MutateBatchAsync(tenantId,
+                        Enumerable.Range(0, sqls.Count).Select(i => (sqls[i], (IReadOnlyList<object?>)allParams[i])).ToList(), ct);
+                    for (var i = 0; i < sqls.Count; i++)
+                        results.Add(new Dictionary<string, object?>
+                        {
+                            ["step"] = i + 1, ["sql"] = sqls[i],
+                            ["rowsAffected"] = i < rows.Length ? rows[i] : (int?)null,
+                        });
+                    Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, allParams.SelectMany(x => x).ToList(), results,
+                        null, ConfirmationGate.Fingerprint(previewToken!));
+                    return $"Código \"{code}\" criado em lote atômico ({results.Count} statements, transação committed).\n\n{Util.Json(results)}";
+                }
+
                 for (var i = 0; i < sqls.Count; i++)
                 {
                     var r = await relay.MutateAsync(tenantId, sqls[i], allParams[i], ct);
@@ -218,13 +240,20 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 }
                 Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, allParams.SelectMany(x => x).ToList(), results,
                     null, ConfirmationGate.Fingerprint(previewToken!));
-                return $"Código \"{code}\" criado.\n\n{Util.Json(results)}";
+                return $"Código \"{code}\" criado em {results.Count} chamadas separadas (agent sem \"mutate_batch\": sem rollback).\n\n{Util.Json(results)}";
             }
+            catch (McpException) { throw; }
             catch (Exception ex)
             {
                 Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, null, null, ex.Message,
                     ConfirmationGate.Fingerprint(previewToken!));
-                return $"Erro: {ex.Message}";
+                // Sem isto o cliente recebe um texto "Erro:" com isError ausente e lê como sucesso —
+                // exatamente a classe de defeito que a trava de confirmação fechou (roadmap §6.4).
+                throw new McpException(atomic
+                    ? $"Gravação interrompida — {ex.Message} Nada foi confirmado em lote: leia \"desfeito por completo\" " +
+                      "na mensagem acima antes de repetir, e confira com sapb1_read_tax_code."
+                    : $"Gravação interrompida — {ex.Message} ATENÇÃO: este agent grava statement por statement, sem " +
+                      "rollback — parte do lote pode ter ficado gravada. Confira com sapb1_read_tax_code antes de repetir.");
             }
         }
         // McpException = recusa da trava de confirmação: precisa subir para o SDK virar
@@ -233,7 +262,11 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         catch (McpException) { throw; }
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            // Fora do try interno: falha de preparo (alocação de Id, JSON de familyLines) também é
+            // recusa de gravação e precisa chegar como erro MCP.
+            Audit.Log(agent.TenantId, "sapb1_write_tax_code", confirm, sqls, null, null, ex.Message,
+                previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
+            throw new McpException($"Gravação não executada — {ex.Message} Nenhuma transação foi confirmada; confira com sapb1_read_tax_code.");
         }
     }
 
@@ -255,13 +288,15 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_determination", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_determination. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
 
-        if (action == "INSERT" && (tcd2Id is null || tcd2Id == 0)) return "Erro: tcd2Id obrigatório para INSERT.";
-        if (action == "UPDATE" && (tcd3Id is null || tcd3Id == 0)) return "Erro: tcd3Id obrigatório para UPDATE.";
+        if (action == "INSERT" && (tcd2Id is null || tcd2Id == 0))
+            throw new McpException("Gravação recusada — tcd2Id é obrigatório para INSERT em sapb1_write_determination. Nenhuma operação foi enviada ao SAP.");
+        if (action == "UPDATE" && (tcd3Id is null || tcd3Id == 0))
+            throw new McpException("Gravação recusada — tcd3Id é obrigatório para UPDATE em sapb1_write_determination. Nenhuma operação foi enviada ao SAP.");
 
         var previewExtra = "";
         if (tcd2Id is not null && tcd2Id != 0)
@@ -315,7 +350,8 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         {
             Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, null, null, ex.Message,
                 ConfirmationGate.Fingerprint(previewToken!));
-            return $"Erro: {ex.Message}";
+            // McpException => isError=true. "Erro:" como texto normal é lido como sucesso.
+            throw new McpException($"{action} TCD3 não executado — {ex.Message} Confira com sapb1_read_determination antes de repetir.");
         }
     }
 
@@ -336,7 +372,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_rate", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_rate. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -366,7 +402,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         {
             Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, null, null, ex.Message,
                 ConfirmationGate.Fingerprint(previewToken!));
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Alíquota \"{code}\" não inserida — {ex.Message} Confira com sapb1_read_tax_code antes de repetir.");
         }
     }
 
@@ -395,13 +431,15 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_default_rate", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_default_rate. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
 
-        if (action != "INSERT" && action != "UPDATE") return "Erro: action deve ser INSERT ou UPDATE.";
-        if (action == "UPDATE" && (id is null || id == 0)) return "Erro: id obrigatório para UPDATE — AliquotaPadrao é chaveada por Id (tipo de alíquota se repete entre vigências).";
+        if (action != "INSERT" && action != "UPDATE")
+            throw new McpException($"Gravação recusada — \"action\" deve ser INSERT ou UPDATE (recebido: \"{action}\") em sapb1_write_default_rate. Nenhuma operação foi enviada ao SAP.");
+        if (action == "UPDATE" && (id is null || id == 0))
+            throw new McpException("Gravação recusada — id é obrigatório para UPDATE em sapb1_write_default_rate: AliquotaPadrao é chaveada por Id (o tipo de alíquota se repete entre vigências). Nenhuma operação foi enviada ao SAP.");
 
         try
         {
@@ -446,7 +484,9 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         {
             Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", null, null, null, ex.Message,
                 previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
-            return $"Erro: {ex.Message}";
+            // Falha de execução também precisa chegar como erro MCP: "Erro:" em texto plano é lido
+            // como sucesso por quem não faz match de string.
+            throw new McpException($"{action} AliquotaPadrao não executado — {ex.Message} Confira com sapb1_read_default_rates antes de repetir.");
         }
     }
 
