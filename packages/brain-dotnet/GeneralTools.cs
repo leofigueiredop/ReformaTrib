@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Rnv.McpBrain.Sql;
 
@@ -24,7 +25,9 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var guard = QueryGuard.Validate(sql);
-        if (!guard.Ok) return $"Erro: consulta recusada — {guard.Reason}";
+        // McpException → CallToolResult com isError=true: a recusa deixa de ser indistinguível de um
+        // resultado (medido no vivo: HTTP 200, isError ausente, só o texto "Erro: ..." em português).
+        if (!guard.Ok) throw new McpException($"Consulta recusada — {guard.Reason} Nenhuma consulta foi enviada ao SAP.");
 
         List<object?>? ps = null;
         if (!string.IsNullOrWhiteSpace(parametersJson))
@@ -83,52 +86,79 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
 
     [McpServerTool(Name = "sapb1_sl_write", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Chama o SAP Service Layer com método que altera dados no ERP (POST/PATCH/PUT/DELETE): cria, atualiza " +
-        "ou cancela documento. confirm=\"NO\" devolve apenas o que seria enviado; confirm=\"YES\" executa. " +
+        "ou cancela documento. confirm=\"NO\" devolve apenas o que seria enviado + um previewToken; confirm=\"YES\" executa " +
+        "só com esse token (uso único, expira em 15 min). " +
         "Corpo JSON conforme a entidade do Service Layer (ex: Invoices, DeliveryNotes, CreditNotes). " +
         "Requer ServiceLayer:BaseUrl no appsettings do agent.")]
     public async Task<string> SlWrite(
-        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Exatamente \"NO\" (prévia, não envia nada) ou \"YES\" (executa; exige previewToken).")] string confirm,
         [Description("Método HTTP: POST, PATCH, PUT ou DELETE.")] string method,
         [Description("Caminho relativo do Service Layer, ex: \"Invoices(275)/Cancel\".")] string path,
         [Description("Corpo JSON do pedido, ex: {\"DocumentLines\":[...]}. Opcional.")] string? body = null,
         [Description("ID do tenant/cliente. Necessário apenas quando a rota não fixa o tenant.")] string? tenantId = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_sl_write", TenantContext.Current ?? tenantId);
+
         var m = (method ?? "").Trim().ToUpperInvariant();
         if (!WriteMethods.Contains(m))
-            return $"Erro: método \"{method}\" não é aceito por sapb1_sl_write (use {string.Join(", ", WriteMethods)}). Para leitura use sapb1_sl_read.";
+            throw new McpException($"Gravação recusada — método \"{method}\" não é aceito por sapb1_sl_write " +
+                $"(use {string.Join(", ", WriteMethods)}). Para leitura use sapb1_sl_read. Nenhuma operação foi enviada ao SAP.");
 
         var agent = registry.Resolve(tenantId);
         if (agent is null) return "Erro: nenhum agent conectado.";
 
-        if (!string.Equals(confirm, "YES", StringComparison.OrdinalIgnoreCase))
+        // Vinculo a chamada como o agente vai recebê-la: path relativo + método + corpo. Um redeploy do
+        // brain invalida tokens em aberto (a prévia precisa ser refeita) — direção segura.
+        var stmt = $"{m} {path}";
+        var bind = new List<object?> { body };
+
+        if (ConfirmationGate.IsPreview(confirm))
         {
-            Audit.Log(agent.TenantId, "sapb1_sl_write", "NO", path, null,
-                new Dictionary<string, object?> { ["method"] = m, ["body"] = body });
-            return Util.Json(new { preview = true, tenant = agent.TenantId, method = m, path, body });
+            var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_sl_write", stmt, bind);
+            Audit.Log(agent.TenantId, "sapb1_sl_write", "NO", stmt, bind, null, null, ConfirmationGate.Fingerprint(token));
+            return Util.Json(new
+            {
+                preview = true,
+                tenant = agent.TenantId,
+                method = m,
+                path,
+                body,
+                howToExecute = $"reenvie a mesma chamada com confirm=\"YES\" e previewToken={token} " +
+                    "(uso único, validade 15 min; qualquer diferença de método, path ou corpo invalida o token)",
+            });
         }
 
-        return await SlRequestAsync(m, path, body, agent.TenantId, ct, audit: true);
+        ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+            "sapb1_sl_write", stmt, bind);
+
+        return await SlRequestAsync(m, path, body, agent.TenantId, ct, audit: true,
+            previewFingerprint: ConfirmationGate.Fingerprint(previewToken!));
     }
 
-    private async Task<string> SlRequestAsync(string method, string path, string? body, string? tenantId, CancellationToken ct, bool audit = false)
+    private async Task<string> SlRequestAsync(string method, string path, string? body, string? tenantId, CancellationToken ct,
+        bool audit = false, string? previewFingerprint = null)
     {
         var agent = registry.Resolve(tenantId);
         if (agent is null) return "Erro: nenhum agent conectado.";
+
+        var stmt = $"{method} {path}";
+        var bind = new List<object?> { body };
 
         try
         {
             var res = await relay.RelayAsync(agent.TenantId, new SlRelayRequest(path, method, null, body), ct);
             if (audit)
-                Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", path, null,
-                    new Dictionary<string, object?> { ["method"] = method, ["status"] = res.Result?.Status });
+                Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", stmt, bind,
+                    new Dictionary<string, object?> { ["status"] = res.Result?.Status }, null, previewFingerprint);
 
             if (res.Result is null) return "Erro: agent não devolveu resposta do Service Layer.";
             return Util.Json(new { tenant = agent.TenantId, status = res.Result.Status, body = res.Result.Text });
         }
         catch (McpBrainException ex)
         {
-            if (audit) Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", path, null, null, ex.Message);
+            if (audit) Audit.Log(agent.TenantId, "sapb1_sl_write", "YES", stmt, bind, null, ex.Message, previewFingerprint);
             return $"Erro: {ex.Message}";
         }
     }

@@ -57,12 +57,22 @@ public class AgentWorker : BackgroundService
             catch (OperationCanceledException) { break; }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Falha na conexão com o brain. Retry em 10s...");
+                LogRedacted(ex, "Falha na conexão com o brain. Retry em 10s...");
                 try { if (_conn != null) await _conn.DisposeAsync(); } catch { }
                 _conn = null;
                 try { await Task.Delay(10_000, stoppingToken); } catch (OperationCanceledException) { break; }
             }
         }
+    }
+
+    // P0-2a: exceções do SignalR frequentemente citam a URL de conexão (que leva ?token=…) na
+    // mensagem e na pilha. Quando há segredo no texto, logamos a versão redigida e o tipo da
+    // exceção em vez do objeto original; a resposta ao brain continua exMessage, que nunca
+    // carregou credencial (o cookie de sessão fica aqui no agent).
+    private void LogRedacted(Exception ex, string message)
+    {
+        if (!LogSafe.HasSecret(ex.ToString())) { _logger.LogError(ex, "{Message}", message); return; }
+        _logger.LogError("{Message} ({Type}): {Detail}", message, ex.GetType().Name, LogSafe.Text(ex.Message));
     }
 
     private async Task ConnectAsync(CancellationToken ct)
@@ -91,7 +101,7 @@ public class AgentWorker : BackgroundService
                 var rows = await _db.QueryAsync(req.Sql, req.Params, req.MaxRows);
                 return new QueryResult(rows, null);
             }
-            catch (Exception ex) { _logger.LogError(ex, "RunQuery falhou"); return new QueryResult(null, ex.Message); }
+            catch (Exception ex) { LogRedacted(ex, "RunQuery falhou"); return new QueryResult(null, ex.Message); }
         });
 
         _conn.On<MutateRequest, MutateResult>("RunMutate", async req =>
@@ -103,18 +113,21 @@ public class AgentWorker : BackgroundService
                 var n = await _db.MutateAsync(req.Sql, req.Params);
                 return new MutateResult(n, null);
             }
-            catch (Exception ex) { _logger.LogError(ex, "RunMutate falhou"); return new MutateResult(null, ex.Message); }
+            catch (Exception ex) { LogRedacted(ex, "RunMutate falhou"); return new MutateResult(null, ex.Message); }
         });
 
         _conn.On<SlRelayRequest, SlRelayResult>("RunSlRelay", async req =>
         {
             try { return await RelayAsync(req); }
-            catch (Exception ex) { _logger.LogError(ex, "RunSlRelay falhou"); return new SlRelayResult(null, ex.Message); }
+            catch (Exception ex) { LogRedacted(ex, "RunSlRelay falhou"); return new SlRelayResult(null, ex.Message); }
         });
 
         await _conn.StartAsync(ct);
         await RegisterAsync();
-        _logger.LogInformation("Conectado ao brain: {Url}", url);
+        // P0-2a: `url` carrega ?token=… (registro no hub). O Console do serviço vai para stdout,
+        // redirect do instalador e EventLog — logar cru faria do log do cliente uma cópia da
+        // credencial. Logamos a URL redigida; o tenant já está na linha de boot.
+        _logger.LogInformation("Conectado ao brain: {Url}", LogSafe.Url(url));
 
         _ = HeartbeatLoop(ct);
 

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Rnv.McpBrain.Sql;
 
@@ -118,9 +119,10 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
 public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
 {
     [McpServerTool(Name = "sapb1_write_tax_code", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Cria código de imposto (OSTC + família OTFC/TFC1). confirm=\"NO\" para preview, confirm=\"YES\" para executar.")]
+    [Description("Cria código de imposto (OSTC + família OTFC/TFC1). confirm=\"NO\" devolve prévia + previewToken; " +
+        "confirm=\"YES\" grava só com esse previewToken (uso único, expira em 15 min).")]
     public async Task<string> WriteTaxCode(
-        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
         [Description("Código do imposto (ex: \"RT510003\"). Máx 8 chars.")] string code,
         [Description("Nome descritivo.")] string name,
         [Description("ID do tenant/cliente.")] string? tenantId = null,
@@ -129,8 +131,11 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("\"Y\" ou \"N\" — válido para contas a receber.")] string validForAR = "Y",
         [Description("\"Y\" ou \"N\" — válido para contas a pagar.")] string validForAP = "Y",
         [Description("JSON array de linhas TFC1: [{\"dispOrder\":1,\"typeId\":33,\"fmlId\":22},...].")] string? familyLines = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_tax_code", TenantContext.Current ?? tenantId);
+
         var agent = registry.Resolve(tenantId);
         if (agent is null) return "Erro: nenhum agent conectado.";
 
@@ -190,13 +195,18 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 allParams.Add(new List<object?> { newTfcId, code });
             }
 
-            if (confirm == "NO")
+            if (ConfirmationGate.IsPreview(confirm))
             {
                 var preview = string.Join("\n\n",
                     sqls.Select((s, i) => $"-- Step {i + 1}\n-- Params: {Util.CompactJson(allParams[i])}\n{s}"));
-                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "NO", sqls, allParams.SelectMany(x => x).ToList());
-                return $"PREVIEW (confirm=NO):\n\n{preview}\n\nPara executar, reenvie com confirm=\"YES\".";
+                var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_write_tax_code", sqls, allParams);
+                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "NO", sqls, allParams.SelectMany(x => x).ToList(),
+                    null, null, ConfirmationGate.Fingerprint(token));
+                return $"PREVIEW (confirm=NO):\n\n{preview}{ConfirmationGate.PreviewInstruction(token)}";
             }
+
+            ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+                "sapb1_write_tax_code", sqls, allParams);
 
             var results = new List<Dictionary<string, object?>>();
             try
@@ -206,15 +216,21 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                     var r = await relay.MutateAsync(tenantId, sqls[i], allParams[i], ct);
                     results.Add(new Dictionary<string, object?> { ["step"] = i + 1, ["sql"] = sqls[i], ["rowsAffected"] = r });
                 }
-                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, allParams.SelectMany(x => x).ToList(), results);
+                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, allParams.SelectMany(x => x).ToList(), results,
+                    null, ConfirmationGate.Fingerprint(previewToken!));
                 return $"Código \"{code}\" criado.\n\n{Util.Json(results)}";
             }
             catch (Exception ex)
             {
-                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, null, null, ex.Message);
+                Audit.Log(agent.TenantId, "sapb1_write_tax_code", "YES", sqls, null, null, ex.Message,
+                    ConfirmationGate.Fingerprint(previewToken!));
                 return $"Erro: {ex.Message}";
             }
         }
+        // McpException = recusa da trava de confirmação: precisa subir para o SDK virar
+        // CallToolResult com isError=true. Transformar em string aqui produziria um "Erro:" que o
+        // cliente lê como sucesso.
+        catch (McpException) { throw; }
         catch (Exception ex)
         {
             return $"Erro: {ex.Message}";
@@ -222,9 +238,10 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
     }
 
     [McpServerTool(Name = "sapb1_write_determination", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Cria ou atualiza linha de determinação (TCD3 com vigência + código). confirm=\"NO\" para preview.")]
+    [Description("Cria ou atualiza linha de determinação (TCD3 com vigência + código). confirm=\"NO\" devolve " +
+        "prévia + previewToken; confirm=\"YES\" grava só com esse token (uso único).")]
     public async Task<string> WriteDetermination(
-        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
         [Description("INSERT para nova linha, UPDATE para alterar.")] string action,
         [Description("Data início vigência (YYYY-MM-DD).")] string efctFrom,
         [Description("Código de imposto.")] string taxCode,
@@ -232,8 +249,11 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("ID do TCD2 (obrigatório para INSERT).")] long? tcd2Id = null,
         [Description("ID do TCD3 (obrigatório para UPDATE).")] long? tcd3Id = null,
         [Description("Data fim vigência (YYYY-MM-DD). Vazio = indeterminado.")] string efctTo = "",
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_determination", TenantContext.Current ?? tenantId);
+
         var agent = registry.Resolve(tenantId);
         if (agent is null) return "Erro: nenhum agent conectado.";
 
@@ -272,37 +292,49 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
             ? new List<object?> { newAbsId, tcd2Id, efctFrom, efctToVal, taxCode }
             : new List<object?> { taxCode, efctFrom, efctToVal, tcd3Id };
 
-        if (confirm == "NO")
+        if (ConfirmationGate.IsPreview(confirm))
         {
-            Audit.Log(agent.TenantId, "sapb1_write_determination", "NO", q.Sql, sqlParams);
-            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}{previewExtra}\n\nPara executar, reenvie com confirm=\"YES\".";
+            var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_write_determination", q.Sql, sqlParams);
+            Audit.Log(agent.TenantId, "sapb1_write_determination", "NO", q.Sql, sqlParams, null, null,
+                ConfirmationGate.Fingerprint(token));
+            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}{previewExtra}" +
+                ConfirmationGate.PreviewInstruction(token);
         }
+
+        ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+            "sapb1_write_determination", q.Sql, sqlParams);
 
         try
         {
             var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
-            Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r });
+            Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, sqlParams,
+                new Dictionary<string, object?> { ["rowsAffected"] = r }, null, ConfirmationGate.Fingerprint(previewToken!));
             return $"{action} TCD3 executado. rowsAffected: {r}";
         }
         catch (Exception ex)
         {
-            Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, null, null, ex.Message);
+            Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, null, null, ex.Message,
+                ConfirmationGate.Fingerprint(previewToken!));
             return $"Erro: {ex.Message}";
         }
     }
 
     [McpServerTool(Name = "sapb1_write_rate", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Insere alíquota com vigência (OSTA). confirm=\"NO\" para preview.")]
+    [Description("Insere alíquota com vigência (OSTA). confirm=\"NO\" devolve prévia + previewToken; " +
+        "confirm=\"YES\" grava só com esse token (uso único).")]
     public async Task<string> WriteRate(
-        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
         [Description("Código da alíquota (StaCode).")] string code,
         [Description("Nome descritivo.")] string name,
         [Description("Alíquota (ex: 0.9 para 0.9%).")] double rate,
         [Description("ID do tipo (OSTT.AbsId — ex: 33=CBS, 34=IBS UF).")] long typeId,
         [Description("Data de vigência (YYYY-MM-DD).")] string effectiveDate,
         [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_rate", TenantContext.Current ?? tenantId);
+
         var agent = registry.Resolve(tenantId);
         if (agent is null) return "Erro: nenhum agent conectado.";
 
@@ -311,30 +343,39 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         var q = Writes.InsertRate(d, schema);
         var sqlParams = new List<object?> { code, name, rate, typeId, effectiveDate };
 
-        if (confirm == "NO")
+        if (ConfirmationGate.IsPreview(confirm))
         {
-            Audit.Log(agent.TenantId, "sapb1_write_rate", "NO", q.Sql, sqlParams);
-            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}\n\nPara executar, reenvie com confirm=\"YES\".";
+            var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_write_rate", q.Sql, sqlParams);
+            Audit.Log(agent.TenantId, "sapb1_write_rate", "NO", q.Sql, sqlParams, null, null,
+                ConfirmationGate.Fingerprint(token));
+            return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}" +
+                ConfirmationGate.PreviewInstruction(token);
         }
+
+        ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+            "sapb1_write_rate", q.Sql, sqlParams);
 
         try
         {
             var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
-            Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r });
+            Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, sqlParams,
+                new Dictionary<string, object?> { ["rowsAffected"] = r }, null, ConfirmationGate.Fingerprint(previewToken!));
             return $"Alíquota \"{code}\" inserida. rowsAffected: {r}";
         }
         catch (Exception ex)
         {
-            Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, null, null, ex.Message);
+            Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, null, null, ex.Message,
+                ConfirmationGate.Fingerprint(previewToken!));
             return $"Erro: {ex.Message}";
         }
     }
 
     [McpServerTool(Name = "sapb1_write_default_rate", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Insere ou atualiza linha de AliquotaPadrao. ATENÇÃO: é tabela GLOBAL do add-on — uma linha por tipo de alíquota × vigência, " +
-        "NÃO por código de imposto. As alíquotas vão em colunas separadas (cbs/ibs/ibsUf/ibsMun). confirm=\"NO\" para preview.")]
+        "NÃO por código de imposto. As alíquotas vão em colunas separadas (cbs/ibs/ibsUf/ibsMun). " +
+        "confirm=\"NO\" devolve prévia + previewToken; confirm=\"YES\" grava só com esse token (uso único).")]
     public async Task<string> WriteDefaultRate(
-        [Description("NO=preview, YES=executar.")] string confirm,
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
         [Description("INSERT para nova linha, UPDATE para alterar (chave = id).")] string action,
         [Description("Tipo de alíquota: 1 Fixa, 2 Padrão, 3 Sem Alíquota, 4 Uniforme Nacional, 5 Uniforme Setorial.")] long tipoAliquotaId,
         [Description("Início de vigência (YYYY-MM-DD).")] string vigenciaInicio,
@@ -348,8 +389,11 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("AliquotaIBSMun.")] double ibsMun = 0,
         [Description("PercentualDiferimento.")] double diferimento = 0,
         [Description("PercentualCredPresumido.")] double credPresumido = 0,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_default_rate", TenantContext.Current ?? tenantId);
+
         var agent = registry.Resolve(tenantId);
         if (agent is null) return "Erro: nenhum agent conectado.";
 
@@ -378,19 +422,30 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 ? new List<object?> { rowId }.Concat(values).ToList()
                 : new List<object?>(values) { rowId };
 
-            if (confirm == "NO")
+            if (ConfirmationGate.IsPreview(confirm))
             {
-                Audit.Log(agent.TenantId, "sapb1_write_default_rate", "NO", q.Sql, sqlParams);
-                return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}\n\nPara executar, reenvie com confirm=\"YES\".";
+                var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_write_default_rate", q.Sql, sqlParams);
+                Audit.Log(agent.TenantId, "sapb1_write_default_rate", "NO", q.Sql, sqlParams, null, null,
+                    ConfirmationGate.Fingerprint(token));
+                return $"PREVIEW (confirm=NO):\n\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}" +
+                    ConfirmationGate.PreviewInstruction(token);
             }
 
+            ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+                "sapb1_write_default_rate", q.Sql, sqlParams);
+
             var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
-            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, sqlParams, new Dictionary<string, object?> { ["rowsAffected"] = r, ["id"] = rowId });
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", q.Sql, sqlParams,
+                new Dictionary<string, object?> { ["rowsAffected"] = r, ["id"] = rowId }, null,
+                ConfirmationGate.Fingerprint(previewToken!));
             return $"{action} AliquotaPadrao executado (Id {rowId}). rowsAffected: {r}";
         }
+        // McpException = recusa da trava: sobe para o SDK virar isError=true (ver write_tax_code).
+        catch (McpException) { throw; }
         catch (Exception ex)
         {
-            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", null, null, null, ex.Message);
+            Audit.Log(agent.TenantId, "sapb1_write_default_rate", "YES", null, null, null, ex.Message,
+                previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
             return $"Erro: {ex.Message}";
         }
     }
