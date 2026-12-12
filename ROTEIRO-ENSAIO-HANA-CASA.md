@@ -12,20 +12,29 @@ Nunca apontar nada deste roteiro para `02CDPRODUTOR` — esse é o schema de pro
 
 ## 0. Pré-requisito que decide tudo
 
-O brain em produção hoje roda um build **anterior** a `56a8aeb` (prova: `/health` com uptime maior
-que a idade do commit). Sem o redeploy, a etapa 1 falha e não há ensaio.
+**Estado medido 2026-12-12 15:25:** o brain no ar roda **`f53342a`** (deploy `wvbstwz3bui3oxaizbgekaqe`,
+`status=finished`, commit confirmado no registro do Coolify). A guarda de tenant está nos dois caminhos
+e a falha de leitura já vem `isError`. **Só repita este passo se o uptime do `/health` for menor que a
+idade do último deploy** — uptime maior significa brain velho e aí a etapa 4 não prova nada.
 
 ```bash
-curl -sS https://hqdrc49m9ee85psebn5wpdjw.212.28.181.231.sslip.io/health
-curl -sS https://hqdrc49m9ee85psebn5wpdjw.212.28.181.231.sslip.io/api/status
+curl -sS https://mcp-sapb1.seafeetlabs.tech/health
+curl -sS https://mcp-sapb1.seafeetlabs.tech/api/status
 ```
 
-Leia: `status`, `agents[]` (deve conter `casa-do-produtor`), `version` dos agents. O token fica na
-chave nomeada do cliente MCP — **não** cole valor de token em lugar nenhum, nem aqui.
+**Não use o hostname `sslip.io` para estas chamadas:** depois do redeploy, **`https://<uuid>.212.28.181.231.sslip.io`
+parou de servir a app** (cert `TRAFIK DEFAULT CERT`, `404 page not found`), enquanto o **HTTP** do mesmo sslip
+ainda serve a instância. O FQDN acima é o caminho HTTPS válido (Let's Encrypt, até 2027-03-12).
 
-Depois do redeploy, o `agents[]` tem que mostrar o agent reinstalado com o pacote de hoje
-(`rnv-mcp-agent-setup.exe`, sha256 `f955b181621c159c…`, 36.492.029 bytes, gerado 12/12 às ~14:0x).
-Agent velho continua funcionando — só não faz lote atômico.
+Leia: `status`, `agents[]` (deve conter `casa-do-produtor` com `schema` = `98ONETESTE`), `version` dos agents.
+O `version` do agent é literal `"1.0.0"` e **não identifica o build instalado** — a prova de agent novo é o
+`Modo de execução: LOTE ATÔMICO` na prévia da etapa 2. O token fica na chave nomeada do cliente MCP — **não**
+cole valor de token em lugar nenhum, nem aqui.
+
+Depois de reinstalar a caixa, o `agents[]` tem que mostrar `connectedSince` **posterior** à reinstalação, com o
+pacote de hoje (`rnv-mcp-agent-setup.exe`, sha256 `089f7de87795a42b6d9ecc00…`, 36.492.008 bytes, gerado 12/12
+às 15:27, já com `Agent.BrainUrl=https://mcp-sapb1.seafeetlabs.tech`). Agent velho continua funcionando — só
+não faz lote atômico, e se ainda apontar para o sslip **HTTP** está mandando token em claro.
 
 **Defeito de empacotamento corrigido hoje (meça antes de confiar na instalação atual):** os
 instaladores .NET chamavam `"$INSTDIR\install-service.bat"`, mas esse arquivo **não estava** no
