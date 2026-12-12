@@ -123,6 +123,12 @@ public class AgentWorker : BackgroundService
         {
             var stmts = req.Statements as IReadOnlyList<MutateStatement> ?? Array.Empty<MutateStatement>();
             if (stmts.Count == 0) return new MutateBatchResult(null, "MutationGuard: lote vazio", false);
+            // Teto do roadmap (batch cap 200, spike S-BATCH ainda não medido na caixa do cliente):
+            // o relay tem 70s e uma transação longa demais segura lock no cadastro do cliente.
+            // Recusar aqui é mais honesto do que estourar o timeout no meio do lote.
+            if (stmts.Count > 200)
+                return new MutateBatchResult(null,
+                    $"MutationGuard: lote de {stmts.Count} statements acima do teto de 200 — divida em partes. Nenhuma transação foi aberta.", false);
             for (var i = 0; i < stmts.Count; i++)
             {
                 var guard = MutationGuard.Validate(stmts[i].Sql);

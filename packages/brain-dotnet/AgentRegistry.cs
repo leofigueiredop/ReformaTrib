@@ -30,18 +30,32 @@ public sealed class AgentRegistry
     }
 
     // Pinned route (/mcp/<tenant>) wins and never falls back: a token issued for one client must
-    // not be able to resolve another client's agent. Without a pin, mirrors the Node hub: exact
-    // tenant match, else the first connected agent.
+    // not be able to resolve another client's agent. Sem pin: um tenantId EXPLICITO só aceita match
+    // exato; o fallback "primeiro agent" existe só para quem não informa tenant (instância única,
+    // como no Node). Antes disto, tenantId="X" inexistente caía no agent de OUTRO cliente — que é
+    // exatamente como uma escrita acabaria no ERP errado com dois tenants no mesmo brain.
     public AgentInfo? Resolve(string? tenantId)
     {
         var pinned = TenantContext.Current;
         if (!string.IsNullOrEmpty(pinned))
             return _byTenant.TryGetValue(pinned, out var byPin) ? byPin : null;
 
-        if (!string.IsNullOrEmpty(tenantId) && _byTenant.TryGetValue(tenantId, out var exact))
-            return exact;
+        if (!string.IsNullOrEmpty(tenantId))
+            return _byTenant.TryGetValue(tenantId, out var exact) ? exact : null;
+
         foreach (var v in _byTenant.Values) return v;
         return null;
+    }
+
+    // Mensagem única para "não há agent para este tenant": diz o pedido e quantos há, sem expor os
+    // ids dos outros clientes. Sem ponto final de propósito: quem chama completa a frase.
+    public string UnreachableMessage(string? tenantId)
+    {
+        var n = _byTenant.Count;
+        if (string.IsNullOrEmpty(tenantId))
+            return "Nenhum agent conectado a este brain";
+        return $"Nenhum agent conectado para o tenant \"{tenantId}\" ({n} agent{(n == 1 ? "" : "s")} conectado{(n == 1 ? "" : "s")}). " +
+               "Confira Agent__TenantId no agent ou use a rota /mcp/<tenant>";
     }
 
     public IReadOnlyCollection<AgentInfo> List() => _byTenant.Values.ToList();

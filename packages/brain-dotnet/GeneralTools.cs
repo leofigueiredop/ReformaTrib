@@ -46,7 +46,7 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
         }
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var cap = QueryGuard.ClampRows(maxRows);
         try
@@ -107,7 +107,7 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
                 $"(use {string.Join(", ", WriteMethods)}). Para leitura use sapb1_sl_read. Nenhuma operação foi enviada ao SAP.");
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_sl_write. Nenhuma operação foi enviada ao SAP.");
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
 
         // Vinculo a chamada como o agente vai recebê-la: path relativo + método + corpo. Um redeploy do
         // brain invalida tokens em aberto (a prévia precisa ser refeita) — direção segura.
@@ -141,7 +141,13 @@ public sealed class GeneralTools(AgentRelay relay, AgentRegistry registry)
         bool audit = false, string? previewFingerprint = null)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null)
+        {
+            // audit=true => o chamador é sapb1_sl_write. Se o agent cair entre a trava e o relay, a recusa
+            // tem de subir como erro MCP: "Erro:" em texto plano é lido como documento criado.
+            if (audit) throw new McpException($"Gravação não executada — {registry.UnreachableMessage(tenantId)}. Nenhuma confirmação do Service Layer foi recebida.");
+            return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        }
 
         var stmt = $"{method} {path}";
         var bind = new List<object?> { body };

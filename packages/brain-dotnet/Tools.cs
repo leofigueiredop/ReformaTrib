@@ -21,7 +21,7 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -75,7 +75,7 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -137,7 +137,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_tax_code", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_tax_code. Nenhuma operação foi enviada ao SAP.");
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -174,6 +174,10 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 {
                     throw new McpException("Gravação recusada — \"familyLines\" não é um array JSON válido (formato: [{\"dispOrder\":1,\"typeId\":33,\"fmlId\":22}]). Nenhuma operação foi enviada ao SAP.");
                 }
+
+                if (lines.Count > 200)
+                    throw new McpException($"Gravação recusada — {lines.Count} linhas de família acima do teto de 200 statements por lote. " +
+                        "Divida em duas prévias. Nenhuma operação foi enviada ao SAP.");
 
                 // OTFC.AbsId não tem sequence exposta; alocar max+1 na hora. O hack anterior
                 // (timestamp % 100000) podia colidir com uma família já existente na base.
@@ -288,7 +292,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_determination", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_determination. Nenhuma operação foi enviada ao SAP.");
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -372,7 +376,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_rate", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_rate. Nenhuma operação foi enviada ao SAP.");
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -431,7 +435,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_default_rate", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
-        if (agent is null) throw new McpException("Gravação recusada — nenhum agent conectado para sapb1_write_default_rate. Nenhuma operação foi enviada ao SAP.");
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -512,7 +516,7 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -560,7 +564,7 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -586,7 +590,7 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -611,7 +615,7 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         CancellationToken ct = default)
     {
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return "Erro: nenhum agent conectado.";
+        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;

@@ -170,15 +170,24 @@ public class DbAdapter
             }
             catch (Exception ex)
             {
+                // RolledBack=true aqui significa "a transação estava aberta e o Commit nunca aconteceu"
+                // — que é o que o consultor precisa saber. Quando o próprio Rollback estoura, o texto
+                // diz isso em vez de fingir um desfazer confirmado; a conexão é descartada, e no HANA
+                // o Ensure* da próxima chamada reabre e re-aplica o SET SCHEMA do config (linha 30).
+                var note = "";
                 try { tx.Rollback(); }
-                catch
+                catch (Exception rex)
                 {
-                    // Rollback falhou: a conexão não é mais confiável e ficaria com transação ativa
-                    // (o BeginTransaction da próxima chamada daria "a transaction is currently
-                    // active"). Fechar força o Ensure* da próxima chamada a abrir uma nova.
-                    try { conn.Close(); } catch { }
+                    note = $"o rollback não pôde ser confirmado pelo driver ({rex.GetType().Name}); " +
+                           "a conexão foi descartada antes de qualquer commit — ";
+                    try { conn.Close(); conn.Dispose(); } catch { }
+                    if (_config.DbType == "hana") _hanaConn = null; else _mssqlConn = null;
                 }
-                return (null, true, ex.Message);
+                // O log leva contagem e desfecho, nunca o texto do driver: na caixa do cliente a
+                // mensagem pode carregar UID/PWD, e o stdout do serviço é lido fora do time.
+                _logger.LogWarning("RunMutateBatch: lote de {Count} statements sem commit ({State})",
+                    statements.Count, note.Length > 0 ? "rollback não confirmado, conexão descartada" : "rollback");
+                return (null, true, note + ex.Message);
             }
             finally { tx.Dispose(); }
         }
