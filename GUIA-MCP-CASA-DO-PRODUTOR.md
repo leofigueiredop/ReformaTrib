@@ -26,9 +26,30 @@ O que você precisa entender de entrada:
 
 ## 2. Conectar no Claude
 
-### Claude Desktop / Claude.ai (arquivo de configuração)
+### Claude Desktop e claude.ai (conector personalizado — não é arquivo)
 
-Adicione este bloco na configuração de MCP do Claude:
+No Claude Desktop, servidor remoto **não** entra no arquivo de configuração local: ele é adicionado como
+conector personalizado. O caminho, conforme a central de ajuda da Anthropic (artigo "Get started with
+custom connectors using remote MCP", atualizado em 06/12/2026):
+
+1. **Customize > Connectors** → **Add** → **Add custom connector**. (Em plano Team/Enterprise, quem
+   adiciona é o Owner, em Organization settings > Connectors; depois cada usuário clica em *Connect*.)
+2. Cole a URL completa, com a rota no fim: `https://mcp-sapb1.seafeetlabs.tech/mcp/casa-do-produtor`.
+3. Em **Sign-in method**, escolha **API key** e cole o token.
+4. Em **Send as**, escolha **Authorization: Bearer** — o Claude acrescenta a palavra *Bearer* sozinho,
+   então cole o token puro.
+5. Habilite na conversa: botão **+** > *Connectors*.
+
+Duas consequências: a conexão sai da **nuvem da Anthropic**, não do seu notebook (por isso o servidor tem
+que ser público em HTTPS/443 — é o caso, e funciona sem VPN); e **conector não se edita** — trocou token
+ou URL, remova e adicione de novo. No plano Free cabe um único conector personalizado.
+
+*Este passo a passo foi transcrito da documentação oficial; não foi percorrido numa conta Desktop desta
+caixa.* O caminho ensaiado por nós é o do Claude Code, abaixo.
+
+### Arquivo de configuração (Claude Code e clientes que leem `mcpServers`)
+
+Adicione este bloco na configuração de MCP do cliente:
 
 ```json
 {
