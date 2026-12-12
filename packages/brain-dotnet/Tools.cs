@@ -20,8 +20,11 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         [Description("Na listagem (sem code): deslocamento inicial (default 0).")] int offset = 0,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_read_tax_code", "Consulta recusada");
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        // Agent inalcancavel e falha de leitura, nao resposta vazia: McpException => isError=true.
+        if (agent is null) throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma consulta foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -59,9 +62,10 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
 
             return Util.Json(result);
         }
+        catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Consulta não realizada — {ex.Message}");
         }
     }
 
@@ -74,8 +78,11 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         [Description("Incluir detalhes TCD5 para cada linha.")] bool includeDetails = false,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_read_determination", "Consulta recusada");
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        // Agent inalcancavel e falha de leitura, nao resposta vazia: McpException => isError=true.
+        if (agent is null) throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma consulta foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -108,9 +115,10 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
             var treeRows = await relay.QueryAsync(tenantId, treeQ.Sql, treeQ.Params, ct);
             return Util.Json(treeRows);
         }
+        catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Consulta não realizada — {ex.Message}");
         }
     }
 }
@@ -134,6 +142,8 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_write_tax_code");
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_tax_code", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
@@ -153,6 +163,10 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 if (existsCheck.Count > 0 && Util.AsNumber(existsCheck[0], "Cnt") is > 0)
                     return $"Código \"{code}\" já existe.";
             }
+            // best-effort só para conectividade/banco. Uma recusa de segurança chega como McpException e
+            // NUNCA pode ser engolida aqui — engolida, o preview roda contra o tenant da rota e a IA lê
+            // que gravou no cliente que pediu.
+            catch (McpException) { throw; }
             catch { /* pre-check is best-effort (TS swallows) */ }
 
             var insQ = Writes.InsertTaxCode(d, schema);
@@ -289,6 +303,8 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_write_determination");
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_determination", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
@@ -311,6 +327,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 var existing = await relay.QueryAsync(tenantId, existingQ.Sql, new List<object?> { tcd2Id }, ct);
                 if (existing.Count > 0) previewExtra = $"\n\nVigências existentes para este TCD2:\n{Util.Json(existing)}";
             }
+            catch (McpException) { throw; }
             catch { /* pre-read is best-effort (TS swallows) */ }
         }
 
@@ -350,6 +367,9 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 new Dictionary<string, object?> { ["rowsAffected"] = r }, null, ConfirmationGate.Fingerprint(previewToken!));
             return $"{action} TCD3 executado. rowsAffected: {r}";
         }
+        // Defesa em profundidade: uma recusa de seguranca (McpException) que chegar do relay nao pode
+        // trocar de natureza aqui; o catch abaixo a reempacaria como falha de execucao.
+        catch (McpException) { throw; }
         catch (Exception ex)
         {
             Audit.Log(agent.TenantId, "sapb1_write_determination", "YES", q.Sql, null, null, ex.Message,
@@ -373,6 +393,8 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_write_rate");
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_rate", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
@@ -402,6 +424,9 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 new Dictionary<string, object?> { ["rowsAffected"] = r }, null, ConfirmationGate.Fingerprint(previewToken!));
             return $"Alíquota \"{code}\" inserida. rowsAffected: {r}";
         }
+        // Defesa em profundidade: uma recusa de seguranca (McpException) que chegar do relay nao pode
+        // trocar de natureza aqui; o catch abaixo a reempacaria como falha de execucao.
+        catch (McpException) { throw; }
         catch (Exception ex)
         {
             Audit.Log(agent.TenantId, "sapb1_write_rate", "YES", q.Sql, null, null, ex.Message,
@@ -432,6 +457,8 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_write_default_rate");
         ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_default_rate", TenantContext.Current ?? tenantId);
 
         var agent = registry.Resolve(tenantId);
@@ -515,8 +542,11 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         [Description("Incluir famílias que usam esta fórmula.")] bool includeUsage = false,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_read_formulas", "Consulta recusada");
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        // Agent inalcancavel e falha de leitura, nao resposta vazia: McpException => isError=true.
+        if (agent is null) throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma consulta foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -550,9 +580,10 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
 
             return Util.Json(result);
         }
+        catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Consulta não realizada — {ex.Message}");
         }
     }
 
@@ -563,8 +594,11 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         [Description("ID do tipo (1=Fixa, 2=Padrão, 3=Sem Alíquota, 4=Uniforme Nacional, 5=Uniforme Setorial).")] long? typeId = null,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_read_default_rates", "Consulta recusada");
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        // Agent inalcancavel e falha de leitura, nao resposta vazia: McpException => isError=true.
+        if (agent is null) throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma consulta foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -576,9 +610,10 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
             var rows = await relay.QueryAsync(tenantId, q.Sql, byType ? new List<object?> { typeId } : q.Params, ct);
             return Util.Json(rows);
         }
+        catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Consulta não realizada — {ex.Message}");
         }
     }
 
@@ -589,8 +624,11 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         [Description("Incluir linhas com cClassTrib e percentuais.")] bool includeLines = true,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_read_cst_classification", "Consulta recusada");
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        // Agent inalcancavel e falha de leitura, nao resposta vazia: McpException => isError=true.
+        if (agent is null) throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma consulta foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -601,9 +639,10 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
             var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
             return Util.Json(rows);
         }
+        catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Consulta não realizada — {ex.Message}");
         }
     }
 
@@ -614,8 +653,11 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
         [Description("Nome da tabela (ex: \"OSTC\", \"TCD3\"). Se omitido, lista todas.")] string? table = null,
         CancellationToken ct = default)
     {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_inspect_schema", "Consulta recusada");
         var agent = registry.Resolve(tenantId);
-        if (agent is null) return $"Erro: {registry.UnreachableMessage(tenantId)}.";
+        // Agent inalcancavel e falha de leitura, nao resposta vazia: McpException => isError=true.
+        if (agent is null) throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma consulta foi enviada ao SAP.");
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
@@ -632,9 +674,10 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
 
             return Util.Json(rows);
         }
+        catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
         {
-            return $"Erro: {ex.Message}";
+            throw new McpException($"Consulta não realizada — {ex.Message}");
         }
     }
 }

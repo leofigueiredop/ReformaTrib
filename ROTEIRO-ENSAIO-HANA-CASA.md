@@ -56,20 +56,31 @@ Cole cada chamada no cliente MCP, **uma por vez**, e confira a resposta esperada
 | 1.2 | mesma chamada com `confirm:"YES"` e **sem** `previewToken` | `Gravação recusada — confirm="YES" exige o previewToken devolvido pela prévia…` |
 | 1.3 | mesma chamada com `confirm:"YES"` e `previewToken:"00000000000000000000000000000000"` | `Gravação recusada — previewToken inválido: desconhecido, já utilizado ou expirado…` |
 | 1.4 | `sapb1_write_tax_code` com `confirm:"NO"` e `tenantId:"naoexiste"` | `Gravação recusada — Nenhum agent conectado para o tenant "naoexiste" (N agents conectados)…` |
+| 1.5 | `sapb1_read_tax_code` com `tenantId:"ferticarga"` (qualquer tenant que não seja o da rota) | erro com `isError:true`: `Consulta recusada — esta rota está fixada no tenant "casa-do-produtor"; o argumento tenantId="ferticarga" foi recusado (ferramenta "sapb1_read_tax_code"). Nenhuma operação foi enviada ao SAP.` |
 
 **1.4 é o teste que evita escrever no ERP errado.** Medido localmente em 12/12: antes da correção,
 um `tenantId` inexistente caía no agent de **outro** cliente e a prévia saía com o schema errado.
 Se aparecer qualquer SQL com `"02CDPRODUTOR"` ou com schema de outro cliente em 1.4 → **pare**.
 
+**1.5 é a mesma guarda no caminho de leitura.** A frase cita a ferramenta pelo nome — é como você
+distingue a recusa do topo da tool (sem round-trip) da recusa antiga, que saía do relay sem o nome da
+ferramenta. Se a 1.5 devolver dados, o brain ainda é o build anterior: interrompa e faça o redeploy.
+
 Se 1.1–1.3 vierem como texto simples (sem marca de erro) ou passarem direto, o brain ainda é o
 build antigo: interrompa e faça o redeploy.
 
-**Armadilha que fica (P0-10, aceita de propósito):** nas ferramentas de **leitura**, um problema chega
-como texto `Erro: …` **sem** a marca de erro do MCP. Desde hoje a mensagem diz o tenant pedido e
-quantos agents há (`Nenhum agent conectado para o tenant "x" (2 agents conectados)`), então
-"não achei dado" e "não há conexão com este cliente" são casos visivelmente diferentes — mas **leitura
-que devolve `Erro:` não é "zero linhas"**. Se aparecer isso, o ensaio está bloqueado; não conclua nada
-sobre o cadastro do cliente.
+**O que mudou na leitura (P0-10, fechado em 12/12):** falha de leitura agora chega com `isError:true`
+e mensagem `Consulta não realizada — …`: banco/driver inacessível, timeout do relay, `Service Layer`
+desligado no agent e "nenhum agent conectado" (inclusive `tenantId` de cliente que não tem agent). A
+mensagem continua dizendo o tenant pedido e quantos agents há (`Nenhum agent conectado para o tenant
+"x" (2 agents conectados)`), então "não achei dado" e "não há conexão com este cliente" seguem casos
+visivelmente diferentes — mas agora a IA não pode ler o segundo como o primeiro.
+
+**O que fica como texto, de propósito:** `Código "X" não encontrado.`, `Fórmula N não encontrada.`,
+`Tabela "X" não encontrada ou sem colunas.`, lista vazia — resposta legítima, sem `isError`. E os dois
+`Erro: parametersJson deve ser um array JSON…` / `Erro: parametersJson não é JSON válido.`, que são
+validação de entrada. Estes sim continuam `Erro:` em texto plano; se aparecer um deles, o problema é o
+argumento da chamada, não a conexão.
 
 ---
 
@@ -97,7 +108,7 @@ simplesmente **não** reenvie com `confirm:"YES"` — o token expira sozinho.
 O lote falha de propósito no meio. Para escolher **onde**, meça as constraints reais desta company:
 
 ```sql
-SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, LENGTH, POSITION
+SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE_NAME, LENGTH, POSITION
 FROM SYS.TABLE_COLUMNS
 WHERE SCHEMA_NAME = '98ONETESTE' AND TABLE_NAME IN ('OSTC','OTFC','TFC1')
 ORDER BY TABLE_NAME, POSITION;

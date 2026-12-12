@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using ModelContextProtocol;
 
 namespace Rnv.McpBrain;
 
@@ -22,7 +23,10 @@ public sealed class AgentRelay
         var pinned = TenantContext.Current;
         if (!string.IsNullOrEmpty(pinned) && !string.IsNullOrEmpty(tenantId)
             && !string.Equals(pinned, tenantId, StringComparison.OrdinalIgnoreCase))
-            throw new McpBrainException($"Esta rota esta fixada no tenant \"{pinned}\"; o argumento tenantId=\"{tenantId}\" foi recusado.");
+            // McpException e nao McpBrainException: isso e recusa de seguranca, tem de chegar ao cliente como
+            // isError=true. Como McpException nao deriva de McpBrainException, os catches de falha de
+            // conectividade/banco das tools continuam tratando só o que tratavam antes.
+            throw new McpException($"Esta rota esta fixada no tenant \"{pinned}\"; o argumento tenantId=\"{tenantId}\" foi recusado.");
 
         var agent = _registry.Resolve(tenantId)
             ?? throw new McpBrainException($"Nenhum agent conectado{(string.IsNullOrEmpty(tenantId) ? "" : $" para tenant \"{tenantId}\"")}");

@@ -1,3 +1,5 @@
+using ModelContextProtocol;
+
 namespace Rnv.McpBrain;
 
 // Tenant fixed by the MCP route (/mcp/<tenant>). AsyncLocal because the middleware and the tool
@@ -13,6 +15,20 @@ public static class TenantContext
         var previous = Pinned.Value;
         Pinned.Value = tenantId;
         return new Scope(previous);
+    }
+
+    // Um tenantId explicito que conflita com o tenant da rota é recusado — a mesma regra já existe em
+    // AgentRelay.Target, mas lá ela só chega ao chamador por round-trip: nas tools de escrita as
+    // pré-checagens "best-effort" têm um catch sem filtro que engolivia justamente essa recusa, e o
+    // preview corria contra o tenant da rota enquanto o cliente pedia outro tenant. Checar antes de
+    // qualquer round-trip torna a recusa incondicional. McpException => isError=true no SDK.
+    public static void AssertRouteTenant(string? tenantId, string tool, string action = "Gravação recusada")
+    {
+        var pinned = Current;
+        if (string.IsNullOrEmpty(pinned) || string.IsNullOrEmpty(tenantId)) return;
+        if (string.Equals(pinned, tenantId, StringComparison.OrdinalIgnoreCase)) return;
+        throw new McpException($"{action} — esta rota está fixada no tenant \"{pinned}\"; o argumento " +
+            $"tenantId=\"{tenantId}\" foi recusado (ferramenta \"{tool}\"). Nenhuma operação foi enviada ao SAP.");
     }
 
     private sealed class Scope(string? previous) : IDisposable
