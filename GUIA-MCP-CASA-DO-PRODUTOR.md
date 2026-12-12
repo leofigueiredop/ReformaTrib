@@ -1,7 +1,8 @@
 # Conectar e usar o MCP da Casa do Produtor no Claude
 
 Guia para consultor. Sem jargão de programação.
-Estado medido em 12/12/2026, contra o endpoint no ar.
+Estado re-medido em 12/12/2026 às ~15:45, contra o endpoint no ar (build `f53342a`, 14 tools,
+certificado válido, agente da Casa reconectado).
 
 ---
 
@@ -17,7 +18,7 @@ O que você precisa entender de entrada:
 - O MCP **não é o Córtex** e não é uma tela. Ele não mostra relatório nem gráfico. Ele responde à IA.
 - Quem faz a consulta não é o Claude: é um pequeno programa (o "agente") rodando dentro da rede da
   Casa do Produtor. Se esse programa estiver desligado, nenhuma consulta funciona — e a mensagem de
-  erro é sempre do tipo "nenhum agent conectado".
+  erro é sempre do tipo "Consulta não realizada — Nenhum agent conectado…".
 - O MCP enxerga o **cadastro** da Reforma Tributária e os **documentos** gravados no banco. Ele não
   reprocessa cálculo, não simula nota e não substitui a opinião do consultor.
 
@@ -34,7 +35,7 @@ Adicione este bloco na configuração de MCP do Claude:
   "mcpServers": {
     "rnv-sapb1-casa-do-produtor": {
       "type": "http",
-      "url": "http://hqdrc49m9ee85psebn5wpdjw.212.28.181.231.sslip.io/mcp/casa-do-produtor",
+      "url": "https://mcp-sapb1.seafeetlabs.tech/mcp/casa-do-produtor",
       "headers": {
         "Authorization": "Bearer <token da Casa do Produtor>"
       }
@@ -52,7 +53,7 @@ não copie o token para chat, print, documento ou repositório.
 ```bash
 claude mcp add --transport http rnv-sapb1-casa-do-produtor \
   --header "Authorization: Bearer <token da Casa do Produtor>" \
-  http://hqdrc49m9ee85psebn5wpdjw.212.28.181.231.sslip.io/mcp/casa-do-produtor
+  https://mcp-sapb1.seafeetlabs.tech/mcp/casa-do-produtor
 ```
 
 ### Depois de conectar
@@ -60,15 +61,18 @@ claude mcp add --transport http rnv-sapb1-casa-do-produtor \
 Confirme em uma conversa: *"liste as tools do servidor rnv-sapb1-casa-do-produtor"*.
 Tem que aparecer **14 tools**. Se aparecer zero, a configuração não carregou — reinicie o Claude.
 
-### As duas coisas que mais quebram a conexão
+### As três coisas que mais quebram a conexão
 
 1. **Use a URL com `/mcp/casa-do-produtor` no final.** A URL sem essa parte é a rota genérica: ela
    funciona, mas não trava o cliente. Com a rota do nome, o servidor amarra cada chamada à Casa do
    Produtor e recusa pedido que aponte para outro cliente. Um token só vale para um cliente.
-2. **A URL é `http`, não `https`.** É o estado atual do serviço no ar. Na prática isso quer dizer que
-   o token viaja sem criptografia entre o seu computador e o servidor. Por enquanto é aceitável
-   porque o serviço está atrás de rota e token próprios; não use essa configuração em rede pública
-   nem distribua o bloco pronto para fora da equipe.
+2. **Use o endereço `https://mcp-sapb1.seafeetlabs.tech`.** É o domínio próprio do serviço, com
+   certificado válido (Let's Encrypt, medido em 12/12) — o token vai criptografado. O endereço antigo
+   `…212.28.181.231.sslip.io` ainda responde em `http`, mas **o `https` daquele hostname parou de servir
+   o serviço** depois do último deploy (certificado padrão do proxy e `404`), e em `http` o token viaja
+   em claro. Se o cliente MCP reclamar de certificado ou devolver `404`, o erro é esse: troque a URL.
+3. **Não distribua o bloco pronto.** Ele contém o token da Casa do Produtor; cada consultor recebe o
+   seu por canal controlado.
 
 ---
 
@@ -112,9 +116,11 @@ estiver fazendo isso, mande: *"consulte o catálogo do domínio antes de escreve
 | `sapb1_sl_read` | Lê pela Service Layer (GET). |
 | `sapb1_sl_write` | Cria/altera/cancela documento pela Service Layer, com etapa de preview. |
 
-**Na Casa do Produtor, hoje, as duas não funcionam.** Medido em 12/12: o agente instalado lá não tem
-Service Layer configurada, e a resposta é um erro de `BaseAddress`. Não é pane — é função não ligada
-naquele cliente. Continue tudo pelo `sapb1_query`.
+**Na Casa do Produtor, hoje, as duas não funcionam.** Re-medido em 12/12: o agente instalado lá não tem
+Service Layer configurada, e a resposta vem marcada como **erro**, com o texto
+`Consulta não realizada — Service Layer desligado neste agent (Agent:SlBaseUrl vazio no appsettings)`.
+Não é pane — é função não ligada naquele cliente (antes aparecia um erro cru de `BaseAddress`).
+Continue tudo pelo `sapb1_query`.
 
 ---
 
@@ -151,6 +157,31 @@ Ruim (e por quê):
 
 ---
 
+## 5.1 Escrever no cadastro: o passo a passo de duas chamadas
+
+É assim que toda gravação acontece — não existe atalho, e isso é proteção sua diante do cliente.
+
+1. Peça em linguagem de negócio: *"mostre o que seria alterado no código 5102002R para a alíquota de
+   IBS ficar 2,5, **sem gravar**"*. O MCP chama a ferramenta com `confirm="NO"`.
+2. **Leia a prévia linha por linha.** Ela mostra o SQL exato, os parâmetros, o schema onde vai cair
+   (tem que ser `98ONETESTE`, a base de teste) e o modo de execução: **`LOTE ATÔMICO`** significa que
+   as statements viram uma transação só — se uma falhar, nenhuma fica. Se aparecer `FALLBACK`, o agente
+   ali conectado é antigo: avise antes de gravar.
+3. Confira o **antes**: peça a leitura do registro atual na mesma conversa, com número.
+4. Só então autorize: *"confirma"*. O MCP reenvia a **mesma chamada** com `confirm="YES"` e o
+   `previewToken` da prévia.
+5. Confira o **depois**: releia o mesmo registro. `rowsAffected: 1` e o valor novo na leitura é o par de
+   provas que vai no seu relatório.
+
+Regras que decorrem do que está implementado: o token vale **15 minutos** e **uma vez só**; se você
+mudar qualquer palavra do pedido entre a prévia e a confirmação, o servidor recusa (e é bom que recuse);
+**não há `DELETE`** — o que entra errado é corrigido por edição, não por remoção. E a prévia não é um
+ensaio isolado: para criação de código, ela já escolhe o identificador novo consultando o banco, então
+**se mais alguém gravar cadastro nesse intervalo, o servidor recusa o seu token** — refazer a prévia é o
+caminho certo, não forçar a execução.
+
+---
+
 ## 6. O que ele faz bem
 
 - Ler e comparar cadastro em segundos, sem SSMS, sem abrir o SAP.
@@ -168,43 +199,67 @@ Ruim (e por quê):
 - **Não conhece a interpretação fiscal.** Ele devolve número e estrutura. A decisão de se aquilo está
   certo perante a lei é sua.
 - **Não funciona sem o agente ligado.** Agente parado = todas as ferramentas de dados falham, com a
-  mesma cara de "nenhum agent conectado".
+  mesma cara de "Consulta não realizada — Nenhum agent conectado…" (marcado como erro).
 
 ---
 
 ## 8. As travas de hoje (leia antes de gravar qualquer coisa)
 
-Medidas em 12/12/2026. Isto não é opinião, é estado:
+Re-medidas em 12/12/2026 às ~15:40, no endpoint no ar. Isto não é opinião, é estado:
 
 1. **O banco atendido hoje é o de TESTE** — schema `98ONETESTE`. A base de produção é outra
    (`02CDPRODUTOR`). Em cada resposta, o campo `schema` diz onde aquilo foi lido. Nunca apresente
    número como vindo de produção sem conferir esse campo.
-2. **A trava de confirmação real das escritas ainda não está no ar.** O código com o mecanismo de
-   preview/token existe no repositório (commit de 12/12 12:19), mas o serviço em execução é anterior
-   a ele — deduzido do tempo de atividade do processo (~14,6 h, iniciado na noite de 11/12).
-   Consequência prática: hoje uma escrita pode executar sem a etapa de confirmação. **Regra para a
-   equipe: nenhuma escrita neste cliente sem alguém acompanhando a chamada e conferindo o antes/depois.**
-3. **O limite de linhas está decorativo.** O agente instalado é o build antigo e ignora o parâmetro de
-   teto: medido com `maxRows=10` retornando 555 linhas. Ou seja: coloque `WHERE` e `COUNT` nas
-   consultas. Consulta ampla demais não é bloqueada — é ela que derruba a conexão com o agente.
-4. **Service Layer não configurada** neste cliente (item 3 da seção anterior).
+2. **A trava de confirmação está no ar e é obrigatória.** Medido: `confirm="NO"` devolve a prévia com
+   o SQL e um `previewToken`; `confirm="YES"` **só executa com esse token** — uso único, validade de
+   15 minutos, e qualquer diferença de parâmetro ou de SQL invalida o token. Pedir `confirm="YES"` sem
+   token, com token errado ou com `confirm` aproximado (**"yes"**, **"Sim"**, vazio) é recusado **antes
+   de qualquer consulta ao SAP**. Ou seja: nenhuma escrita acontece com um passo só.
+3. **Escrita em lote é transação única.** Várias statements numa chamada só: se uma falhar, nenhuma
+   fica — medido na base de teste com leitura de volta depois (0 linhas). Lote acima de 200 statements
+   é recusado na prévia; divida em duas prévias.
+4. **`DELETE` não existe.** Nem por SQL nem por ferramenta. Limpar linha de teste é manual, por quem
+   administra o banco. Escrita é reversível só enquanto for prévia.
+5. **O teto de linhas vale no agente instalado.** Re-medido às 15:47, depois de você reiniciar o serviço:
+   `maxRows=5` devolve **5 linhas** com `"truncated": true` (o build antigo devolvia 555 linhas sem
+   olhar o parâmetro). Continue usando `WHERE` e `COUNT`: consulta ampla é o que derruba a conexão com o
+   agente.
+6. **Service Layer continua desligada** neste cliente — item 3 da seção anterior.
+7. **Um token vale um cliente.** Medido: token da Casa na rota de outro cliente devolve `401`, e
+   pedir `tenantId` de outro cliente dentro da rota da Casa é recusado na hora.
 
-Resolver 2, 3 e 4 depende de: republicar/deployar o build atual e reinstalar o agente na máquina da
-Casa do Produtor com Service Layer apontando para o servidor deles. Isso é tarefa de infraestrutura,
-com seu aval, não do consultor.
+O que ainda depende de infraestrutura, não do consultor: ligar a Service Layer na máquina da Casa,
+decidir a janela de gravação em produção (`02CDPRODUTOR`), e a rotação de credenciais — essa última
+pendência sua, adiada em 11/12.
 
 ---
 
 ## 9. Erro apareceu — o que significa
 
-| Mensagem | O que é | O que fazer |
+Tabela escrita com o **texto real medido no ar em 12/12 ~15:47** (cada linha abaixo é o que o servidor
+devolve de fato, não tradução livre).
+
+Primeiro, como saber se falhou de verdade: a resposta vem **marcada como erro** (`isError`). Isso mudou
+em 12/12 — antes, agente desligado, erro do banco e timeout chegavam como **texto comum** começando com
+`Erro:`, com a mesma cara de uma resposta. Hoje: **falha = erro marcado**, e "não existe" continua texto
+simples. Se a sua anotação, planilha ou script procura o prefixo `Erro:`, **troque pela marca de erro** —
+senão você passa a ver como resposta normal justamente o caso em que não havia dado nenhum.
+
+| Mensagem (medida) | O que é | O que fazer |
 |---|---|---|
-| `nenhum agent conectado` | O programa dentro da rede do cliente está desligado ou sem VPN. | Avisar quem administra; não é erro seu. |
-| `invalid column name: XXX` | Nome de coluna errado. É resposta normal, não pane. | Pedir `sapb1_inspect_schema` na tabela e refazer. |
-| `consulta recusada — aceita apenas SELECT ou WITH` | O guard bloqueou escrita por SQL. | Correto: seguir por leitura ou pela Service Layer. |
-| `BaseAddress must be set` | Service Layer não configurada neste cliente. | Usar `sapb1_query`. |
-| Resposta enorme / conexão cai | Consulta sem filtro estourou o transporte. | Reduzir com `WHERE`, `COUNT` ou agregação. |
-| `401` no token | Token errado, de outro cliente, ou rota trocada. | Conferir URL com `/mcp/casa-do-produtor` e o token da chave certa. |
+| `Consulta não realizada — Nenhum agent conectado para o tenant "casa-do-produtor" (0 agents conectados). Confira Agent__TenantId no agent ou use a rota /mcp/<tenant>` | O programa dentro da rede da Casa está parado, sem VPN, ou o servidor reiniciou e ele ainda não voltou. **Nada foi consultado.** | Avisar quem administra. Não é erro seu. |
+| `Consulta não realizada — ERROR [S1000] [SAP AG][LIBODBCHDB DLL][HDBODBC] General error;260 invalid column name: ZZNAOTEM: line 1 col 8 (at pos 7)` | Nome de coluna errado: o banco recusou a consulta inteira. | Pedir `sapb1_inspect_schema` na tabela e refazer com o nome real. |
+| `Consulta não realizada — ERROR [42S02] … invalid table name: Could not find table/view ZZNAOTEXISTE in schema 98ONETESTE` | Nome de tabela errado — e o trecho `in schema 98ONETESTE` confirma **onde** ele estava procurando. | `sapb1_catalog` (seção `reforma`), depois `sapb1_inspect_schema`. |
+| `Consulta não realizada — Service Layer desligado neste agent (Agent:SlBaseUrl vazio no appsettings).` | Service Layer não configurada neste cliente. Função não ligada, não é pane. | Seguir tudo por `sapb1_query`. |
+| `Consulta recusada — Consulta geral aceita apenas SELECT ou WITH. Nenhuma consulta foi enviada ao SAP.` | O `sapb1_query` é somente leitura por construção: `INSERT`/`UPDATE`/`DELETE` por SQL não existem. | Usar as ferramentas de escrita (`sapb1_write_*`), que têm prévia e confirmação. |
+| `Consulta recusada — esta rota está fixada no tenant "casa-do-produtor"; o argumento tenantId="outro" foi recusado (ferramenta "sapb1_query"). Nenhuma operação foi enviada ao SAP.` | A IA pediu dado de **outro cliente** dentro da rota da Casa. Trava deliberada — nenhum dado de outro cliente atravessa esta rota, e a recusa acontece **antes** de sair qualquer consulta. | Não insista com `tenantId`. Outro cliente = outra rota, outro token. |
+| `Gravação recusada — previewToken expirado (validade de 15 minutos). Faça uma nova prévia com confirm="NO". Nenhuma operação foi enviada ao SAP.` | A prévia venceu — ou o servidor foi reiniciado no meio (deploy derruba as prévias abertas). | Refazer `confirm="NO"` e confirmar logo em seguida. |
+| `Gravação recusada — previewToken não corresponde a esta operação: tenant, schema, ferramenta, SQL ou parâmetros mudaram desde a prévia. Refazendo a prévia com confirm="NO".` | Mudou qualquer coisa entre a prévia e a execução — inclusive um caractere do SQL ou um identificador tomado por outro usuário no intervalo. | Refazer a prévia. **Não** remendar o token antigo. |
+| `Gravação recusada — previewToken já foi utilizado (uso único). Faça uma nova prévia com confirm="NO".` | Este token já executou. | Antes de refazer, **confira se a gravação anterior já fez o que você queria** — senão grava duas vezes. |
+| `Código "ZZZZ-9999" não encontrado.` · `Fórmula 99 não encontrada.` · `Tabela "ZZNAOTABELA" não encontrada ou sem colunas.` | **Resposta legítima**: não existe. Não vem marcada como erro. | Seguir a investigação e registrar a ausência como achado. |
+| `Erro: parametersJson não é JSON válido.` | A IA mandou parâmetros malformados. Validação de entrada, nada foi executado. | Pedir de novo; corrigível na hora. |
+| `401` | Token errado, de outro cliente, ou rota trocada. | Conferir a URL terminando em `/mcp/casa-do-produtor`, no endereço **https**, e o token da chave certa. |
+| Resposta enorme / a conexão cai | Consulta sem filtro estourou o transporte com o agente. | Reduzir com `WHERE`, `COUNT` ou agregação. O teto `maxRows` é respeitado pelo agente instalado (medido: `maxRows=5` → 5 linhas com `"truncated": true`), mas não substitui filtro. |
 
 ---
 
