@@ -70,6 +70,18 @@ public sealed class AgentRelay
         return res;
     }
 
+    // DI API: o agent devolve {Json, Error}. Error preenchido é falha — nunca lista vazia — porque o
+    // consultor precisa ler que nada foi enviado (ou que o call continua em voo) em vez de concluir
+    // "não existe". Json nulo sem Error também é erro: resposta oca não é resultado.
+    public async Task<string> DiApiAsync(string? tenantId, DiApiRequest req, CancellationToken ct)
+    {
+        var res = await Invoke<DiApiResult>(tenantId, "RunDiApi", req, ct);
+        if (!string.IsNullOrEmpty(res.Error)) throw new McpBrainException(res.Error);
+        if (res.Json is null)
+            throw new McpBrainException("O agent respondeu à DI API sem payload e sem erro; o resultado não é interpretado como vazio.");
+        return res.Json;
+    }
+
     private async Task<T> Invoke<T>(string? tenantId, string method, object payload, CancellationToken ct)
     {
         var target = Target(tenantId);

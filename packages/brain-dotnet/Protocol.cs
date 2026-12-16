@@ -23,6 +23,9 @@ public sealed record MutateRequest(string Sql, IReadOnlyList<object?>? Params = 
 public sealed record MutateStatement(string Sql, IReadOnlyList<object?>? Params = null);
 public sealed record MutateBatchRequest(IReadOnlyList<MutateStatement> Statements);
 public sealed record SlRelayRequest(string Url, string Method, IReadOnlyDictionary<string, string>? Headers, string? Body);
+// Espelho do agent (Protocol.cs dos dois lados): comando DI API + payload JSON. Ver
+// packages/agent-dotnet/Protocol.cs.
+public sealed record DiApiRequest(string Command, string? PayloadJson, int? TimeoutMs);
 
 // Results returned agent -> brain.
 public sealed record QueryResult(IReadOnlyList<Dictionary<string, object?>>? Rows, string? Error);
@@ -31,3 +34,4 @@ public sealed record MutateResult(int? RowsAffected, string? Error);
 public sealed record MutateBatchResult(IReadOnlyList<int>? RowsAffected, string? Error, bool RolledBack);
 public sealed record RelayStatus(int Status, string? Text, IReadOnlyList<string>? SetCookies);
 public sealed record SlRelayResult(RelayStatus? Result, string? Error);
+public sealed record DiApiResult(string? Json, string? Error);

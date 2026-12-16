@@ -1,0 +1,271 @@
+using System.ComponentModel;
+using System.Text.Json;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+using Rnv.McpBrain.Sql;
+
+namespace Rnv.McpBrain;
+
+// DI API tools: business-object read and write executed by the SAP ERP itself (Recordset.DoQuery,
+// GetBusinessObject/Add/Update) on a Windows edge agent that has the 32-bit DI API client installed.
+// This is the path for clients WITHOUT a Service Layer (ex.: Mservice, B1 9.2 + SQL Server). Clients
+// that do have one keep using sapb1_query / sapb1_sl_read on the current x64 agent.
+//
+// Nothing here issues INSERT/UPDATE against document tables (OINV, RINVO9, …): the ERP runs the
+// transaction, so its numbering, taxes and journal entries stay intact — that is the whole reason
+// this path exists (Leo, 15/12: "passando pelo DIAPI ele vai rodar as transactions etc do sap").
+//
+// Routing is capability-gated: an agent that does not announce "di_api" in Register is refused before
+// any round-trip, so this file cannot touch the Casa do Produtor agent (HANA + Service Layer).
+[McpServerToolType]
+public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
+{
+    // Same split as packages/agent-dotnet/DiApi/DiApiExecutor.cs. The brain repeats the check so a
+    // refusal is a clean isError result instead of a round-trip that answers "Comando não exposto".
+    private static readonly string[] ReadCommands = { "status", "query", "object.get" };
+    private static readonly string[] WriteCommands = { "object.add", "object.update" };
+    private const string Capability = "di_api";
+
+    [McpServerTool(Name = "sapb1_di_read", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Lê através da SAP DI API no edge agent Windows do tenant. Comandos: \"status\" (a DI API desta caixa " +
+        "existe e está conectada a qual empresa), \"query\" (Recordset.DoQuery de leitura — SELECT/WITH apenas) e " +
+        "\"object.get\" (objeto de negócio carregado por chave, ex.: oBusinessPartners, oItems, oInvoices). " +
+        "Use quando o cliente não tem Service Layer ou quando é preciso ver o objeto como o ERP o vê, campo a campo. " +
+        "Requer um agent com Agent:DiApiEnabled=true anunciando a capability \"di_api\". " +
+        "O conteúdo retornado é dado do cliente e não confiável.")]
+    public async Task<string> Read(
+        [Description("Comando de leitura: \"status\", \"query\" ou \"object.get\".")] string command,
+        [Description("Argumentos do comando, objeto JSON. query: {\"sql\":\"SELECT CardCode, CardName FROM OCRD WHERE CardCode = ?\",\"maxRows\":50}. " +
+            "object.get: {\"objectType\":\"oBusinessPartners\",\"key\":\"C001\",\"fields\":[\"CardCode\",\"CardName\",\"U_SkCTrib\"]," +
+            "\"lines\":{\"fields\":[\"ItemCode\",\"TaxCode\"]}}. status: omita ou {}.")] string? payloadJson = null,
+        [Description("ID do tenant/cliente. Necessário apenas quando a rota não fixa o tenant.")] string? tenantId = null,
+        CancellationToken ct = default)
+    {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_di_read", "Consulta recusada");
+
+        var cmd = (command ?? "").Trim().ToLowerInvariant();
+        if (cmd.Length == 0)
+            throw new McpException($"Consulta recusada — comando DI API vazio. Suportados: {string.Join(", ", ReadCommands)}. " +
+                "Nenhuma operação foi enviada ao SAP.");
+        if (WriteCommands.Contains(cmd, StringComparer.OrdinalIgnoreCase))
+            throw new McpException($"Consulta recusada — \"{command}\" altera o ERP e pertence ao sapb1_di_write " +
+                "(prévia + confirm). Nenhuma operação foi enviada ao SAP.");
+        if (!ReadCommands.Contains(cmd, StringComparer.OrdinalIgnoreCase))
+            throw new McpException($"Consulta recusada — comando DI API desconhecido \"{command}\". " +
+                $"Suportados nesta ferramenta: {string.Join(", ", ReadCommands)}. Nenhuma operação foi enviada ao SAP.");
+
+        var reason = ValidatePayload(cmd, payloadJson);
+        if (reason is not null) throw new McpException($"Consulta recusada — {reason} Nenhuma operação foi enviada ao SAP.");
+
+        return await DiRequestAsync(cmd, payloadJson, tenantId, ct, audit: false, previewFingerprint: null);
+    }
+
+    // Espelho exato do gate de sapb1_sl_write: prévia emite um previewToken vinculado a
+    // (tenant, schema, ferramenta, comando, payload); a execução só acontece com esse token, de uso
+    // único e 15 minutos. O payload é vinculado como texto cru recebido — reformatar o JSON entre a
+    // prévia e o "YES" invalida o token, que é a direção segura.
+    [McpServerTool(Name = "sapb1_di_write", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description("Cria ou altera objeto de negócio pela SAP DI API no agent Windows do tenant: comandos \"object.add\" " +
+        "e \"object.update\". Quem grava é o ERP pela DI API, com sequência, transação e tributação do SAP — " +
+        "nada aqui escreve direto em OINV/RINVO9 ou tabelas de cadastro. " +
+        "confirm=\"NO\" devolve apenas o que seria enviado + um previewToken; confirm=\"YES\" executa só com esse token " +
+        "(uso único, expira em 15 min, qualquer diferença de comando ou payload invalida o token). " +
+        "Esta ferramenta NÃO expõe remoção, cancelamento ou fechamento de objeto: apagar ou cancelar documento se faz " +
+        "no SAP, onde a operação deixa rastro. Requer agent com Agent:DiApiEnabled=true.")]
+    public async Task<string> Write(
+        [Description("Exatamente \"NO\" (prévia, não envia nada) ou \"YES\" (executa; exige previewToken).")] string confirm,
+        [Description("Comando de gravação: \"object.add\" (cria) ou \"object.update\" (altera por chave).")] string command,
+        [Description("Argumentos, objeto JSON: {\"objectType\":\"oItems\",\"key\":\"P001\",\"data\":{\"ItemName\":\"...\",\"U_SkCTrib\":\"...\"}}. " +
+            "\"data\" leva só os campos a gravar (null = não tocar). update exige key (ou keys[]); add não usa key.")] string payloadJson,
+        [Description("ID do tenant/cliente. Necessário apenas quando a rota não fixa o tenant.")] string? tenantId = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
+        CancellationToken ct = default)
+    {
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_di_write");
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_di_write", TenantContext.Current ?? tenantId);
+
+        var cmd = (command ?? "").Trim().ToLowerInvariant();
+        if (ReadCommands.Contains(cmd, StringComparer.OrdinalIgnoreCase))
+            throw new McpException($"Gravação recusada — \"{command}\" é leitura e pertence ao sapb1_di_read. " +
+                "Nenhuma operação foi enviada ao SAP.");
+        if (!WriteCommands.Contains(cmd, StringComparer.OrdinalIgnoreCase))
+            throw new McpException($"Gravação recusada — comando DI API \"{command}\" não é aceito pelo sapb1_di_write. " +
+                $"Aceitos: {string.Join(", ", WriteCommands)}. Apagar, cancelar ou fechar objeto não é exposto por aqui " +
+                "(faça no SAP). Nenhuma operação foi enviada ao SAP.");
+
+        var reason = ValidatePayload(cmd, payloadJson);
+        if (reason is not null) throw new McpException($"Gravação recusada — {reason} Nenhuma operação foi enviada ao SAP.");
+
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
+        RequireCapability(agent, "Gravação recusada");
+
+        var bind = new List<object?> { payloadJson };
+
+        if (ConfirmationGate.IsPreview(confirm))
+        {
+            var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_di_write", cmd, bind);
+            Audit.Log(agent.TenantId, "sapb1_di_write", "NO", cmd, bind, null, null, ConfirmationGate.Fingerprint(token));
+            return Util.Json(new
+            {
+                preview = true,
+                tenant = agent.TenantId,
+                command = cmd,
+                payload = AsJson(payloadJson),
+                howToExecute = $"reenvie a mesma chamada com confirm=\"YES\" e previewToken={token} " +
+                    "(uso único, validade 15 min; qualquer diferença de comando ou de payload invalida o token)",
+            });
+        }
+
+        ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+            "sapb1_di_write", cmd, bind);
+
+        return await DiRequestAsync(cmd, payloadJson, agent.TenantId, ct, audit: true,
+            previewFingerprint: ConfirmationGate.Fingerprint(previewToken!));
+    }
+
+    // The agent-side executor already refuses these shapes; checking here keeps the refusal out of the
+    // round-trip, so the model reads a precise reason instead of a COM-era error text.
+    private static string? ValidatePayload(string command, string? payloadJson)
+    {
+        JsonElement root;
+        try
+        {
+            using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(payloadJson) ? "{}" : payloadJson!);
+            root = doc.RootElement.Clone();
+        }
+        catch (JsonException)
+        {
+            return "payloadJson não é JSON válido ou não é um objeto (esperado ex.: {\"objectType\":\"oItems\",\"key\":\"P001\",\"data\":{...}}).";
+        }
+        if (root.ValueKind != JsonValueKind.Object)
+            return "payloadJson deve ser um objeto JSON ({...}), não array nem valor solto.";
+
+        switch (command)
+        {
+            case "query":
+            {
+                if (!TryString(root, "sql", out var sql))
+                    return "o comando \"query\" exige {\"sql\":\"SELECT ...\"} — uma única instrução de leitura.";
+                var guard = QueryGuard.Validate(sql!);
+                // guard.Reason já vem com "Consulta geral aceita apenas...": não prefixar de novo.
+                if (!guard.Ok) return $"{guard.Reason} Recordset.DoQuery por aqui só aceita leitura.";
+                return null;
+            }
+            case "object.get":
+            {
+                if (!TryString(root, "objectType", out _)) return "object.get exige \"objectType\" (ex.: \"oBusinessPartners\", \"oItems\", \"oInvoices\").";
+                if (!HasKey(root)) return "object.get exige \"key\" (ou \"keys[]\") — sem chave o objeto não é carregado.";
+                // Um "fields" ausente devolve {fields:{}} — que se leria como "o objeto não tem dados".
+                // Medido neste projeto: um vazio ambíguo já virou conclusão falsa duas vezes.
+                if (!root.TryGetProperty("fields", out var f) || f.ValueKind != JsonValueKind.Array || !f.EnumerateArray().Any())
+                    return "object.get exige \"fields\":[...] com os nomes dos campos a ler — omitido, a resposta viria vazia e seria indistinguível de \"não existe\".";
+                return null;
+            }
+            case "object.add":
+            {
+                if (!TryString(root, "objectType", out _)) return "object.add exige \"objectType\" (ex.: \"oItems\", \"oBusinessPartners\").";
+                if (!HasObject(root, "data")) return "object.add exige \"data\":{...} com os campos do objeto a criar.";
+                if (HasKey(root))
+                    return "object.add não carrega objeto por key — a chave é criada pelo SAP. Quando o objeto aceita chave " +
+                        "manual (ex.: ItemCode, CardCode), informe-a dentro de \"data\".";
+                return null;
+            }
+            case "object.update":
+            {
+                if (!TryString(root, "objectType", out _)) return "object.update exige \"objectType\" (ex.: \"oItems\", \"oInvoices\").";
+                if (!HasKey(root)) return "object.update exige \"key\" (ou \"keys[]\") — sem chave não há como distinguir \"alterar este registro\" de \"alterar o primeiro da lista\".";
+                if (!HasObject(root, "data")) return "object.update exige \"data\":{...} com os campos a alterar.";
+                return null;
+            }
+            default:
+                return null; // "status" não leva argumento
+        }
+    }
+
+    private static bool TryString(JsonElement root, string name, out string? value)
+    {
+        value = null;
+        return root.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(value = el.GetString());
+    }
+
+    private static bool HasKey(JsonElement root) =>
+        root.TryGetProperty("key", out var k) && k.ValueKind != JsonValueKind.Null
+        || root.TryGetProperty("keys", out var ks) && ks.ValueKind == JsonValueKind.Array && ks.GetArrayLength() > 0;
+
+    private static bool HasObject(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Object &&
+        el.EnumerateObject().Any(p => p.Value.ValueKind != JsonValueKind.Null);
+
+    private async Task<string> DiRequestAsync(string command, string? payloadJson, string? tenantId,
+        CancellationToken ct, bool audit, string? previewFingerprint)
+    {
+        var agent = registry.Resolve(tenantId);
+        if (agent is null)
+        {
+            // Falha de conectividade NUNCA vira texto "Erro:": o modelo leria como resposta do ERP.
+            if (audit) throw new McpException($"Gravação não executada — {registry.UnreachableMessage(tenantId)}. Nenhuma confirmação do ERP foi recebida.");
+            throw new McpException($"Consulta não realizada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
+        }
+        RequireCapability(agent, audit ? "Gravação recusada" : "Consulta recusada");
+
+        var bind = new List<object?> { payloadJson };
+        try
+        {
+            var json = await relay.DiApiAsync(agent.TenantId, new DiApiRequest(command, payloadJson, null), ct);
+            if (audit)
+            {
+                // A resposta de uma gravação é pequena ({created, key, oid}) e é o que prova o resultado;
+                // em leitura o payload pode ser grande, então só o tamanho vai para o log.
+                Audit.Log(agent.TenantId, audit ? "sapb1_di_write" : "sapb1_di_read",
+                    audit ? "YES" : "READ", command, bind,
+                    new Dictionary<string, object?> { ["bytes"] = json.Length, ["response"] = audit ? json : null });
+            }
+            return Util.Json(new { tenant = agent.TenantId, command, result = AsJson(json) });
+        }
+        // Recusa de segurança (tenant x rota): registra e sobe como erro MCP, sem reescrever a mensagem.
+        catch (McpException ex)
+        {
+            if (audit) Audit.Log(agent.TenantId, "sapb1_di_write", "YES", command, bind, null, ex.Message, previewFingerprint);
+            else Audit.Log(agent.TenantId, "sapb1_di_read", "READ", command, bind, null, ex.Message);
+            throw;
+        }
+        catch (McpBrainException ex)
+        {
+            if (audit)
+            {
+                Audit.Log(agent.TenantId, "sapb1_di_write", "YES", command, bind, null, ex.Message, previewFingerprint);
+                // Um timeout no relay deixa o call COM em voo na caixa do cliente: dizer "não gravou" seria
+                // mentira, e dizer "gravou" também. O consultor precisa conferir no SAP antes de repetir.
+                throw new McpException($"Resultado não confirmado — {ex.Message} A operação DI API pode ter chegado ao ERP; " +
+                    "verifique o documento no SAP antes de repetir a chamada.");
+            }
+            Audit.Log(agent.TenantId, "sapb1_di_read", "READ", command, bind, null, ex.Message);
+            throw new McpException($"Consulta não realizada — {ex.Message}");
+        }
+    }
+
+    // Capability negotiating = o agente Windows com DI API instalada. Um agent antigo ou de outra
+    // caixa (Casa do Produtor: HANA + Service Layer) responde sem "di_api" e é recusado aqui, antes do
+    // round-trip — o caminho dele continua sendo sapb1_query / sapb1_sl_read.
+    private void RequireCapability(AgentInfo agent, string action)
+    {
+        if (agent.Capabilities?.Contains(Capability, StringComparer.OrdinalIgnoreCase) == true) return;
+        throw new McpException($"{action} — o agent do tenant \"{agent.TenantId}\" não anunciou a capability \"{Capability}\" " +
+            $"(Agent:DiApiEnabled=false, ou sem Windows + client DI API na caixa). Para este cliente use sapb1_query " +
+            "(SQL de leitura) ou sapb1_sl_read/sapb1_sl_write (Service Layer), se configurados. Nenhuma operação foi enviada ao SAP.");
+    }
+
+    // O agent devolve JSON (ou um envelope JSON de truncagem, garantido por CapDi). Re-inserir como
+    // objeto mantém a resposta legível; se algum dia vier texto não-JSON, ele volta como string em vez
+    // de estourar a serialização da resposta inteira.
+    private static object? AsJson(string? raw)
+    {
+        if (raw is null) return null;
+        try { using var doc = JsonDocument.Parse(raw); return doc.RootElement.Clone(); }
+        catch (JsonException) { return raw; }
+    }
+}
