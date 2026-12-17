@@ -37,9 +37,14 @@ public sealed class CatalogTools
 
         1) "Código de imposto / código fiscal"
            OSTC: Code, Name, Rate, TfcId, ValidForAR, ValidForAP
+           STC1: STCCode, Line_ID, STACode, STAType, TaxOnTCode, TaxOnTType, EfctivRate, FmlId,
+             CstCodeIn, CstSuffix, LogInstanc — UMA linha por componente do código (ICMS, IPI, PIS,
+             COFINS, CBS, IBS-UF...). STAType casa com TFC1.TypeId e FmlId com TFC1.FmlId.
            Tool de leitura: sapb1_read_tax_code. Escrita: sapb1_write_tax_code.
            Rate é a alíquota gravada no próprio código. Quando a família tem fórmula (TfcId -> TFC1),
            o motor não usa OSTC.Rate — confirme pela família antes de afirmar qualquer valor.
+           A família (TFC1) diz QUAIS componentes o código tem; o STC1 diz QUANTO cada um cobra.
+           OSTC sem STC1 não calcula nada: cheque as duas tabelas antes de dizer que está completo.
 
         2) "Por que esse código calcula esse valor / ordem do cálculo"
            TFC1: TfcId, DispOrder, TypeId, FmlId — uma linha por tipo de cálculo dentro da família.

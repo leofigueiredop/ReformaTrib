@@ -57,6 +57,16 @@ public static class TaxCodes
             new List<object?> { tfcId });
     }
 
+    // STC1 = quanto cada componente do código cobra. STAType casa com TFC1.TypeId e FmlId com
+    // TFC1.FmlId — é o par que liga a família ao valor. Medido 17/12 na ZTesteMService.
+    public static QuerySpec GetTaxCodeComponents(DbDialect d, string? schema)
+    {
+        var stc1 = T(d, "STC1", schema);
+        return new QuerySpec(
+            $"SELECT {C(d, "Line_ID")}, {C(d, "STACode")}, {C(d, "STAType")}, {C(d, "EfctivRate")}, {C(d, "FmlId")}, {C(d, "CstCodeIn")}, {C(d, "CstSuffix")} FROM {stc1} WHERE {C(d, "STCCode")} = {d.Param(0)} ORDER BY {C(d, "Line_ID")}",
+            new List<object?>());
+    }
+
     public static QuerySpec CheckTaxCodeExists(DbDialect d, string? schema)
     {
         var ostc = T(d, "OSTC", schema);

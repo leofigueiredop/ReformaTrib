@@ -10,11 +10,12 @@ namespace Rnv.McpBrain;
 public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
 {
     [McpServerTool(Name = "sapb1_read_tax_code", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Lê código de imposto com composição completa: OSTC + família (OTFC/TFC1 com nomes de tipo) + alíquotas (OSTA). Use para consultar códigos existentes antes de criar novos.")]
+    [Description("Lê código de imposto com composição completa: OSTC + família (OTFC/TFC1 com nomes de tipo) + alíquotas por componente (STC1) + alíquotas OSTA. Use para consultar códigos existentes antes de criar novos.")]
     public async Task<string> ReadTaxCode(
         [Description("ID do tenant/cliente. Opcional — usa o primeiro conectado.")] string? tenantId = null,
         [Description("Código específico (ex: \"5102002R\"). Se omitido, lista paginado (use limit/offset).")] string? code = null,
         [Description("Incluir composição da família (TFC1).")] bool includeFamily = true,
+        [Description("Incluir alíquotas por componente (STC1: STAType, EfctivRate, FmlId, CST).")] bool includeComponents = true,
         [Description("Incluir alíquotas OSTA com vigência.")] bool includeRates = true,
         [Description("Na listagem (sem code): códigos por página, 1-200 (default 100).")] int limit = 100,
         [Description("Na listagem (sem code): deslocamento inicial (default 0).")] int offset = 0,
@@ -52,6 +53,12 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
             {
                 var famQ = TaxCodes.GetTaxCodeFamilyWithNames(d, tfcId.Value, schema);
                 result["family"] = await relay.QueryAsync(tenantId, famQ.Sql, famQ.Params, ct);
+            }
+
+            if (includeComponents)
+            {
+                var compQ = TaxCodes.GetTaxCodeComponents(d, schema);
+                result["components"] = await relay.QueryAsync(tenantId, compQ.Sql, new List<object?> { code }, ct);
             }
 
             if (includeRates)
@@ -127,7 +134,8 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
 public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
 {
     [McpServerTool(Name = "sapb1_write_tax_code", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Cria código de imposto (OSTC + família OTFC/TFC1). confirm=\"NO\" devolve prévia + previewToken; " +
+    [Description("Cria código de imposto (OSTC + família OTFC/TFC1 + alíquotas por componente STC1). " +
+        "confirm=\"NO\" devolve prévia + previewToken; " +
         "confirm=\"YES\" grava só com esse previewToken (uso único, expira em 15 min).")]
     public async Task<string> WriteTaxCode(
         [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
@@ -139,6 +147,9 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         [Description("\"Y\" ou \"N\" — válido para contas a receber.")] string validForAR = "Y",
         [Description("\"Y\" ou \"N\" — válido para contas a pagar.")] string validForAP = "Y",
         [Description("JSON array de linhas TFC1: [{\"dispOrder\":1,\"typeId\":33,\"fmlId\":22},...].")] string? familyLines = null,
+        [Description("JSON array de linhas STC1 (alíquota de cada componente DESTE código): " +
+            "[{\"stacode\":\"ST1950\",\"statype\":2,\"efctivRate\":19.5,\"fmlId\":1,\"cstCodeIn\":\"\",\"cstSuffix\":\"10\"}]. " +
+            "statype/fmlId vêm das linhas TFC1 da família; stacode é o código do componente.")] string? taxCodeLines = null,
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
     {
@@ -211,6 +222,42 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
 
                 sqls.Add(Writes.UpdateTaxCodeFamilyRef(d, schema));
                 allParams.Add(new List<object?> { newTfcId, code });
+            }
+
+            // STC1: a família (TFC1) diz QUAIS componentes o código tem; o STC1 diz QUANTO cobra de
+            // cada um. Sem ele o código fica com Rate=0 e nenhum componente calculado.
+            if (!string.IsNullOrEmpty(taxCodeLines))
+            {
+                List<(string Stacode, long Statype, double EfctivRate, long FmlId, string CstCodeIn, string CstSuffix)> comps;
+                try
+                {
+                    using var doc = JsonDocument.Parse(taxCodeLines);
+                    var root = doc.RootElement.Clone();
+                    comps = new List<(string, long, double, long, string, string)>();
+                    foreach (var el in root.EnumerateArray())
+                        comps.Add((JsonStr(el, "stacode"), JsonNum(el, "statype"), JsonRate(el, "efctivRate"),
+                            JsonNum(el, "fmlId"), JsonStr(el, "cstCodeIn"), JsonStr(el, "cstSuffix")));
+                }
+                catch (JsonException)
+                {
+                    throw new McpException("Gravação recusada — \"taxCodeLines\" não é um array JSON válido (formato: " +
+                        "[{\"stacode\":\"ST1950\",\"statype\":2,\"efctivRate\":19.5,\"fmlId\":1}]). Nenhuma operação foi enviada ao SAP.");
+                }
+
+                if (comps.Count > 200)
+                    throw new McpException($"Gravação recusada — {comps.Count} linhas de STC1 acima do teto de 200 statements por lote. " +
+                        "Divida em duas prévias. Nenhuma operação foi enviada ao SAP.");
+
+                for (var i = 0; i < comps.Count; i++)
+                {
+                    var c = comps[i];
+                    var lineQ = Writes.InsertTaxCodeComponentLine(d, schema);
+                    sqls.Add(lineQ.Sql);
+                    allParams.Add(new List<object?>
+                    {
+                        code, (long)i, c.Stacode, c.Statype, "", 0L, c.EfctivRate, c.FmlId, c.CstCodeIn, c.CstSuffix, 0L,
+                    });
+                }
             }
 
             // Um agent que não declara mutate_batch (build antigo) continua no laço
@@ -527,6 +574,20 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         if (p.ValueKind == JsonValueKind.Number) return p.TryGetInt64(out var l) ? l : (long)p.GetDouble();
         if (p.ValueKind == JsonValueKind.String && long.TryParse(p.GetString(), out var s)) return s;
         return 0;
+    }
+
+    private static double JsonRate(JsonElement el, string name)
+    {
+        if (!el.TryGetProperty(name, out var p)) return 0;
+        if (p.ValueKind == JsonValueKind.Number) return p.GetDouble();
+        if (p.ValueKind == JsonValueKind.String && double.TryParse(p.GetString(), out var s)) return s;
+        return 0;
+    }
+
+    private static string JsonStr(JsonElement el, string name)
+    {
+        if (!el.TryGetProperty(name, out var p)) return "";
+        return p.ValueKind == JsonValueKind.String ? p.GetString() ?? "" : p.ToString();
     }
 }
 

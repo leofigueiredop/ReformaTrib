@@ -57,6 +57,18 @@ public static class Writes
             4);
     }
 
+    // STC1 = alíquota por componente DE CADA código de imposto (TFC1 dá só a estrutura da família:
+    // TypeId/FmlId sem valor). Sem STC1 o código existe mas não cobra nada. Colunas medidas
+    // 17/12 na ZTesteMService (SELECT * em STC1) — LogInstanc existe e vem 0 nas linhas do template.
+    public static SqlOp InsertTaxCodeComponentLine(DbDialect d, string? schema)
+    {
+        var stc1 = T(d, "STC1", schema);
+        var cols = new[] { "STCCode", "Line_ID", "STACode", "STAType", "TaxOnTCode", "TaxOnTType",
+                           "EfctivRate", "FmlId", "CstCodeIn", "CstSuffix", "LogInstanc" }.Select(c => C(d, c)).ToList();
+        var ps = Enumerable.Range(0, cols.Count).Select(i => d.Param(i));
+        return new SqlOp($"INSERT INTO {stc1} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", ps)})", 11);
+    }
+
     public static SqlOp InsertRate(DbDialect d, string? schema)
     {
         var osta = T(d, "OSTA", schema);
