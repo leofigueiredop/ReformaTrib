@@ -724,18 +724,23 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
-        // Teto curto de propósito: o objetivo é validar nomes antes de gravar, não despejar o catálogo
+        // Teto curto na listagem: o objetivo é validar nomes antes de gravar, não despejar o catálogo
         // inteiro no contexto de quem chama. Sem teto, a listagem estoura o prazo do relay.
-        const int cap = QueryGuard.DefaultRows;
+        const int listCap = QueryGuard.DefaultRows;
+        // Numa tabela só o teto tem de cobrir o maior caso real: medido 752 colunas em OINV no HANA da
+        // Casa (add-ons incham), então o teto de listagem truncaria a resposta de quem já fez o certo.
+        const int tableCap = QueryGuard.MaxRows;
+        var specific = !string.IsNullOrEmpty(table);
 
         try
         {
-            var q = !string.IsNullOrEmpty(table)
-                ? Schema.GetSpecificTableColumns(d, table, schema)
-                : Schema.GetTableColumns(d, schema, cap);
+            var q = specific
+                ? Schema.GetSpecificTableColumns(d, table!, schema)
+                : Schema.GetTableColumns(d, schema, listCap);
+            var cap = specific ? tableCap : listCap;
             var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct, cap);
 
-            if (!string.IsNullOrEmpty(table) && rows.Count == 0)
+            if (specific && rows.Count == 0)
                 return $"Tabela \"{table}\" não encontrada ou sem colunas.";
 
             var truncated = rows.Count >= cap;
@@ -748,7 +753,11 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
                 maxRows = cap,
                 rowCount = rows.Count,
                 truncated,
-                hint = truncated ? $"Lista truncada em {cap} linhas; para o restante chame com table=\"<TABELA>\"." : null,
+                hint = truncated
+                    ? specific
+                        ? $"Colunas truncadas em {cap}: a tabela \"{table}\" tem mais que isso. Filtre com SELECT em SYS.TABLE_COLUMNS (HANA) ou sys.columns (SQL Server) via sapb1_query."
+                        : $"Lista truncada em {cap} linhas; para o restante chame com table=\"<TABELA>\"."
+                    : null,
                 rows,
             });
         }

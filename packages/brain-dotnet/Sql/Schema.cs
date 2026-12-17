@@ -32,7 +32,8 @@ public static class Schema
             ps);
     }
 
-    // Uma tabela tem poucas centenas de colunas: sem teto aqui.
+    // Sem teto dentro do SQL aqui: uma tabela cabe no teto que o agente aplica (medido 752 colunas em
+    // OINV no HANA da Casa — "poucas centenas" era falso por causa dos campos de add-on).
     public static QuerySpec GetSpecificTableColumns(DbDialect d, string tableName, string? schema)
     {
         var ps = new List<object?>();
