@@ -708,10 +708,12 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
     }
 
     [McpServerTool(Name = "sapb1_inspect_schema", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Lista colunas de tabelas SAP B1 para validar nomes antes de operações. Use para verificar estrutura real.")]
+    [Description("Lista colunas de tabelas SAP B1 para validar nomes antes de operações. Use para verificar estrutura real. " +
+        "Sem \"table\", devolve o início da lista (limitada) com truncated=true — para levantar o banco todo, " +
+        "chame uma tabela por vez com \"table=\".")]
     public async Task<string> InspectSchema(
         [Description("ID do tenant/cliente.")] string? tenantId = null,
-        [Description("Nome da tabela (ex: \"OSTC\", \"TCD3\"). Se omitido, lista todas.")] string? table = null,
+        [Description("Nome da tabela (ex: \"OSTC\", \"TCD3\"). Se omitido, lista um subconjunto das tabelas do schema.")] string? table = null,
         CancellationToken ct = default)
     {
         // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
@@ -722,18 +724,33 @@ public sealed class DomainTools(AgentRelay relay, AgentRegistry registry)
 
         var d = DbDialect.Get(agent.DbType.ToString());
         var schema = agent.Schema;
+        // Teto curto de propósito: o objetivo é validar nomes antes de gravar, não despejar o catálogo
+        // inteiro no contexto de quem chama. Sem teto, a listagem estoura o prazo do relay.
+        const int cap = QueryGuard.DefaultRows;
 
         try
         {
             var q = !string.IsNullOrEmpty(table)
                 ? Schema.GetSpecificTableColumns(d, table, schema)
-                : Schema.GetTableColumns(d, schema);
-            var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+                : Schema.GetTableColumns(d, schema, cap);
+            var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct, cap);
 
             if (!string.IsNullOrEmpty(table) && rows.Count == 0)
                 return $"Tabela \"{table}\" não encontrada ou sem colunas.";
 
-            return Util.Json(rows);
+            var truncated = rows.Count >= cap;
+            return Util.Json(new
+            {
+                tenant = agent.TenantId,
+                dbType = d.Name,
+                schema,
+                table,
+                maxRows = cap,
+                rowCount = rows.Count,
+                truncated,
+                hint = truncated ? $"Lista truncada em {cap} linhas; para o restante chame com table=\"<TABELA>\"." : null,
+                rows,
+            });
         }
         catch (McpException) { throw; }   // recusa de seguranca nao vira texto "Erro:"
         catch (Exception ex)
