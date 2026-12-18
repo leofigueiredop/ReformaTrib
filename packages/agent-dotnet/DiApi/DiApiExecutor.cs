@@ -558,19 +558,28 @@ internal static class DiApiExecutor
             if (idx >= existing) Com.Invoke(lines, "Add");
             else Com.Invoke(lines, "SetCurrentLine", idx);
 
+            var payload = StripSelector(line);
             var fields = new List<(string, string)>();
-            if (line.ValueKind == JsonValueKind.Object)
+            foreach (var f in payload.EnumerateObject())
             {
-                foreach (var f in line.EnumerateObject())
-                {
-                    if (f.NameEquals("lineIndex") || f.Value.ValueKind == JsonValueKind.Null) continue;
-                    fields.Add((f.Name, f.Value.ValueKind == JsonValueKind.String ? f.Value.GetString()! : f.Value.GetRawText()));
-                }
+                if (f.Value.ValueKind == JsonValueKind.Null) continue;
+                fields.Add((f.Name, f.Value.ValueKind == JsonValueKind.String ? f.Value.GetString()! : f.Value.GetRawText()));
             }
-            ApplyData(lines, line);
+            ApplyData(lines, payload);
             touched?.Add(new LineTouch(idx, fields));
             i++;
         }
+    }
+
+    // "lineIndex" é seletor do conector, não campo do objeto SAP. Se chegar ao Com.Set, o late-binding
+    // responde DISP_E_UNKNOWNNAME (0x80020006) e o Update() nem chega a rodar — por isso sai antes.
+    private static JsonElement StripSelector(JsonElement line)
+    {
+        if (line.ValueKind != JsonValueKind.Object || !line.TryGetProperty("lineIndex", out _)) return line;
+        var clean = new Dictionary<string, JsonElement>();
+        foreach (var f in line.EnumerateObject())
+            if (!f.NameEquals("lineIndex")) clean[f.Name] = f.Value;
+        return JsonSerializer.SerializeToElement(clean);
     }
 
     private static void CheckResult(object company, object? ret, string what)
