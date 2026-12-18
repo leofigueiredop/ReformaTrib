@@ -3,6 +3,9 @@ WORKDIR /src
 COPY packages/brain-dotnet/Rnv.McpBrain.csproj ./packages/brain-dotnet/
 RUN dotnet restore ./packages/brain-dotnet/Rnv.McpBrain.csproj
 COPY packages/brain-dotnet/ ./packages/brain-dotnet/
+# Rnv.McpBrain.csproj compila ../agent-dotnet/DiApi/TaxCodeBatch.cs (parser compartilhado brain/agent);
+# sem este COPY o publish falha com CS2001.
+COPY packages/agent-dotnet/DiApi/TaxCodeBatch.cs ./packages/agent-dotnet/DiApi/TaxCodeBatch.cs
 RUN dotnet publish ./packages/brain-dotnet/Rnv.McpBrain.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
