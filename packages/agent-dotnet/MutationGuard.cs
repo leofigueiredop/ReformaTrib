@@ -2,9 +2,13 @@ namespace Rnv.McpAgent;
 
 public static class MutationGuard
 {
+    // STC1 = linhas de imposto do código de imposto (Reforma Tributária). Sem ela o
+    // sapb1_write_tax_code com taxCodeLines é recusado statement por statement, e o
+    // código fica sem componente algum — a Mservice já tinha esta entrada; o agente da
+    // Casa foi gerado antes dela (medido 17/12: "Tabela 'STC1' nao esta na whitelist").
     private static readonly HashSet<string> AllowedTables = new(StringComparer.OrdinalIgnoreCase)
     {
-        "OSTC", "OTFC", "TFC1", "OSTA", "TCD3", "AliquotaPadrao", "TributacaoCclass", "TributacaoCclassLinha"
+        "OSTC", "OTFC", "TFC1", "OSTA", "TCD3", "AliquotaPadrao", "TributacaoCclass", "TributacaoCclassLinha", "STC1"
     };
 
     public static (bool Ok, string? Reason) Validate(string sql)
