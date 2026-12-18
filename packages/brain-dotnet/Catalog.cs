@@ -186,12 +186,17 @@ public sealed class CatalogTools
         - Quando usar: o cliente só tem o client SAP na caixa (ex.: B1 9.2 + SQL Server + DI API 32-bit)
           e não tem Service Layer. Quem roda a transação é o ERP: numeração, imposto e lançamento
           contábil vêm do SAP, nunca de INSERT/UPDATE em OINV/RINVO9 ou em tabela de cadastro.
-        - Ferramentas: sapb1_di_read (status | query | object.get) e sapb1_di_write
+        - Ferramentas: sapb1_di_read (status | connect | query | object.get) e sapb1_di_write
           (object.add | object.update). A escrita tem o mesmo gate das outras: confirm="NO" devolve a
           prévia + previewToken; confirm="YES" executa só com esse token (uso único, 15 min, vinculado
           ao comando e ao payload exatos).
         - Argumentos (payloadJson, sempre um objeto JSON):
             status        {}
+            connect       {"server":"HOST:30015","sldServer":"https://HOST:40000"} — tenta outro formato de
+                          ENDEREÇO e devolve o código do Company.Connect como DADO (connected/ret/erro), sem
+                          editar appsettings.json nem reiniciar serviço na caixa. {"members":["Port",...]}
+                          sonda se o Company desta versão expõe o membro; {"reset":true} volta ao arquivo.
+                          Credencial (usuário/senha) NÃO se mexe por aqui — o agente e o brain recusam.
             query         {"sql":"SELECT ...","maxRows":50}  — SELECT/WITH, uma instrução, sem ";"
             object.get    {"objectType":"oItems","key":"P001","fields":["ItemCode","U_SkCTrib"]}
             object.add    {"objectType":"oBusinessPartners","data":{"CardCode":"X1","CardName":"...","GroupCode":"SAP_Customer"}}
@@ -203,6 +208,9 @@ public sealed class CatalogTools
         - Linhas de documento: leitura com "lines":{"fields":[...]}; gravação com "data":{"Lines":[{...}]}.
           Em update a coleção escreve na linha existente — o agent posiciona por SetCurrentLine e só
           adiciona além do que já existe.
+        - Enquanto um "connect" com override de endereço estiver valendo, o agent recusa gravação: escrever
+          só na empresa que o appsettings.json da caixa nomeia. O campo "addressOverrides" do status diz
+          se está valendo; {"reset":true} desfaz.
         - NÃO é exposto por aqui: apagar, cancelar ou fechar objeto, e qualquer call arbitrário do
           Company. Cancelamento de documento tem consequência fiscal e se faz no SAP, onde deixa rastro.
         - A DI API não é thread-safe: o agent serializa tudo numa fila, uma chamada por vez. Timeout

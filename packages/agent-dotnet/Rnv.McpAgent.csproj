@@ -15,4 +15,13 @@
     <PackageReference Include="System.Data.Odbc" Version="8.0.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- O glob default do SDK copia appsettings*.json para bin/ E para o publish. O arquivo local é
+         gitignored mas tem credencial real do cliente (BrainToken, HanaUser/HanaPassword), então todo
+         `dotnet publish` carregava a credencial da Casa dentro do payload do outro cliente. Ficou fora
+         do publish só: o `dotnet run`/build do dev continua com a cópia em bin/ intacta. O appsettings
+         do artefato é SEMPRE escrito pelo dist/build-client-installer.sh, que ainda verifica por valor
+         se algum segredo escapou para o payload. -->
+    <Content Update="appsettings.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 </Project>

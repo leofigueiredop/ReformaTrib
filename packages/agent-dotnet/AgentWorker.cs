@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Options;
+using Rnv.McpAgent.DiApi;
 using System.Net.Security;
+using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Rnv.McpAgent;
 
+// Windows por destino (serviço SCM + DI API COM in-proc), mas o tipo não é anotado como
+// Windows-only: quem depende do SO são só os pontos de uso do caminho COM, guardados em runtime.
 public class AgentWorker : BackgroundService
 {
     private readonly AgentConfig _config;
@@ -19,6 +23,12 @@ public class AgentWorker : BackgroundService
     private readonly string _slBaseAuthority;
     private string? _slCookie;
 
+    // DI API (opcional, caixa Windows com client SAP instalado). O worker é o dono do ciclo de vida:
+    // a thread STA nasce só quando Agent:DiApiEnabled=true, para que um agente ligado em HANA/Service
+    // Layer não carregie nada de COM. null = desligado (capability não anunciada).
+    private readonly DiApiSession? _di;
+    private readonly string[] _diMissingKeys = Array.Empty<string>();
+
     public AgentWorker(IOptions<AgentConfig> config, DbAdapter db, ILogger<AgentWorker> logger)
     {
         _config = config.Value;
@@ -30,6 +40,18 @@ public class AgentWorker : BackgroundService
         _slAllowedHosts = new HashSet<string>(
             (_config.SlAllowedHosts ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
             StringComparer.OrdinalIgnoreCase);
+
+        _di = OpenDiApi(_config, logger);
+        if (_di != null)
+        {
+            _diMissingKeys = MissingDiApiKeys(_config);
+            if (_diMissingKeys.Length > 0)
+                logger.LogError("DI API habilitada mas incompleta — faltam {Keys} no appsettings do agente.",
+                    string.Join(", ", _diMissingKeys));
+            else
+                logger.LogInformation("DI API habilitada para a empresa {CompanyDb} (connect sob demanda na primeira chamada).",
+                    LogSafe.Text(_config.DiApiCompanyDb));
+        }
 
         _http = new HttpClient(new SocketsHttpHandler
         {
@@ -151,6 +173,21 @@ public class AgentWorker : BackgroundService
             catch (Exception ex) { LogRedacted(ex, "RunSlRelay falhou"); return new SlRelayResult(null, ex.Message); }
         });
 
+        // DI API: um comando por chamada, sempre pela fila STA. Error != null é falha, nunca lista
+        // vazia — o brain transforma em McpBrainException e o consultor lê que nada foi enviado.
+        if (_di != null)
+        {
+            _conn.On<DiApiRequest, DiApiResult>("RunDiApi", async req =>
+            {
+                try { return await DiApiAsync(req); }
+                catch (Exception ex)
+                {
+                    LogRedacted(ex, "RunDiApi falhou");
+                    return new DiApiResult(null, ex.Message);
+                }
+            });
+        }
+
         await _conn.StartAsync(ct);
         await RegisterAsync();
         // P0-2a: `url` carrega ?token=… (registro no hub). O Console do serviço vai para stdout,
@@ -178,7 +215,9 @@ public class AgentWorker : BackgroundService
             // Um único capability por enquanto: o brain só oferece o lote atômico a um agent que
             // declara RunMutateBatch. Agent antigo não manda o campo → brain cai no laço
             // statement-a-statement em vez de falhar a escrita inteira.
-            capabilities = new[] { "mutate_batch" },
+            // "di_api" só quando a config liga o recurso: o brain recusa antes do round-trip um
+            // sapb1_di_* contra um agente que não tem DI API (é o caso da Casa do Produtor, HANA+SL).
+            capabilities = _di == null ? new[] { "mutate_batch" } : new[] { "mutate_batch", "di_api" },
         });
     }
 
@@ -289,6 +328,76 @@ public class AgentWorker : BackgroundService
         return ((int)resp.StatusCode, text);
     }
 
+    /// <summary>
+    /// Nasce a sessão STA só quando o recurso está ligado E o SO é Windows: a DI API é COM in-proc e
+    /// Type.GetTypeFromProgID não existe fora de Windows. Ligado em SO errado = recurso desligado com
+    /// aviso no log, não exceção no boot do serviço.
+    /// </summary>
+    private static DiApiSession? OpenDiApi(AgentConfig cfg, ILogger logger)
+    {
+        if (!cfg.DiApiEnabled) return null;
+        if (!OperatingSystem.IsWindows())
+        {
+            logger.LogWarning("Agent:DiApiEnabled=true, mas este sistema não é Windows — DI API fica desligada.");
+            return null;
+        }
+        return new DiApiSession(cfg, logger);
+    }
+
+    // Config incompleta recusa com o NOME da chave que falta — nunca com o valor que existe. É o
+    // operador quem preenche o appsettings na caixa, então a mensagem tem de dizer onde olhar.
+    private static string[] MissingDiApiKeys(AgentConfig cfg)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(cfg.DiApiServer)) missing.Add("Agent:DiApiServer");
+        if (string.IsNullOrWhiteSpace(cfg.DiApiCompanyDb)) missing.Add("Agent:DiApiCompanyDb");
+        if (string.IsNullOrWhiteSpace(cfg.DiApiUserName)) missing.Add("Agent:DiApiUserName");
+        if (!cfg.DiApiUseTrusted && string.IsNullOrWhiteSpace(cfg.DiApiPassword)) missing.Add("Agent:DiApiPassword");
+        return missing.ToArray();
+    }
+
+    private async Task<DiApiResult> DiApiAsync(DiApiRequest req)
+    {
+        if (_di == null || !OperatingSystem.IsWindows())
+            return new DiApiResult(null, "DI API desligada neste agente (Agent:DiApiEnabled=false, ou sem Windows/DI API na caixa). " +
+                "Nenhuma operação foi enviada ao SAP.");
+
+        var missing = _diMissingKeys;
+        if (missing.Length > 0)
+            return new DiApiResult(null,
+                $"DI API habilitada mas não configurada — faltam {string.Join(", ", missing)} no appsettings do agente. " +
+                "Nenhuma operação foi enviada ao SAP.");
+
+        var command = (req.Command ?? "").Trim();
+        if (command.Length == 0)
+            return new DiApiResult(null, "Comando DI API vazio. Nenhuma operação foi enviada ao SAP.");
+
+        // O teto fica aquém do relay do brain (70s) de propósito: quem estoura primeiro tem de ser o
+        // agente, que sabe dizer se o call COM continua em voo.
+        var timeout = req.TimeoutMs is > 0 and <= 120_000 ? req.TimeoutMs.Value : _config.DiApiTimeoutMs;
+        var result = await _di.ExecuteAsync(command, req.PayloadJson, timeout);
+        var json = JsonSerializer.Serialize(result, new JsonSerializerOptions
+        {
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        });
+        return new DiApiResult(CapDi(json), null);
+    }
+
+    private string? CapDi(string? json)
+    {
+        var cap = _config.DiApiMaxResponseChars;
+        if (json is null || cap <= 0 || json.Length <= cap) return json;
+        // Cortar o JSON cru deixaria o brain com payload inválido. Corta o TEXTO e devolve um envelope
+        // JSON válido dizendo que houve corte — "resposta grande demais" não pode virar erro de parse.
+        return JsonSerializer.Serialize(new
+        {
+            truncated = true,
+            limit = cap,
+            text = json[..cap],
+            hint = "redima com menos campos/linhas (maxRows, fields[]) ou use sapb1_query para agregação",
+        });
+    }
+
     private string? Cap(string? text)
     {
         var cap = _config.SlMaxResponseChars;
@@ -299,6 +408,7 @@ public class AgentWorker : BackgroundService
     public override async Task StopAsync(CancellationToken ct)
     {
         if (_conn != null) await _conn.DisposeAsync();
+        if (_di != null && OperatingSystem.IsWindows()) _di.Dispose();
         await _db.CloseAsync();
         await base.StopAsync(ct);
     }
