@@ -99,12 +99,14 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         {
             if (!string.IsNullOrEmpty(taxCode))
             {
-                var q = Determinations.GetDeterminationByTaxCode(d, schema);
+                var tcd2Cols = await ColumnSet(tenantId, d, schema, "TCD2", ct);
+                var q = Determinations.GetDeterminationByTaxCode(d, schema, tcd2Cols);
                 var rows = await relay.QueryAsync(tenantId, q.Sql, new List<object?> { taxCode }, ct);
 
                 if (includeDetails && rows.Count > 0)
                 {
-                    var detQ = Determinations.GetTcd5Details(d, schema);
+                    var tcd5Cols = await ColumnSet(tenantId, d, schema, "TCD5", ct);
+                    var detQ = Determinations.GetTcd5Details(d, schema, tcd5Cols);
                     foreach (var row in rows)
                         row["details"] = await relay.QueryAsync(tenantId, detQ.Sql, new List<object?> { Util.AsNumber(row, "Tcd3Id") }, ct);
                 }
@@ -119,7 +121,8 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
                 return Util.Json(rows);
             }
 
-            var treeQ = Determinations.GetDeterminationTree(d, schema);
+            var treeCols = await ColumnSet(tenantId, d, schema, "TCD2", ct);
+            var treeQ = Determinations.GetDeterminationTree(d, schema, treeCols);
             var treeRows = await relay.QueryAsync(tenantId, treeQ.Sql, treeQ.Params, ct);
             return Util.Json(treeRows);
         }
@@ -128,6 +131,20 @@ public sealed class ReadTools(AgentRelay relay, AgentRegistry registry)
         {
             throw new McpException($"Consulta não realizada — {ex.Message}");
         }
+    }
+
+    // Colunas que a tabela REALMENTE tem nesta base. As de determinação variam entre bases (medido:
+    // TCD2 tem KeyFld_1_V..4_V na Mservice e ..5_V na Casa; TCD5 tem PurTaxCode só na Casa), então
+    // projetar por lista fixa devolve "invalid column name" numa das duas.
+    private async Task<HashSet<string>> ColumnSet(string? tenantId, DbDialect d, string? schema, string table, CancellationToken ct)
+    {
+        var q = Schema.GetSpecificTableColumns(d, table, schema);
+        var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+            if (row.TryGetValue("COLUMN_NAME", out var value) && value is not null)
+                set.Add(value.ToString()!);
+        return set;
     }
 }
 

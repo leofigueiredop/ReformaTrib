@@ -15,19 +15,32 @@ public static class Determinations
             new List<object?>());
     }
 
-    private static string Tcd2Columns(DbDialect d) =>
-        $"c2.{C(d, "DispOrder")} AS {C(d, "Tcd2DispOrder")}, c2.{C(d, "KeyFld_1_V")} AS {C(d, "Key1")}, " +
-        $"c2.{C(d, "KeyFld_2_V")} AS {C(d, "Key2")}, c2.{C(d, "KeyFld_3_V")} AS {C(d, "Key3")}, " +
-        $"c2.{C(d, "KeyFld_4_V")} AS {C(d, "Key4")}, c2.{C(d, "KeyFld_5_V")} AS {C(d, "Key5")}";
+    // As colunas de chave de TCD2 e as de TCD5 NAO sao as mesmas entre bases: medido 2026-12-18,
+    // TCD2 tem KeyFld_1_V..KeyFld_4_V na Mservice (SQL Server 2008) e ate KeyFld_5_V na Casa (HANA);
+    // TCD5 tem PurTaxCode so na Casa. Lista fixa quebra uma das duas com "invalid column name", entao
+    // a projetacao e montada a partir das colunas que o proprio banco informa.
+    private static string Tcd2Columns(DbDialect d, IReadOnlySet<string> present)
+    {
+        var parts = new List<string> { $"c2.{C(d, "DispOrder")} AS {C(d, "Tcd2DispOrder")}" };
+        for (var i = 1; i <= 5; i++)
+        {
+            var col = $"KeyFld_{i}_V";
+            if (present.Contains(col)) parts.Add($"c2.{C(d, col)} AS {C(d, $"Key{i}")}");
+        }
+        return string.Join(", ", parts);
+    }
 
-    public static QuerySpec GetDeterminationTree(DbDialect d, string? schema)
+    private static readonly string[] Tcd5Columns =
+        { "AbsId", "Tcd3Id", "UsageCode", "TaxCode", "Type", "ExpTaxCode", "PurTaxCode" };
+
+    public static QuerySpec GetDeterminationTree(DbDialect d, string? schema, IReadOnlySet<string> tcd2Present)
     {
         var tcd1 = T(d, "TCD1", schema);
         var tcd2 = T(d, "TCD2", schema);
         var tcd3 = T(d, "TCD3", schema);
         return new QuerySpec(
             $"SELECT c1.{C(d, "AbsId")} AS {C(d, "Tcd1Id")}, c1.{C(d, "Descr")} AS {C(d, "Tcd1Name")}, " +
-            $"c2.{C(d, "AbsId")} AS {C(d, "Tcd2Id")}, {Tcd2Columns(d)}, " +
+            $"c2.{C(d, "AbsId")} AS {C(d, "Tcd2Id")}, {Tcd2Columns(d, tcd2Present)}, " +
             $"c3.{C(d, "AbsId")} AS {C(d, "Tcd3Id")}, c3.{C(d, "EfctFrom")}, c3.{C(d, "EfctTo")}, c3.{C(d, "TaxCode")} " +
             $"FROM {tcd1} c1 " +
             $"JOIN {tcd2} c2 ON c2.{C(d, "Tcd1Id")} = c1.{C(d, "AbsId")} " +
@@ -36,14 +49,14 @@ public static class Determinations
             new List<object?>());
     }
 
-    public static QuerySpec GetDeterminationByTaxCode(DbDialect d, string? schema)
+    public static QuerySpec GetDeterminationByTaxCode(DbDialect d, string? schema, IReadOnlySet<string> tcd2Present)
     {
         var tcd1 = T(d, "TCD1", schema);
         var tcd2 = T(d, "TCD2", schema);
         var tcd3 = T(d, "TCD3", schema);
         return new QuerySpec(
             $"SELECT c1.{C(d, "AbsId")} AS {C(d, "Tcd1Id")}, c1.{C(d, "Descr")} AS {C(d, "Tcd1Name")}, " +
-            $"c2.{C(d, "AbsId")} AS {C(d, "Tcd2Id")}, {Tcd2Columns(d)}, " +
+            $"c2.{C(d, "AbsId")} AS {C(d, "Tcd2Id")}, {Tcd2Columns(d, tcd2Present)}, " +
             $"c3.{C(d, "AbsId")} AS {C(d, "Tcd3Id")}, c3.{C(d, "EfctFrom")}, c3.{C(d, "EfctTo")}, c3.{C(d, "TaxCode")} " +
             $"FROM {tcd3} c3 " +
             $"JOIN {tcd2} c2 ON c2.{C(d, "AbsId")} = c3.{C(d, "Tcd2Id")} " +
@@ -61,12 +74,12 @@ public static class Determinations
             new List<object?>());
     }
 
-    public static QuerySpec GetTcd5Details(DbDialect d, string? schema)
+    public static QuerySpec GetTcd5Details(DbDialect d, string? schema, IReadOnlySet<string> tcd5Present)
     {
         var tcd5 = T(d, "TCD5", schema);
-        // TCD5 real não tem FieldId/Value (medido): AbsId, Tcd3Id, UsageCode, TaxCode, Type, ExpTaxCode, PurTaxCode.
+        var select = Tcd5Columns.Where(tcd5Present.Contains).Select(c => C(d, c));
         return new QuerySpec(
-            $"SELECT {C(d, "AbsId")}, {C(d, "Tcd3Id")}, {C(d, "UsageCode")}, {C(d, "TaxCode")}, {C(d, "Type")}, {C(d, "ExpTaxCode")}, {C(d, "PurTaxCode")} FROM {tcd5} WHERE {C(d, "Tcd3Id")} = {d.Param(0)}",
+            $"SELECT {string.Join(", ", select)} FROM {tcd5} WHERE {C(d, "Tcd3Id")} = {d.Param(0)}",
             new List<object?>());
     }
 }
