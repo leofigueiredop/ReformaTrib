@@ -85,6 +85,29 @@ public static class Writes
         return "UPDATE [OSTC] SET [TfcId] = @p0 WHERE [Code] = @p1";
     }
 
+    // Bloqueio/desbloqueio em lote de código de imposto. Uma statement por código: é o formato que o
+    // MutationGuard do agent já aceita (UPDATE em OSTC está na whitelist desde o início).
+    // `Lock` é palavra reservada em SQL Server — por isso passa por C(d,...) e sai entre colchetes.
+    public static SqlOp UpdateTaxCodeLock(DbDialect d, string? schema)
+    {
+        var ostc = T(d, "OSTC", schema);
+        return new SqlOp(
+            $"UPDATE {ostc} SET {C(d, "Lock")} = {d.Param(0)} WHERE {C(d, "Code")} = {d.Param(1)}",
+            2);
+    }
+
+    // Estado atual (Code, Lock) dos códigos pedidos, lido ANTES de gravar: é o que separa "vai mudar"
+    // de "já está no estado pedido" e de "esse código não existe no cadastro". O IN list é montado com
+    // um placeholder por código (mesmo estilo do UPDATE: nada de concatenar valor em SQL).
+    public static QuerySpec LockStates(DbDialect d, string? schema, int count)
+    {
+        var ostc = T(d, "OSTC", schema);
+        var ps = Enumerable.Range(0, count).Select(i => d.Param(i));
+        return new QuerySpec(
+            $"SELECT {C(d, "Code")}, {C(d, "Lock")} FROM {ostc} WHERE {C(d, "Code")} IN ({string.Join(", ", ps)})",
+            new List<object?>());
+    }
+
     public static readonly string[] MutationTables =
         { "OSTC", "OTFC", "TFC1", "OSTA", "TCD3", "AliquotaPadrao", "TributacaoCclass" };
 }

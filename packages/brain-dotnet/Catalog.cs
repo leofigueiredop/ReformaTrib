@@ -41,6 +41,9 @@ public sealed class CatalogTools
              CstCodeIn, CstSuffix, LogInstanc — UMA linha por componente do código (ICMS, IPI, PIS,
              COFINS, CBS, IBS-UF...). STAType casa com TFC1.TypeId e FmlId com TFC1.FmlId.
            Tool de leitura: sapb1_read_tax_code. Escrita: sapb1_write_tax_code.
+           Bloquear/liberar em massa (o Bloqueado da tela do ERP): sapb1_write_tax_code_lock aceita a lista
+             inteira de códigos numa chamada e é retomável — repita a mesma lista e quem já está no estado
+             pedido é pulado. Não use sapb1_write_tax_code uma vez por código para isso.
            Rate é a alíquota gravada no próprio código. Quando a família tem fórmula (TfcId -> TFC1),
            o motor não usa OSTC.Rate — confirme pela família antes de afirmar qualquer valor.
            A família (TFC1) diz QUAIS componentes o código tem; o STC1 diz QUANTO cada um cobra.

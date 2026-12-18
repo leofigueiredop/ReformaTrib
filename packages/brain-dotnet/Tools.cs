@@ -335,6 +335,261 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         }
     }
 
+    [McpServerTool(Name = "sapb1_write_tax_code_lock", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Bloqueia ou libera VÁRIOS códigos de imposto numa só chamada: UPDATE OSTC.Lock em lote " +
+        "(transação única quando o agent declara \"mutate_batch\"). Substitui N chamadas de sapb1_write_tax_code " +
+        "para o mesmo efeito e é retomável: repita a MESMA lista e os códigos já no estado pedido são pulados. " +
+        "\"codes\" aceita array JSON ou texto separado por vírgula/ponto-e-vírgula/espaço/quebra de linha. " +
+        "confirm=\"NO\" devolve a prévia (o que muda, o que já está assim, o que não existe) + previewToken; " +
+        "confirm=\"YES\" executa só com esse token (uso único, 15 min). Teto de 200 códigos por lote.")]
+    public async Task<string> WriteTaxCodeLock(
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
+        [Description("Códigos de imposto: array JSON (\"[\\\"1102083R\\\", \\\"S511205\\\"]\") ou lista em texto separada por vírgula, ponto e vírgula, espaço ou linha.")] string codes,
+        [Description("\"Y\" = bloqueado (o \"Bloqueado\" da tela do ERP), \"N\" = liberado.")] string value,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
+        CancellationToken ct = default)
+    {
+        const string tool = "sapb1_write_tax_code_lock";
+        // Um lote = uma transação = uma chamada do agent. O teto é o mesmo das outras tools de lote
+        // (write_tax_code usa 200 statements) e mantém o preview legível dentro do contexto de quem chama.
+        const int LotCap = 200;
+        const int RequestCap = 2000;
+
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, tool);
+        ConfirmationGate.Enter(confirm, previewToken, tool, TenantContext.Current ?? tenantId);
+
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
+
+        var target = (value ?? "").Trim().ToUpperInvariant();
+        if (target != "Y" && target != "N")
+            throw new McpException($"Gravação recusada — \"value\" deve ser exatamente \"Y\" (bloquear) ou \"N\" (liberar). " +
+                $"Recebido: \"{TrimForMessage(value)}\". Nenhuma operação foi enviada ao SAP.");
+
+        var (requested, malformed) = ParseCodeList(codes);
+        if (malformed.Count > 0)
+            throw new McpException($"Gravação recusada — {malformed.Count} trechos não parecem código de imposto " +
+                $"(mais de 40 caracteres): \"{TrimForMessage(malformed[0])}\". Envie só os códigos, separados por vírgula. " +
+                "Nenhuma operação foi enviada ao SAP.");
+        if (requested.Count == 0)
+            throw new McpException("Gravação recusada — \"codes\" não contém nenhum código. Formato: array JSON ou texto " +
+                "separado por vírgula / ponto e vírgula / espaço / quebra de linha. Nenhuma operação foi enviada ao SAP.");
+        if (requested.Count > RequestCap)
+            throw new McpException($"Gravação recusada — {requested.Count} códigos acima do teto de {RequestCap} por chamada. " +
+                "Divida a lista em duas. Nenhuma operação foi enviada ao SAP.");
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            // Leitura do estado atual ANTES de montar o lote: sem ela a ferramenta gravaria 200 UPDATEs
+            // sobre códigos que já estão bloqueados ou que não existem, e a prévia não diria o que muda.
+            var current = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < requested.Count; i += LotCap)
+            {
+                var chunk = requested.GetRange(i, Math.Min(LotCap, requested.Count - i));
+                var stateQ = Writes.LockStates(d, schema, chunk.Count);
+                var rows = await relay.QueryAsync(tenantId, stateQ.Sql, chunk.ConvertAll<object?>(c => c), ct, QueryGuard.MaxRows);
+                foreach (var row in rows)
+                {
+                    var c = CellStr(row, "Code");
+                    if (c.Length > 0) current[c] = CellStr(row, "Lock");
+                }
+            }
+
+            var toChange = new List<string>();
+            var already = new List<string>();
+            var missing = new List<string>();
+            foreach (var c in requested)
+            {
+                if (!current.TryGetValue(c, out var state)) missing.Add(c);
+                else if (state == target) already.Add(c);
+                else toChange.Add(c);
+            }
+
+            if (toChange.Count == 0)
+            {
+                Audit.Log(agent.TenantId, tool, confirm, new List<string>(), null,
+                    new Dictionary<string, object?> { ["alterar"] = 0, ["jaNoEstado"] = already.Count, ["inexistentes"] = missing.Count },
+                    null, previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
+                return $"Nada a gravar — nenhum dos {requested.Count} códigos precisa mudar para Lock=\"{target}\" no tenant " +
+                    $"\"{agent.TenantId}\" ({schema}).\n  já estão em \"{target}\": {already.Count}\n  não existem em OSTC: {missing.Count}" +
+                    (missing.Count > 0 ? $"\n  exemplos: {Join(missing, 20)}" : "") +
+                    "\nNenhuma operação foi enviada ao SAP.";
+            }
+
+            var lot = toChange.GetRange(0, Math.Min(LotCap, toChange.Count));
+            var remainder = toChange.Count - lot.Count;
+
+            var lockQ = Writes.UpdateTaxCodeLock(d, schema);
+            var sqls = new List<string>();
+            var allParams = new List<List<object?>>();
+            foreach (var c in lot)
+            {
+                sqls.Add(lockQ.Sql);
+                allParams.Add(new List<object?> { target, c });
+            }
+
+            // Um agent que não declara mutate_batch (build antigo) continua no laço statement-a-statement,
+            // como em sapb1_write_tax_code: melhor gravar sem rollback do que quebrar o cliente.
+            var atomic = agent.Capabilities?.Contains("mutate_batch", StringComparer.OrdinalIgnoreCase) == true;
+            var mode = atomic
+                ? $"Modo de execução: LOTE ATÔMICO — {sqls.Count} UPDATEs numa transação só; se um falhar, nenhum fica."
+                : $"Modo de execução: FALLBACK — {sqls.Count} chamadas separadas, sem rollback. O agent conectado não declara \"mutate_batch\"; reinstale para ter escrita atômica.";
+
+            var summary = $"OSTC.Lock → \"{target}\" no tenant \"{agent.TenantId}\" (database/schema: {schema ?? "(padrão)"}, {d.Name})\n" +
+                $"  códigos recebidos: {requested.Count}\n" +
+                $"  neste lote (vai mudar): {lot.Count}\n" +
+                $"  já estavam em \"{target}\" (pulados): {already.Count}\n" +
+                $"  não existem em OSTC (pulados): {missing.Count}\n" +
+                $"  restantes para a próxima chamada: {remainder}";
+
+            if (ConfirmationGate.IsPreview(confirm))
+            {
+                var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, tool, sqls, allParams);
+                Audit.Log(agent.TenantId, tool, "NO", sqls, allParams.SelectMany(x => x).ToList(), null, null,
+                    ConfirmationGate.Fingerprint(token));
+                return "PREVIEW (confirm=NO):\n\n" + summary + "\n\nCódigos deste lote:\n" + Join(lot, lot.Count) +
+                    $"\n\nStatement (idêntica para todos; muda só o segundo parâmetro):\n{lockQ.Sql}" +
+                    $"\n-- Params por código: [\"{target}\", \"<código>\"]\n\n" +
+                    (already.Count > 0 ? $"Já no estado pedido: {Join(already, 40)}\n" : "") +
+                    (missing.Count > 0 ? $"Não existem no cadastro: {Join(missing, 40)}\n" : "") +
+                    (remainder > 0 ? $"\nFicam para a próxima chamada: {remainder} códigos — repita a MESMA lista com os mesmos parâmetros depois de executar este lote (os já gravados serão pulados)." : "") +
+                    $"\n{mode}{ConfirmationGate.PreviewInstruction(token)}";
+            }
+
+            ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema, tool, sqls, allParams);
+
+            var anomalies = new List<Dictionary<string, object?>>();
+            var changed = 0;
+            try
+            {
+                if (atomic)
+                {
+                    var (rows, _) = await relay.MutateBatchAsync(tenantId,
+                        Enumerable.Range(0, sqls.Count).Select(i => (sqls[i], (IReadOnlyList<object?>)allParams[i])).ToList(), ct);
+                    for (var i = 0; i < lot.Count; i++)
+                    {
+                        var r = i < rows.Length ? rows[i] : -1;
+                        if (r == 1) changed++;
+                        else anomalies.Add(new Dictionary<string, object?> { ["code"] = lot[i], ["rowsAffected"] = r });
+                    }
+                }
+                else
+                {
+                    for (var i = 0; i < sqls.Count; i++)
+                    {
+                        var r = await relay.MutateAsync(tenantId, sqls[i], allParams[i], ct);
+                        if (r == 1) changed++;
+                        else anomalies.Add(new Dictionary<string, object?> { ["code"] = lot[i], ["rowsAffected"] = r });
+                    }
+                }
+
+                Audit.Log(agent.TenantId, tool, "YES", sqls, allParams.SelectMany(x => x).ToList(),
+                    new Dictionary<string, object?> { ["alterados"] = changed, ["anomalias"] = anomalies.Count,
+                        ["pulados"] = already.Count, ["inexistentes"] = missing.Count, ["restantes"] = remainder },
+                    null, ConfirmationGate.Fingerprint(previewToken!));
+
+                return $"LOTE EXECUTADO ({(atomic ? "transação única" : $"{sqls.Count} chamadas separadas, sem rollback")}): " +
+                    $"{changed}/{lot.Count} códigos com Lock=\"{target}\".\n" +
+                    $"  já estavam em \"{target}\": {already.Count} · não existem: {missing.Count} · restantes: {remainder}\n" +
+                    (remainder > 0 ? $"  Repita a MESMA chamada (confirm=\"NO\" → \"YES\") para os {remainder} restantes.\n" : "") +
+                    (anomalies.Count > 0
+                        ? $"  ATENÇÃO — {anomalies.Count} statements não alteraram exatamente 1 linha:\n{Util.Json(anomalies)}\n"
+                        : "") +
+                    "  Confira com sapb1_read_tax_code ou: SELECT Code, Lock FROM OSTC WHERE Code IN (...).";
+            }
+            catch (McpException) { throw; }
+            catch (Exception ex)
+            {
+                Audit.Log(agent.TenantId, tool, "YES", sqls, null, null, ex.Message,
+                    ConfirmationGate.Fingerprint(previewToken!));
+                throw new McpException(atomic
+                    ? $"Lote não confirmado — {ex.Message} Em lote atômico o agent desfaz tudo: confira com " +
+                      "SELECT Code, Lock FROM OSTC antes de repetir."
+                    : $"Lote interrompido — {ex.Message} ATENÇÃO: este agent grava statement por statement, sem rollback — " +
+                      "parte do lote pode ter ficado gravada. A lista é retomável: repite-se e os já bloqueados são pulados.");
+            }
+        }
+        // McpException = recusa da trava: sobe para o SDK virar isError=true (ver write_tax_code).
+        catch (McpException) { throw; }
+        catch (Exception ex)
+        {
+            Audit.Log(agent.TenantId, tool, confirm, null, null, null, ex.Message,
+                previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
+            throw new McpException($"Gravação não executada — {ex.Message} Nenhuma transação foi confirmada; " +
+                "confira com sapb1_read_tax_code.");
+        }
+    }
+
+    // "codes" chega de cola de planilha ou de array JSON. Códigos medidos em OSTC usam apenas letras,
+    // dígitos, ponto e hífen ("0.012500", "TRC-001", "1102083R"), então qualquer outro caractere é
+    // separador. Acima de 40 caracteres não é código — devolve como "malformed" para a tool recusar
+    // em vez de gravar um UPDATE que não casa com nada.
+    private static (List<string> Codes, List<string> Malformed) ParseCodeList(string? raw)
+    {
+        var text = (raw ?? "").Trim();
+        var pieces = new List<string>();
+
+        if (text.StartsWith("["))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(text);
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var el in doc.RootElement.EnumerateArray())
+                        pieces.Add(el.ValueKind == JsonValueKind.String ? el.GetString() ?? "" : el.ToString());
+                }
+            }
+            catch (JsonException)
+            {
+                pieces.Clear(); // cai na leitura por separadores: "['A','B']" ainda sai aproveitável.
+            }
+        }
+
+        if (pieces.Count == 0)
+            pieces.AddRange(text.Split(new[] { ',', ';', ' ', '\t', '\r', '\n', '"', '\'' },
+                StringSplitOptions.RemoveEmptyEntries));
+
+        var codes = new List<string>();
+        var malformed = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var piece in pieces)
+        {
+            var c = piece.Trim().Trim('[', ']', '{', '}').Trim();
+            if (c.Length == 0) continue;
+            if (c.Length > 40) { malformed.Add(c); continue; }
+            if (seen.Add(c)) codes.Add(c);
+        }
+        return (codes, malformed);
+    }
+
+    // Coluna de linha do relay: o nome chega com o casing do driver, então a busca é por igualdade
+    // ignorando caixa, não por indexador.
+    private static string CellStr(Dictionary<string, object?> row, string key)
+    {
+        foreach (var kv in row)
+            if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase))
+                return kv.Value?.ToString()?.Trim() ?? "";
+        return "";
+    }
+
+    private static string Join(List<string> items, int cap)
+    {
+        var shown = items.Take(cap).ToList();
+        return string.Join(", ", shown) + (items.Count > shown.Count ? $" … (+{items.Count - shown.Count})" : "");
+    }
+
+    private static string TrimForMessage(string? value)
+    {
+        var v = value ?? "";
+        return v.Length <= 32 ? v : v[..32] + "…";
+    }
+
     [McpServerTool(Name = "sapb1_write_determination", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Cria ou atualiza linha de determinação (TCD3 com vigência + código). confirm=\"NO\" devolve " +
         "prévia + previewToken; confirm=\"YES\" grava só com esse token (uso único).")]
