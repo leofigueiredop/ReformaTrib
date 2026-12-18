@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Rnv.McpBrain.Sql;
@@ -23,7 +24,7 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
     // Same split as packages/agent-dotnet/DiApi/DiApiExecutor.cs. The brain repeats the check so a
     // refusal is a clean isError result instead of a round-trip that answers "Comando não exposto".
     private static readonly string[] ReadCommands = { "status", "connect", "query", "object.get" };
-    private static readonly string[] WriteCommands = { "object.add", "object.update" };
+    private static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove" };
     private const string Capability = "di_api";
 
     [McpServerTool(Name = "sapb1_di_read", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -70,18 +71,26 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
     // único e 15 minutos. O payload é vinculado como texto cru recebido — reformatar o JSON entre a
     // prévia e o "YES" invalida o token, que é a direção segura.
     [McpServerTool(Name = "sapb1_di_write", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
-    [Description("Cria ou altera objeto de negócio pela SAP DI API no agent Windows do tenant: comandos \"object.add\" " +
-        "e \"object.update\". Quem grava é o ERP pela DI API, com sequência, transação e tributação do SAP — " +
-        "nada aqui escreve direto em OINV/RINVO9 ou tabelas de cadastro. " +
+    [Description("Cria, altera ou remove objeto de negócio pela SAP DI API no agent Windows do tenant: comandos " +
+        "\"object.add\", \"object.update\" e \"object.remove\". Quem grava é o ERP pela DI API, com sequência, " +
+        "transação e tributação do SAP — nada aqui escreve direto em OINV/RINVO9 ou tabelas de cadastro. " +
         "confirm=\"NO\" devolve apenas o que seria enviado + um previewToken; confirm=\"YES\" executa só com esse token " +
         "(uso único, expira em 15 min, qualquer diferença de comando ou payload invalida o token). " +
-        "Esta ferramenta NÃO expõe remoção, cancelamento ou fechamento de objeto: apagar ou cancelar documento se faz " +
-        "no SAP, onde a operação deixa rastro. Requer agent com Agent:DiApiEnabled=true.")]
+        "Linhas de coleção (ex.: os componentes de um código de imposto) vão em \"data\":{\"lines\":[...]} e cada " +
+        "linha leva \"lineIndex\" — o índice 0-based que object.get devolve em lines[].lineIndex — mais os campos a " +
+        "trocar (num código de imposto: STACode, CSTCodeIn, CSTSuffix, FormulaId). A resposta traz linesTouched e " +
+        "linesVerification.verified: se verificado=false ou há mismatches, o ERP NÃO gravou o que foi pedido — nunca " +
+        "trate updated:true como prova de que as linhas mudaram. " +
+        "\"object.remove\" apaga o objeto pelo ERP: cadastro já usado em documento é recusado pelo próprio SAP " +
+        "(código e mensagem na resposta). Cancelamento e fechamento de documento continuam fora. " +
+        "Requer agent com Agent:DiApiEnabled=true.")]
     public async Task<string> Write(
         [Description("Exatamente \"NO\" (prévia, não envia nada) ou \"YES\" (executa; exige previewToken).")] string confirm,
-        [Description("Comando de gravação: \"object.add\" (cria) ou \"object.update\" (altera por chave).")] string command,
+        [Description("Comando de gravação: \"object.add\" (cria), \"object.update\" (altera por chave) ou \"object.remove\" (apaga por chave).")] string command,
         [Description("Argumentos, objeto JSON: {\"objectType\":\"oItems\",\"key\":\"P001\",\"data\":{\"ItemName\":\"...\",\"U_SkCTrib\":\"...\"}}. " +
-            "\"data\" leva só os campos a gravar (null = não tocar). update exige key (ou keys[]); add não usa key.")] string payloadJson,
+            "\"data\" leva só os campos a gravar (null = não tocar); linhas de coleção vão em \"data\":{\"lines\":[{\"lineIndex\":1,\"STACode\":\"...\",\"CSTCodeIn\":\"...\"}]}. " +
+            "update e remove exigem key (ou keys[]); add não usa key. \"lines\" no topo do payload (a forma que object.get devolve) " +
+            "é movida para dentro de \"data\" antes da prévia, então o que a prévia mostra é o que executa.")] string payloadJson,
         [Description("ID do tenant/cliente. Necessário apenas quando a rota não fixa o tenant.")] string? tenantId = null,
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
@@ -96,8 +105,17 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
                 "Nenhuma operação foi enviada ao SAP.");
         if (!WriteCommands.Contains(cmd, StringComparer.OrdinalIgnoreCase))
             throw new McpException($"Gravação recusada — comando DI API \"{command}\" não é aceito pelo sapb1_di_write. " +
-                $"Aceitos: {string.Join(", ", WriteCommands)}. Apagar, cancelar ou fechar objeto não é exposto por aqui " +
+                $"Aceitos: {string.Join(", ", WriteCommands)}. Cancelar ou fechar documento não é exposto por aqui " +
                 "(faça no SAP). Nenhuma operação foi enviada ao SAP.");
+
+        // "lines" no topo é a forma que object.get devolve e que o consultor copia para o update; o
+        // executor lê só "data", então esse array era aceito na prévia e ignorado na execução — o
+        // defecto reportado (Renan, 18/12) era updated:true sem linha nenhuma alterada. Mover para
+        // dentro de "data" ANTES do gate faz prévia, token e payload recebido pelo agent serem o mesmo texto.
+        var normalized = NormalizeLines(cmd, payloadJson, out var normReason);
+        if (normReason is not null)
+            throw new McpException($"Gravação recusada — {normReason} Nenhuma operação foi enviada ao SAP.");
+        payloadJson = normalized!;
 
         var reason = ValidatePayload(cmd, payloadJson);
         if (reason is not null) throw new McpException($"Gravação recusada — {reason} Nenhuma operação foi enviada ao SAP.");
@@ -128,6 +146,66 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
 
         return await DiRequestAsync(cmd, payloadJson, agent.TenantId, ct, audit: true,
             previewFingerprint: ConfirmationGate.Fingerprint(previewToken!));
+    }
+
+    // Moves a top-level "lines" array into "data" and checks each line's shape. Returns the re-serialized
+    // payload — the confirmation token is bound to the raw text, so preview and execution must start from
+    // the same string — or null with a reason when the shape is wrong.
+    private static string? NormalizeLines(string command, string? payloadJson, out string? reason)
+    {
+        reason = null;
+        if (!command.Equals("object.update", StringComparison.Ordinal)) return payloadJson;
+        if (string.IsNullOrWhiteSpace(payloadJson)) return payloadJson;
+
+        JsonObject node;
+        try { node = JsonNode.Parse(payloadJson) as JsonObject ?? throw new JsonException(); }
+        catch (JsonException) { return payloadJson; } // ValidatePayload reports invalid JSON with its own text
+
+        if (!node.TryGetPropertyValue("lines", out var linesNode)) return payloadJson;
+        if (linesNode is not JsonArray arr)
+        {
+            reason = "\"lines\" tem de ser um array de objetos (ex.: [{\"lineIndex\":1,\"CSTCodeIn\":\"01\"}]).";
+            return null;
+        }
+        if (arr.Count == 0)
+        {
+            reason = "\"lines\":[] é um array vazio — nada seria aplicado e a resposta viria indistinguível de um update que gravou.";
+            return null;
+        }
+        foreach (var el in arr)
+        {
+            if (el is not JsonObject line)
+            {
+                reason = "cada elemento de \"lines\" tem de ser um objeto {...} com \"lineIndex\" e os campos a trocar.";
+                return null;
+            }
+            if (line.TryGetPropertyValue("lineIndex", out var li))
+            {
+                if (li is not JsonValue v || v.GetValueKind() != JsonValueKind.Number || !v.TryGetValue<int>(out var idx) || idx < 0)
+                {
+                    reason = $"\"lineIndex\" tem de ser inteiro >= 0 — é o índice 0-based que object.get devolve em lines[].lineIndex; " +
+                        $"veio {li?.ToJsonString() ?? "null"}. Sem lineIndex as linhas são aplicadas pela posição do array, o que só é seguro " +
+                        "quando o comando envia todas as linhas da coleção.";
+                    return null;
+                }
+            }
+        }
+
+        var data = node["data"] as JsonObject;
+        if (node["data"] is null) { data = new JsonObject(); node["data"] = data; }
+        else if (data is null)
+        {
+            reason = "\"data\" tem de ser um objeto {...} — as linhas só são aplicadas dentro dele.";
+            return null;
+        }
+        if (data["lines"] is not null)
+        {
+            reason = "\"lines\" veio no topo e dentro de \"data\" — mande uma vez só (dentro de \"data\").";
+            return null;
+        }
+        data["lines"] = JsonNode.Parse(arr.ToJsonString())!;
+        node.Remove("lines");
+        return node.ToJsonString();
     }
 
     // The agent-side executor already refuses these shapes; checking here keeps the refusal out of the
@@ -181,7 +259,13 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
             {
                 if (!TryString(root, "objectType", out _)) return "object.update exige \"objectType\" (ex.: \"oItems\", \"oInvoices\").";
                 if (!HasKey(root)) return "object.update exige \"key\" (ou \"keys[]\") — sem chave não há como distinguir \"alterar este registro\" de \"alterar o primeiro da lista\".";
-                if (!HasObject(root, "data")) return "object.update exige \"data\":{...} com os campos a alterar.";
+                if (!HasObject(root, "data")) return "object.update exige \"data\":{...} com os campos a alterar (linhas de coleção vão em \"data\":{\"lines\":[...]}).";
+                return null;
+            }
+            case "object.remove":
+            {
+                if (!TryString(root, "objectType", out _)) return "object.remove exige \"objectType\" (ex.: \"oSalesTaxCodes\").";
+                if (!HasKey(root)) return "object.remove exige \"key\" (ou \"keys[]\") — sem chave o SAP apagaria o objeto carregado por último.";
                 return null;
             }
             case "connect":

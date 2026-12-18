@@ -16,9 +16,12 @@ namespace Rnv.McpAgent.DiApi;
 ///   * `invoke` (escape hatch que chamava qualquer método do Company/objeto): com ele, qualquer guarda
 ///     desta classe é decorativa — a IA alcançaria Remove(), Cancel(), métodos de licença e o que mais
 ///     o registro expuser. Quem precisa de um call novo pede um comando novo, com guarda.
-///   * `object.remove`: apagar objeto de ERP não é operação que se exponha a um modelo.
-///     `object.cancel` / `object.close` também ficam fora deste primeiro corte — cancelamento de
-///     documento tem consequence fiscal e ainda não foi ensaiado em nenhuma base.
+///   * `object.cancel` / `object.close`: cancelamento de documento tem consequência fiscal e ainda não
+///     foi ensaiado em nenhuma base.
+///
+/// `object.remove` foi exposto a pedido (Leo/Renan, 18/12) para os códigos de imposto duplicados: passa
+/// pelo mesmo gate de prévia + confirm do brain e o SAP continua sendo quem decide — Remove() em
+/// cadastro já usado em documento devolve código e mensagem, que viram erro legível via CheckResult.
 ///
 /// Requisito do Leo (15/12): "passando pelo DIAPI ele vai rodar as transactions etc do sap" — quem
 /// grava é o ERP, pela DI API, nunca INSERT/UPDATE em OINV/RINVO9.
@@ -27,7 +30,7 @@ namespace Rnv.McpAgent.DiApi;
 internal static class DiApiExecutor
 {
     public static readonly string[] ReadCommands = { "status", "connect", "query", "object.get" };
-    public static readonly string[] WriteCommands = { "object.add", "object.update" };
+    public static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove" };
 
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}([T ].*)?$", RegexOptions.Compiled);
 
@@ -53,7 +56,8 @@ internal static class DiApiExecutor
 
         // Override de endereço é experimento vivo: gravação tem de acontecer na empresa que o
         // appsettings.json da caixa nomeia, não numa que uma chamada "connect" anterior apontou.
-        if ((name == "object.add" || name == "object.update") && session.UsingAddressOverrides)
+        if ((name == "object.add" || name == "object.update" || name == "object.remove" || name == "remove")
+            && session.UsingAddressOverrides)
             throw new DiApiException(0,
                 "Gravação recusada — esta sessão DI API está conectada com override de endereço vindo do comando " +
                 "\"connect\" (o status mostra addressOverrides). Grave a forma que funcionou no appsettings.json " +
@@ -68,9 +72,7 @@ internal static class DiApiExecutor
             case "object.update": return ObjectUpdate(company, payload);
             case "object.remove":
             case "remove":
-                throw new DiApiException(0,
-                    "Comando não exposto — a DI API pelo MCP não apaga objeto de ERP. Cancele ou estorne pelo SAP, " +
-                    "onde a operação deixa rastro e tributos são recalculados.");
+                return ObjectRemove(company, payload);
             case "object.cancel":
             case "object.close":
             case "invoke":
@@ -362,13 +364,83 @@ internal static class DiApiExecutor
         try
         {
             LoadByKey(company, obj, p);
-            ApplyData(obj, RequireObject(p, "data"));
+            var touched = new List<LineTouch>();
+            ApplyData(obj, RequireObject(p, "data"), touched);
             CheckResult(company, Com.Invoke(obj, "Update"), "Update");
-            return new Dictionary<string, object?>
+            var result = new Dictionary<string, object?>
             {
                 ["updated"] = true,
                 ["oid"] = Com.ToPlain(Com.TryGet(obj, "OID")),
+                // Explicit counter: "updated: true" alone cannot be told apart from "updated the
+                // header and ignored the lines" — that was the reported defect (Renan, 18/12).
+                ["linesTouched"] = touched.Count,
             };
+            if (touched.Count > 0) result["linesVerification"] = VerifyLines(obj, touched);
+            return result;
+        }
+        finally { SapError.Release(obj); }
+    }
+
+    private sealed record LineTouch(int Index, List<(string Field, string Requested)> Fields);
+
+    // Update() returning 0 says the ERP accepted the call, not what it stored. Reading each touched
+    // line back is what separates "gravou" from "disse que gravou". A mismatch is reported, never
+    // thrown: by then the transaction is committed, and an error would hide the fact that it happened.
+    private static Dictionary<string, object?> VerifyLines(object obj, List<LineTouch> touched)
+    {
+        var mismatches = new List<Dictionary<string, object?>>();
+        string? reason = null;
+        try
+        {
+            var lines = Com.Get(obj, "Lines")!;
+            foreach (var t in touched)
+            {
+                Com.Invoke(lines, "SetCurrentLine", t.Index);
+                foreach (var (field, requested) in t.Fields)
+                {
+                    var actual = Com.ToPlain(Com.Get(lines, field));
+                    if (!SameValue(requested, actual))
+                        mismatches.Add(new Dictionary<string, object?>
+                        {
+                            ["lineIndex"] = t.Index,
+                            ["field"] = field,
+                            ["requested"] = requested,
+                            ["readBack"] = Com.ToPlain(actual),
+                        });
+                }
+            }
+        }
+        catch (Exception ex) { reason = $"ERP aceitou o Update mas a leitura de volta falhou: {ex.Message}"; }
+
+        return new Dictionary<string, object?>
+        {
+            ["verified"] = reason is null && mismatches.Count == 0,
+            ["reason"] = reason,
+            ["mismatches"] = mismatches,
+        };
+    }
+
+    private static bool SameValue(string requested, object? actual)
+    {
+        var a = (actual?.ToString() ?? "").Trim();
+        var r = requested.Trim();
+        if (string.Equals(a, r, StringComparison.Ordinal)) return true;
+        return decimal.TryParse(a, NumberStyles.Any, CultureInfo.InvariantCulture, out var na)
+            && decimal.TryParse(r, NumberStyles.Any, CultureInfo.InvariantCulture, out var nr)
+            && na == nr;
+    }
+
+    // Remove() é a remoção pelo próprio ERP: cadastro já usado (imposto aplicado em documento, por
+    // exemplo) é recusado pelo SAP com código e mensagem — é essa recusa, e não uma lista de "o que
+    // pode ser apagado" mantida aqui, que responde se o objeto pode sair.
+    private static object ObjectRemove(object company, JsonElement p)
+    {
+        var obj = GetBusinessObject(company, p);
+        try
+        {
+            LoadByKey(company, obj, p);
+            CheckResult(company, Com.Invoke(obj, "Remove"), "Remove");
+            return new Dictionary<string, object?> { ["removed"] = true };
         }
         finally { SapError.Release(obj); }
     }
@@ -417,7 +489,7 @@ internal static class DiApiExecutor
         return Com.ToPlain(Com.Get(obj, name));
     }
 
-    private static void ApplyData(object obj, JsonElement data)
+    private static void ApplyData(object obj, JsonElement data, List<LineTouch>? touched = null)
     {
         foreach (var prop in data.EnumerateObject())
         {
@@ -425,23 +497,7 @@ internal static class DiApiExecutor
 
             if (prop.Name.Equals("Lines", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.Array)
             {
-                var lines = Com.Get(obj, "Lines")!;
-                // Objeto carregado por GetByKey JÁ tem linhas: a coleção escreve na linha corrente.
-                // É preciso posicionar (SetCurrentLine) antes de aplicar e só Add() além do que existe —
-                // sem isso, update duplicava as linhas (medido no outro produto, 15/12).
-                var existing = Math.Max(1, Convert.ToInt32(Com.Get(lines, "Count")));
-                var i = 0;
-                foreach (var line in prop.Value.EnumerateArray())
-                {
-                    if (i >= existing) Com.Invoke(lines, "Add");
-                    else Com.Invoke(lines, "SetCurrentLine", i);
-                    ApplyData(lines, line);
-                    i++;
-                }
-                if (i < existing)
-                    throw new DiApiException(0,
-                        $"A coleção tem {existing} linhas no SAP e o comando envia {i}. A DI API não exclui linha deste objeto " +
-                        "por aqui — remova as linhas excedentes pelo SAP antes de atualizar. Nenhuma alteração foi aplicada.");
+                ApplyLines(obj, prop.Value, touched);
                 continue;
             }
 
@@ -453,6 +509,67 @@ internal static class DiApiExecutor
             }
 
             Com.Set(obj, prop.Name, ToComValue(prop.Value));
+        }
+    }
+
+    // Linha de coleção é escrita na linha CORRENTE: é preciso SetCurrentLine(idx) antes de aplicar e
+    // só Add() além do que existe — sem posicionar, o update duplicava linhas (medido 15/12 no outro
+    // produto). O índice vem de "lineIndex" quando o comando traz, que é o mesmo índice 0-based que
+    // object.get devolve em lines[].lineIndex; sem ele, as linhas caem pela posição do array.
+    // Medido 18/12 (Renan): trocar o CST de 3 linhas de um código de imposto com 8 linhas era
+    // recusado, porque a regra antiga exigia que o comando enviasse todas as linhas da coleção.
+    private static void ApplyLines(object obj, JsonElement array, List<LineTouch>? touched)
+    {
+        var lines = Com.Get(obj, "Lines")!;
+        var existing = Math.Max(1, Convert.ToInt32(Com.Get(lines, "Count")));
+        var items = array.EnumerateArray().ToList();
+        if (items.Count == 0)
+            throw new DiApiException(0, "\"lines\":[] é um array vazio — nada seria aplicado. Nenhuma alteração foi enviada.");
+
+        var byIndex = items.All(l => l.ValueKind == JsonValueKind.Object
+            && l.TryGetProperty("lineIndex", out var li) && li.ValueKind == JsonValueKind.Number);
+
+        // Passada 1 valida TODOS os índices antes de escrever em qualquer linha: um índice ruim no
+        // meio da lista deixaria o objeto com metade aplicado e o Update() nem teria como julgar.
+        if (byIndex)
+        {
+            foreach (var l in items)
+            {
+                var idx = l.GetProperty("lineIndex").GetInt32();
+                if (idx < 0 || idx >= existing)
+                    throw new DiApiException(0,
+                        $"lineIndex {idx} fora da coleção: o objeto tem {existing} linhas, válidas de 0 a {existing - 1}. " +
+                        "Nenhuma alteração foi aplicada.");
+            }
+        }
+        else if (items.Count < existing)
+        {
+            throw new DiApiException(0,
+                $"A coleção tem {existing} linhas no SAP e o comando envia {items.Count} sem \"lineIndex\". " +
+                "Sem lineIndex as linhas são aplicadas pela posição (0, 1, 2…), então enviar menos que o total " +
+                "deixaria dúvida sobre quais linhas ficam. Para trocar só algumas, informe \"lineIndex\" em cada uma " +
+                "(o índice que object.get devolve em lines[].lineIndex). Nenhuma alteração foi aplicada.");
+        }
+
+        var i = 0;
+        foreach (var line in items)
+        {
+            var idx = byIndex ? line.GetProperty("lineIndex").GetInt32() : i;
+            if (idx >= existing) Com.Invoke(lines, "Add");
+            else Com.Invoke(lines, "SetCurrentLine", idx);
+
+            var fields = new List<(string, string)>();
+            if (line.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var f in line.EnumerateObject())
+                {
+                    if (f.NameEquals("lineIndex") || f.Value.ValueKind == JsonValueKind.Null) continue;
+                    fields.Add((f.Name, f.Value.ValueKind == JsonValueKind.String ? f.Value.GetString()! : f.Value.GetRawText()));
+                }
+            }
+            ApplyData(lines, line);
+            touched?.Add(new LineTouch(idx, fields));
+            i++;
         }
     }
 

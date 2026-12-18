@@ -45,15 +45,17 @@ public sealed class CatalogTools
              inteira de códigos numa chamada e é retomável — repita a mesma lista e quem já está no estado
              pedido é pulado. Não use sapb1_write_tax_code uma vez por código para isso.
            CST do componente (CstCodeIn + CstSuffix) e os demais campos da linha (STACode, STAType,
-             EfctivRate, FmlId) se CORrigem com sapb1_write_tax_code_lines — o CST não é escrito nem pela
-             Service Layer nem pela DI API, mas é lido em STC1 por sapb1_read_tax_code(includeComponents=true)
-             e pela DI API. Selecione a linha por lineId; stacode só identifica a linha quando usado como
-             seletor.
+             EfctivRate, FmlId) se CORrigem com sapb1_write_tax_code_lines — caminho certificado (medido
+             18/12 nas duas dialecticas). A Service Layer não escreve CST (medido 18/12: o campo nem
+             existe na entidade); a DI API lê o CST da linha e passou a aceitá-lo em
+             sapb1_di_write object.update com "data":{"lines":[{"lineIndex":N,...}]}, mas essa escrita só
+             vale depois de re-medida na caixa do cliente — antes disso, use sapb1_write_tax_code_lines.
+             Selecione a linha por lineId; stacode só identifica a linha quando usado como seletor.
            REMOVER um código que ainda não foi usado: sapb1_sl_write com method="DELETE" e
              path="SalesTaxCodes('<code>')" — medido 18/12: 204 e o ERP apaga o cabeçalho e as linhas STC1
-             em cascata. Não há DELETE por SQL nem object.remove pela DI API: isso é trava nossa, não do
-             SAP. Sem Service Layer na caixa, remova pelo SAP (Administração > Impostos > Código de
-             Imposto); código em desuso que não pode ser apagado se bloqueia com a tool de lote.
+             em cascata. Não há DELETE por SQL (trava nossa, não do SAP); sem Service Layer na caixa,
+             sapb1_di_write com command="object.remove" (prévia + confirm) e o SAP decide se o código pode
+             sair. Código em desuso que não pode ser apagado se bloqueia com a tool de lote.
            Rate é a alíquota gravada no próprio código. Quando a família tem fórmula (TfcId -> TFC1),
            o motor não usa OSTC.Rate — confirme pela família antes de afirmar qualquer valor.
            A família (TFC1) diz QUAIS componentes o código tem; o STC1 diz QUANTO cada um cobra.
@@ -207,9 +209,9 @@ public sealed class CatalogTools
           e não tem Service Layer. Quem roda a transação é o ERP: numeração, imposto e lançamento
           contábil vêm do SAP, nunca de INSERT/UPDATE em OINV/RINVO9 ou em tabela de cadastro.
         - Ferramentas: sapb1_di_read (status | connect | query | object.get) e sapb1_di_write
-          (object.add | object.update). A escrita tem o mesmo gate das outras: confirm="NO" devolve a
-          prévia + previewToken; confirm="YES" executa só com esse token (uso único, 15 min, vinculado
-          ao comando e ao payload exatos).
+          (object.add | object.update | object.remove). A escrita tem o mesmo gate das outras: confirm="NO"
+          devolve a prévia + previewToken; confirm="YES" executa só com esse token (uso único, 15 min,
+          vinculado ao comando e ao payload exatos).
         - Argumentos (payloadJson, sempre um objeto JSON):
             status        {}
             connect       {"server":"HOST:30015","sldServer":"https://HOST:40000"} — tenta outro formato de
@@ -221,24 +223,37 @@ public sealed class CatalogTools
             object.get    {"objectType":"oItems","key":"P001","fields":["ItemCode","U_SkCTrib"]}
             object.add    {"objectType":"oBusinessPartners","data":{"CardCode":"X1","CardName":"...","GroupCode":"SAP_Customer"}}
             object.update {"objectType":"oItems","key":"P001","data":{"U_SkCTrib":"..."}}
+            object.remove {"objectType":"oSalesTaxCodes","key":"1102A001"}
           "objectType" aceita nome do SDK (oItems, oBusinessPartners, oInvoices, oSalesTaxCodes, ...) ou
           o inteiro BoObjectTypes. Campos de usuário (U_*) entram e saem pelo nome normal; o agent
           resolve UserFields sozinho. object.get exige "fields": sem eles a resposta viria vazia e seria
           indistinguível de "não existe".
-        - Linhas de documento: leitura com "lines":{"fields":[...]}; gravação com "data":{"Lines":[{...}]}.
-          Em update a coleção escreve na linha existente — o agent posiciona por SetCurrentLine e só
-          adiciona além do que já existe.
+        - Linhas de coleção: leitura com "lines":{"fields":[...]}; gravação com "data":{"lines":[...]}.
+          Cada linha aceita "lineIndex" — o índice 0-based que object.get devolve em lines[].lineIndex —
+          e só os campos a trocar (num código de imposto: STACode, CSTCodeIn, CSTSuffix, FormulaId). Com
+          lineIndex o agent posiciona por SetCurrentLine(idx) e grava só aquelas linhas, deixando as
+          outras intactas; sem lineIndex as linhas caem pela posição do array e o comando precisa enviar
+          todas as linhas da coleção (enviar menos é recusado antes de gravar). "lines" no topo do payload
+          (a forma que object.get devolve) é movido para dentro de "data" pelo brain antes da prévia, então
+          o que a prévia mostra é o que executa. A resposta traz linesTouched e linesVerification:
+          verificado=false ou mismatches preenchidos significa que o ERP NÃO gravou o que foi pedido —
+          updated:true sozinho não prova que as linhas mudaram.
         - Enquanto um "connect" com override de endereço estiver valendo, o agent recusa gravação: escrever
           só na empresa que o appsettings.json da caixa nomeia. O campo "addressOverrides" do status diz
           se está valendo; {"reset":true} desfaz.
-        - NÃO é exposto por aqui: apagar, cancelar ou fechar objeto, e qualquer call arbitrário do
-          Company. Cancelamento de documento tem consequência fiscal e se faz no SAP, onde deixa rastro.
-          Para REMOVER cadastro não usado (ex.: código de imposto) use Service Layer, seção sl; sem
-          Service Layer na caixa, remova pelo SAP.
-        - O objeto de código de imposto (oSalesTaxCodes = 128) LÊ o CST das linhas (CstCodeIn/CstSuffix) mas
-          não é o caminho para escrevê-lo: medido 17/12, object.update de um código criado por SQL recusa
-          "-5002: Entrar código válido [OSTC.TfcId]" antes de tocar na linha, e a família (TfcId) não é um
-          membro gravável desse tipo. Escrita de linha/CST é sapb1_write_tax_code_lines.
+        - NÃO é exposto por aqui: cancelar ou fechar objeto, e qualquer call arbitrário do Company.
+          Cancelamento de documento tem consequência fiscal e se faz no SAP, onde deixa rastro.
+          object.remove apaga pelo ERP com o mesmo gate de prévia + confirm; o SAP é quem decide se o
+          objeto pode sair — cadastro já usado em documento devolve código e mensagem na resposta.
+          Para REMOVER cadastro não usado (ex.: código de imposto) com Service Layer na caixa,
+          sapb1_sl_write method="DELETE" é o caminho medido; sem Service Layer, object.remove.
+        - O objeto de código de imposto (oSalesTaxCodes = 128) LÊ o CST das linhas (CstCodeIn/CstSuffix).
+          Escrever: medido 18/12, object.update de um código criado por SQL recusa "-5002: Entrar código
+          válido [OSTC.TfcId]" antes de tocar na linha, e a família (TfcId) não é um membro gravável desse
+          tipo; num código nativo com família válida o Update é aceito pelo ERP. A troca de CST/alíquota
+          por componente de um código existente tem caminho certificado em sapb1_write_tax_code_lines
+          (SQL, medido 18/12 nas duas dialecticas) — é o caminho padrão enquanto a escrita de linha pela
+          DI API não é re-medida na caixa do cliente.
         - A DI API não é thread-safe: o agent serializa tudo numa fila, uma chamada por vez. Timeout
           devolve erro e o call pode continuar em voo — confira no SAP antes de repetir; nunca reenvie
           às cegas uma gravação que deu timeout.
