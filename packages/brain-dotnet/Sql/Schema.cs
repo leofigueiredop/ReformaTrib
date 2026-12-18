@@ -20,9 +20,8 @@ public static class Schema
                 ps);
         }
 
+        // No MSSQL, schema é o banco da conexão, não o schema de objeto (dbo).
         var preds = new List<string> { "t.is_ms_shipped = 0" };
-        if (schema is { Length: > 0 })
-            preds.Add("OBJECT_SCHEMA_NAME(t.object_id) = " + Bind(d, ps, schema));
         return new QuerySpec(
             "SELECT " + d.Top(maxRows) + "t.name AS TABLE_NAME, c.name AS COLUMN_NAME, ty.name AS DATA_TYPE, " +
             "c.max_length AS LENGTH, c.is_nullable AS IS_NULLABLE, OBJECT_DEFINITION(c.default_object_id) AS DEFAULT_VALUE " +
@@ -50,8 +49,6 @@ public static class Schema
         }
 
         var mssql = new List<string> { "t.name = " + Bind(d, ps, tableName) };
-        if (schema is { Length: > 0 })
-            mssql.Add("OBJECT_SCHEMA_NAME(t.object_id) = " + Bind(d, ps, schema));
         return new QuerySpec(
             "SELECT c.name AS COLUMN_NAME, ty.name AS DATA_TYPE, c.max_length AS LENGTH, c.is_nullable AS IS_NULLABLE " +
             "FROM sys.tables t JOIN sys.columns c ON c.object_id = t.object_id " +
