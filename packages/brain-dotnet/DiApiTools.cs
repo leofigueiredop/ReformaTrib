@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Rnv.McpBrain.Sql;
+using Rnv.Sap.DiApi;
 
 namespace Rnv.McpBrain;
 
@@ -26,7 +27,7 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
     private static readonly string[] ReadCommands =
         { "status", "connect", "query", "object.get", "tcd.probe", "tcd.list", "tcd.get" };
     private static readonly string[] WriteCommands =
-        { "object.add", "object.update", "object.remove", "tcd.update" };
+        { "object.add", "object.update", "object.remove", "tcd.update", "taxcode.create", "taxcode.update", "taxcode.block", "taxcode.unblock" };
     private const string Capability = "di_api";
 
     [McpServerTool(Name = "sapb1_di_read", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -80,6 +81,11 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
     [Description("Cria, altera ou remove objeto de negócio pela SAP DI API no agent Windows do tenant: comandos " +
         "\"object.add\", \"object.update\" e \"object.remove\". Quem grava é o ERP pela DI API, com sequência, " +
         "transação e tributação do SAP — nada aqui escreve direto em OINV/RINVO9 ou tabelas de cadastro. " +
+        "Impostos: taxcode.create, taxcode.update, taxcode.block, taxcode.unblock; cada ação aceita um código ou items com até 200 códigos (payload até 32000 caracteres). " +
+        "Uma prévia e um token confirmam a lista inteira; execução sequencial na mesma sessão DI API, sem transação global de lote. " +
+        "Cada código retorna status, committed e verified após releitura independente pelo ERP; só verified=true comprova os campos solicitados. " +
+        "Rejeição conhecida do SAP permite continuar; resultado incerto, divergência ou prazo esgotado interrompe os próximos códigos, marcados not_started. Nunca repita automaticamente operação incerta. " +
+        "Bloqueio/liberação usam Inactive=1/0 e não aceitam data. Requer capability di_taxcodes do agente atualizado. " +
         "confirm=\"NO\" devolve apenas o que seria enviado + um previewToken; confirm=\"YES\" executa só com esse token " +
         "(uso único, expira em 15 min, qualquer diferença de comando ou payload invalida o token). " +
         "Linhas de coleção (ex.: os componentes de um código de imposto) vão em \"data\":{\"lines\":[...]} e cada " +
@@ -98,8 +104,11 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
         "não se cria por aqui. Requer agent com Agent:DiApiEnabled=true.")]
     public async Task<string> Write(
         [Description("Exatamente \"NO\" (prévia, não envia nada) ou \"YES\" (executa; exige previewToken).")] string confirm,
-        [Description("Comando de gravação: \"object.add\" (cria), \"object.update\" (altera por chave), \"object.remove\" (apaga por chave) ou \"tcd.update\" (altera determinação TCD1–TCD5).")] string command,
-        [Description("Argumentos, objeto JSON: {\"objectType\":\"oItems\",\"key\":\"P001\",\"data\":{\"ItemName\":\"...\",\"U_SkCTrib\":\"...\"}}. " +
+        [Description("Comando: taxcode.create, taxcode.update, taxcode.block ou taxcode.unblock (individual/lote de impostos); object.add, object.update, object.remove ou tcd.update (objetos/determinação).")] string command,
+        [Description("Impostos: {\"code\":\"A\",\"data\":{\"Name\":\"...\"}} ou {\"items\":[{\"code\":\"A\",\"data\":{...}},{\"code\":\"B\",\"data\":{...}}]}. " +
+            "taxcode.create/update levam data; block/unblock aceitam somente code, sem data. Não informe Code dentro de data. " +
+            "Criação usa lines por posição, alteração aceita lines por posição ou todos com lineIndex. " +
+            "Argumentos, objeto JSON: {\"objectType\":\"oItems\",\"key\":\"P001\",\"data\":{\"ItemName\":\"...\",\"U_SkCTrib\":\"...\"}}. " +
             "\"data\" leva só os campos a gravar (null = não tocar); linhas de coleção vão em \"data\":{\"lines\":[{\"lineIndex\":1,\"STACode\":\"...\",\"CSTCodeIn\":\"...\"}]}. " +
             "update e remove exigem key (ou keys[]); add não usa key. \"lines\" no topo do payload (a forma que object.get devolve) " +
             "é movida para dentro de \"data\" antes da prévia, então o que a prévia mostra é o que executa. " +
@@ -136,6 +145,9 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
         var agent = registry.Resolve(tenantId);
         if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
         RequireCapability(agent, "Gravação recusada");
+        if (TaxCodeBatch.Commands.Contains(cmd, StringComparer.Ordinal)
+            && !(agent.Capabilities ?? Array.Empty<string>()).Contains("di_taxcodes", StringComparer.Ordinal))
+            throw new McpException("Gravação recusada — o agente não anuncia di_taxcodes. Atualize o instalador deste cliente antes de usar comandos fiscais individuais ou em lote. Nenhuma operação foi enviada ao SAP.");
 
         var bind = new List<object?> { payloadJson };
 
@@ -225,6 +237,12 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
     // round-trip, so the model reads a precise reason instead of a COM-era error text.
     private static string? ValidatePayload(string command, string? payloadJson)
     {
+        if (TaxCodeBatch.Commands.Contains(command, StringComparer.Ordinal))
+        {
+            try { TaxCodeBatch.Parse(command, payloadJson ?? "{}"); return null; }
+            catch (ArgumentException ex) { return ex.Message; }
+            catch (JsonException) { return "payloadJson não é JSON válido."; }
+        }
         JsonElement root;
         try
         {

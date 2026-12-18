@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text.Json;
+using Rnv.Sap.DiApi;
 
 namespace Rnv.McpAgent.DiApi;
 
@@ -84,15 +86,18 @@ internal sealed class DiApiSession : IDisposable
                 $"DI API exige Windows com o client SAP (DI API) instalado — este agente está em {RuntimeInformation.OSDescription}. " +
                 "Nenhuma operação foi enviada ao SAP.");
 
+        // Tracker por job (não estado da sessão): um lote que estourou o timeout continua em voo e
+        // não pode despejar resultados no progresso de um lote novo que começar em seguida.
+        var tracker = command.StartsWith("taxcode.", StringComparison.OrdinalIgnoreCase) ? new TaxCodeBatchTracker() : null;
+        var cts = new CancellationTokenSource(timeoutMs);
         var job = new Job
         {
             Command = command,
-            Work = () => DiApiExecutor.Execute(this, _cfg, command, payloadJson),
+            Work = () => DiApiExecutor.Execute(this, _cfg, command, payloadJson, cts.Token, tracker),
             Tcs = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously),
         };
         _queue.Add(job);
 
-        using var cts = new CancellationTokenSource(timeoutMs);
         await using var reg = cts.Token.Register(() => job.Tcs.TrySetCanceled());
         try
         {
@@ -100,11 +105,33 @@ internal sealed class DiApiSession : IDisposable
         }
         catch (OperationCanceledException)
         {
+            // Lote fiscal sem progresso registrado = job ainda na fila ou na preparação: nenhum
+            // código chegou ao SAP, e dizer "continua em voo" mandaria o consultor conferir à toa.
+            var queued = tracker is not null && tracker.Current is null;
             throw new DiApiException(0,
                 $"Timeout: o comando '{command}' não terminou em {timeoutMs}ms no agente. " +
-                "O call DI API continua em voo e os próximos aguardam na fila — confira no SAP se a operação " +
-                "chegou a gravar antes de repetir.");
+                (queued
+                    ? "O lote não chegou a começar — nenhum código foi enviado ao SAP."
+                    : "O call DI API continua em voo e os próximos aguardam na fila — confira no SAP se a operação " +
+                      "chegou a gravar antes de repetir.")
+                + BatchTimeoutDetail(tracker));
         }
+        finally { cts.Dispose(); }
+    }
+
+    // Snapshot parcial do lote fiscal no timeout: código concluído com o resultado real, código em
+    // voo como "uncertain" e o resto como "not_started". Best-effort — a thread STA pode estar no
+    // meio de um Apply quando lemos; a mensagem continua mandando conferir no ERP.
+    private static string BatchTimeoutDetail(TaxCodeBatchTracker? tracker)
+    {
+        var progress = tracker?.Current;
+        if (progress is null) return "";
+        try
+        {
+            return " Snapshot parcial do lote: " +
+                JsonSerializer.Serialize(TaxCodeBatch.Snapshot(progress.Request, progress.Completed, progress.ActiveCode));
+        }
+        catch { return ""; }
     }
 
     private void Pump()
@@ -248,5 +275,37 @@ internal sealed class DiApiSession : IDisposable
         catch { /* melhor esforço */ }
         SafeDisconnect();
         _queue.Dispose();
+    }
+}
+
+/// <summary>Progresso imutável de um lote fiscal: a requisição, os códigos já concluídos e, se
+/// houver, o código em voo no momento da leitura. Trocas inteiras via Volatile — quem lê é a thread
+/// do chamador (timeout), quem escreve é a thread STA.</summary>
+internal sealed record TaxCodeBatchProgress(TaxCodeRequest Request, IReadOnlyList<TaxCodeOutcome> Completed, string? ActiveCode);
+
+/// <summary>Tracker por job de lote fiscal. Begin marca o código em voo preservando os resultados
+/// já acumulados do MESMO lote (zerar aqui faria o snapshot de timeout reportar código gravado como
+/// "not_started" e convidar reenvio duplicado); Complete anexa o resultado e limpa o código em voo.</summary>
+internal sealed class TaxCodeBatchTracker
+{
+    private TaxCodeBatchProgress? _progress;
+
+    public TaxCodeBatchProgress? Current => Volatile.Read(ref _progress);
+
+    public void Begin(TaxCodeRequest request, string code)
+    {
+        var current = Volatile.Read(ref _progress);
+        var completed = current is not null && ReferenceEquals(current.Request, request)
+            ? current.Completed
+            : Array.Empty<TaxCodeOutcome>();
+        Volatile.Write(ref _progress, new TaxCodeBatchProgress(request, completed, code));
+    }
+
+    public void Complete(TaxCodeOutcome outcome)
+    {
+        var current = Volatile.Read(ref _progress);
+        if (current is null) return;
+        var completed = new List<TaxCodeOutcome>(current.Completed) { outcome };
+        Volatile.Write(ref _progress, current with { Completed = completed, ActiveCode = null });
     }
 }

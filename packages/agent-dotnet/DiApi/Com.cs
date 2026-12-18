@@ -91,9 +91,32 @@ internal static class Com
 
     /// <summary>
     /// Reempacota membro ausente com o nome do membro e desembrulha TargetInvocationException, que é
-    /// como o COM entrega o erro real pelo late binding.
+    /// como o COM entrega o erro real pelo late binding. A tentativa com escopo explícito passa pelo
+    /// MESMO tratamento: exceção de um catch não é vista pelos catchs seguintes do try original.
     /// </summary>
     private static object? Dispatch(object target, string name, BindingFlags flags, object?[] args, ParameterModifier[]? mods)
+    {
+        try
+        {
+            return Invoke(target, name, flags, args, mods);
+        }
+        catch (MissingMethodException)
+        {
+            // objects gerenciados (dobres de teste) não ligam com InvokeMethod/GetProperty/SetProperty|
+            // IgnoreCase sozinho — o binder exige o escopo explícito. COM real (__ComObject) nunca
+            // chega aqui: nome desconhecido volta como COMException 0x80020003/0x80020006.
+            // A segunda tentativa passa pelo MESMO tratamento: um MissingMethodException cru aqui
+            // escaparia de TrySet/TryGet, que só capturam DiApiException.
+            try { return Invoke(target, name, flags | BindingFlags.Public | BindingFlags.Instance, args, mods); }
+            catch (MissingMethodException)
+            {
+                throw new DiApiException(DispMemberNotFound,
+                    $"{name} não existe no objeto {Describe(target)} (HRESULT 0x{DispMemberNotFound:X8}).");
+            }
+        }
+    }
+
+    private static object? Invoke(object target, string name, BindingFlags flags, object?[] args, ParameterModifier[]? mods)
     {
         try
         {

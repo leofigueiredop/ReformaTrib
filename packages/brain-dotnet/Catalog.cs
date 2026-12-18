@@ -209,9 +209,18 @@ public sealed class CatalogTools
           e não tem Service Layer. Quem roda a transação é o ERP: numeração, imposto e lançamento
           contábil vêm do SAP, nunca de INSERT/UPDATE em OINV/RINVO9 ou em tabela de cadastro.
         - Ferramentas: sapb1_di_read (status | connect | query | object.get) e sapb1_di_write
-          (object.add | object.update | object.remove). A escrita tem o mesmo gate das outras: confirm="NO"
+          (object.add | object.update | object.remove | taxcode.create | taxcode.update | taxcode.block |
+          taxcode.unblock). A escrita tem o mesmo gate das outras: confirm="NO"
           devolve a prévia + previewToken; confirm="YES" executa só com esse token (uso único, 15 min,
           vinculado ao comando e ao payload exatos).
+        - Códigos de imposto: taxcode.* cria, altera, bloqueia e libera — individual
+          ({"code":"X","data":{...}}) ou em lote ({"items":[...]} até 200 códigos, payload até 32000
+          caracteres). O lote tem UMA prévia e UM previewToken para a lista inteira; a execução é
+          sequencial e a resposta traz resultado por código: created/updated/blocked/unblocked/unchanged
+          (sucesso), rejected (SAP recusou; lote continua), uncertain (exceção durante a escrita — lote
+          PARA, nunca reenviar), verification_failed (gravou mas a leitura de volta não confere — lote
+          PARA) e not_started. block/unblock usa Inactive=1/0 e não aceita data. Exige a capability
+          "di_taxcodes" além de "di_api" (agente atualizado).
         - Argumentos (payloadJson, sempre um objeto JSON):
             status        {}
             connect       {"server":"HOST:30015","sldServer":"https://HOST:40000"} — tenta outro formato de

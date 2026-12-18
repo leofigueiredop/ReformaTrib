@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../brain-dotnet/Rnv.McpBrain.csproj" />
+    <Compile Include="../agent-dotnet/DiApi/*.cs" Exclude="../agent-dotnet/DiApi/TaxCodeBatch.cs" LinkBase="AgentDiApi" />
+    <Compile Include="../agent-dotnet/AgentConfig.cs" Link="AgentConfig.cs" />
+    <Compile Include="../agent-dotnet/QueryGuard.cs" Link="QueryGuard.cs" />
+    <Compile Include="../agent-dotnet/LogSafe.cs" Link="LogSafe.cs" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+</Project>

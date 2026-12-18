@@ -217,7 +217,7 @@ public class AgentWorker : BackgroundService
             // statement-a-statement em vez de falhar a escrita inteira.
             // "di_api" só quando a config liga o recurso: o brain recusa antes do round-trip um
             // sapb1_di_* contra um agente que não tem DI API (é o caso da Casa do Produtor, HANA+SL).
-            capabilities = _di == null ? new[] { "mutate_batch" } : new[] { "mutate_batch", "di_api" },
+            capabilities = _di == null ? new[] { "mutate_batch" } : new[] { "mutate_batch", "di_api", "di_taxcodes" },
         });
     }
 

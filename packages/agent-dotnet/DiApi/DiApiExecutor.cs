@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.Versioning;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Rnv.Sap.DiApi;
 
 namespace Rnv.McpAgent.DiApi;
 
@@ -36,7 +37,8 @@ internal static class DiApiExecutor
 {
     public static readonly string[] ReadCommands =
         { "status", "connect", "query", "object.get", "tcd.probe", "tcd.list", "tcd.get" };
-    public static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove", "tcd.update" };
+    public static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove", "tcd.update",
+        "taxcode.create", "taxcode.update", "taxcode.block", "taxcode.unblock" };
 
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}([T ].*)?$", RegexOptions.Compiled);
 
@@ -45,7 +47,11 @@ internal static class DiApiExecutor
     private const int DefaultMaxRows = 200;
     private const int HardMaxRows = 5000;
 
-    public static object? Execute(DiApiSession session, AgentConfig cfg, string command, string? payloadJson)
+    // `ct` é o prazo do chamador: não aborta call COM em voo (pior do que segurar a fila), mas faz
+    // um lote fiscal PARAR de iniciar códigos novos depois de expirado. `tracker` registra o
+    // progresso do lote para o timeout poder responder "o que já gravou, o que está em voo".
+    public static object? Execute(DiApiSession session, AgentConfig cfg, string command, string? payloadJson,
+        CancellationToken ct = default, TaxCodeBatchTracker? tracker = null)
     {
         var name = (command ?? "").Trim().ToLowerInvariant();
         var payload = ParsePayload(payloadJson);
@@ -68,7 +74,7 @@ internal static class DiApiExecutor
         // Override de endereço é experimento vivo: gravação tem de acontecer na empresa que o
         // appsettings.json da caixa nomeia, não numa que uma chamada "connect" anterior apontou.
         if ((name == "object.add" || name == "object.update" || name == "object.remove" || name == "remove"
-                || name == "tcd.update")
+                || name == "tcd.update" || name.StartsWith("taxcode.", StringComparison.Ordinal))
             && session.UsingAddressOverrides)
             throw new DiApiException(0,
                 "Gravação recusada — esta sessão DI API está conectada com override de endereço vindo do comando " +
@@ -88,6 +94,11 @@ internal static class DiApiExecutor
             case "tcd.list": return TcdExecutor.List(ConfiguredCap(cfg));
             case "tcd.get": return TcdExecutor.Get(company, payload);
             case "tcd.update": return TcdExecutor.Update(company, payload);
+            case "taxcode.create":
+            case "taxcode.update":
+            case "taxcode.block":
+            case "taxcode.unblock":
+                return TaxCodeRun(company, name, payloadJson, ct, tracker);
             case "object.cancel":
             case "object.close":
             case "invoke":
@@ -396,7 +407,25 @@ internal static class DiApiExecutor
         finally { SapError.Release(obj); }
     }
 
-    private sealed record LineTouch(int Index, List<(string Field, string Requested)> Fields);
+    // Lote fiscal: um código por chamada Apply (mesma Company, mesma thread STA), em sequência.
+    // O parser já validou o payload no brain antes do preview; aqui a validação é a mesma fonte
+    // (TaxCodeBatch.Parse) para que um payload construído fora do fluxo não alcance o COM.
+    private static object TaxCodeRun(object company, string command, string? payloadJson,
+        CancellationToken ct, TaxCodeBatchTracker? tracker)
+    {
+        TaxCodeRequest request;
+        try { request = TaxCodeBatch.Parse(command, payloadJson ?? "{}"); }
+        catch (ArgumentException ex) { throw new DiApiException(0, ex.Message); }
+        catch (JsonException) { throw new DiApiException(0, "payloadJson não é JSON válido."); }
+
+        return TaxCodeBatch.Run(request,
+            item => TaxCodeExecutor.Apply(company, command[8..], item, () => ct.IsCancellationRequested),
+            () => ct.IsCancellationRequested,
+            code => tracker?.Begin(request, code),
+            outcome => tracker?.Complete(outcome));
+    }
+
+    internal sealed record LineTouch(int Index, List<(string Field, string Requested)> Fields);
 
     // Update() returning 0 says the ERP accepted the call, not what it stored. Reading each touched
     // line back is what separates "gravou" from "disse que gravou". A mismatch is reported, never
@@ -504,7 +533,7 @@ internal static class DiApiExecutor
         return Com.ToPlain(Com.Get(obj, name));
     }
 
-    private static void ApplyData(object obj, JsonElement data, List<LineTouch>? touched = null)
+    internal static void ApplyData(object obj, JsonElement data, List<LineTouch>? touched = null)
     {
         foreach (var prop in data.EnumerateObject())
         {
