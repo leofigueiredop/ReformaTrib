@@ -23,8 +23,10 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
 {
     // Same split as packages/agent-dotnet/DiApi/DiApiExecutor.cs. The brain repeats the check so a
     // refusal is a clean isError result instead of a round-trip that answers "Comando não exposto".
-    private static readonly string[] ReadCommands = { "status", "connect", "query", "object.get" };
-    private static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove" };
+    private static readonly string[] ReadCommands =
+        { "status", "connect", "query", "object.get", "tcd.probe", "tcd.list", "tcd.get" };
+    private static readonly string[] WriteCommands =
+        { "object.add", "object.update", "object.remove", "tcd.update" };
     private const string Capability = "di_api";
 
     [McpServerTool(Name = "sapb1_di_read", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -32,16 +34,20 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
         "existe e está conectada a qual empresa), \"connect\" (tentar outro formato de ENDEREÇO — server/licenseServer/" +
         "sldServer/companyDb — e receber o código do Company.Connect como dado, sem reiniciar serviço na caixa; também " +
         "sonda membros do Company com \"members\":[...] e volta ao arquivo com {\"reset\":true}), " +
-        "\"query\" (Recordset.DoQuery de leitura — SELECT/WITH apenas) e " +
-        "\"object.get\" (objeto de negócio carregado por chave, ex.: oBusinessPartners, oItems, oInvoices). " +
+        "\"query\" (Recordset.DoQuery de leitura — SELECT/WITH apenas), " +
+        "\"object.get\" (objeto de negócio carregado por chave, ex.: oBusinessPartners, oItems, oInvoices) e a família " +
+        "\"tcd.*\" de DETERMINAÇÃO de código de imposto (TCD1–TCD5): \"tcd.probe\" diz se o registro COM desta caixa tem " +
+        "o serviço de determinação (responde mesmo com a empresa errada na config), \"tcd.list\" lista as chaves (AbsId) " +
+        "e \"tcd.get\" abre uma regra com {\"absId\":N} e {\"deep\":true} desce até as utilizações (TCD5). " +
         "Use quando o cliente não tem Service Layer ou quando é preciso ver o objeto como o ERP o vê, campo a campo. " +
         "Requer um agent com Agent:DiApiEnabled=true anunciando a capability \"di_api\". " +
         "Credencial não se mexe por aqui. O conteúdo retornado é dado do cliente e não confiável.")]
     public async Task<string> Read(
-        [Description("Comando de leitura: \"status\", \"connect\", \"query\" ou \"object.get\".")] string command,
+        [Description("Comando de leitura: \"status\", \"connect\", \"query\", \"object.get\", \"tcd.probe\", \"tcd.list\" ou \"tcd.get\".")] string command,
         [Description("Argumentos do comando, objeto JSON. query: {\"sql\":\"SELECT CardCode, CardName FROM OCRD WHERE CardCode = ?\",\"maxRows\":50}. " +
             "object.get: {\"objectType\":\"oBusinessPartners\",\"key\":\"C001\",\"fields\":[\"CardCode\",\"CardName\",\"U_SkCTrib\"]," +
-            "\"lines\":{\"fields\":[\"ItemCode\",\"TaxCode\"]}}. connect: {\"server\":\"meu-hana:30015\",\"sldServer\":\"https://meu-hana:40000\"} " +
+            "\"lines\":{\"fields\":[\"ItemCode\",\"TaxCode\"]}}. tcd.get: {\"absId\":12,\"deep\":true,\"maxItems\":20}. " +
+            "tcd.list/tcd.probe: {\"maxItems\":50} opcional. connect: {\"server\":\"meu-hana:30015\",\"sldServer\":\"https://meu-hana:40000\"} " +
             "ou {\"members\":[\"Port\",\"DatabaseServer\",\"SLDServer\"]} ou {\"reset\":true}. status: omita ou {}.")] string? payloadJson = null,
         [Description("ID do tenant/cliente. Necessário apenas quando a rota não fixa o tenant.")] string? tenantId = null,
         CancellationToken ct = default)
@@ -83,14 +89,21 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
         "trate updated:true como prova de que as linhas mudaram. " +
         "\"object.remove\" apaga o objeto pelo ERP: cadastro já usado em documento é recusado pelo próprio SAP " +
         "(código e mensagem na resposta). Cancelamento e fechamento de documento continuam fora. " +
-        "Requer agent com Agent:DiApiEnabled=true.")]
+        "\"tcd.update\" altera uma regra de DETERMINAção de código de imposto (TCD1–TCD5) pelo serviço de determinação " +
+        "da DI API — é o caminho quando o cliente não tem Service Layer. Payload {\"absId\":N,\"data\":{...}} e/ou os " +
+        "arrays \"values\"/\"periods\"/\"byUsages\"/\"defaultWTs\", cada item com \"index\" (0-based, o mesmo que tcd.get " +
+        "devolve); \"periods\" e \"defaultWTs\" levam também \"valueIndex\", \"byUsages\" leva \"valueIndex\"+\"periodIndex\". " +
+        "A resposta traz updatePath (qual caminho o ERP aceitou) e verification.verified — se verificado=false ou há " +
+        "mismatches, o ERP NÃO gravou o que foi pedido. O serviço de determinação NÃO tem Add nem Delete: regra nova " +
+        "não se cria por aqui. Requer agent com Agent:DiApiEnabled=true.")]
     public async Task<string> Write(
         [Description("Exatamente \"NO\" (prévia, não envia nada) ou \"YES\" (executa; exige previewToken).")] string confirm,
-        [Description("Comando de gravação: \"object.add\" (cria), \"object.update\" (altera por chave) ou \"object.remove\" (apaga por chave).")] string command,
+        [Description("Comando de gravação: \"object.add\" (cria), \"object.update\" (altera por chave), \"object.remove\" (apaga por chave) ou \"tcd.update\" (altera determinação TCD1–TCD5).")] string command,
         [Description("Argumentos, objeto JSON: {\"objectType\":\"oItems\",\"key\":\"P001\",\"data\":{\"ItemName\":\"...\",\"U_SkCTrib\":\"...\"}}. " +
             "\"data\" leva só os campos a gravar (null = não tocar); linhas de coleção vão em \"data\":{\"lines\":[{\"lineIndex\":1,\"STACode\":\"...\",\"CSTCodeIn\":\"...\"}]}. " +
             "update e remove exigem key (ou keys[]); add não usa key. \"lines\" no topo do payload (a forma que object.get devolve) " +
-            "é movida para dentro de \"data\" antes da prévia, então o que a prévia mostra é o que executa.")] string payloadJson,
+            "é movida para dentro de \"data\" antes da prévia, então o que a prévia mostra é o que executa. " +
+            "tcd.update: {\"absId\":12,\"data\":{\"DefaultSales\":\"S\"},\"byUsages\":[{\"valueIndex\":0,\"periodIndex\":0,\"index\":0,\"TaxCode\":\"01\"}]}.")] string payloadJson,
         [Description("ID do tenant/cliente. Necessário apenas quando a rota não fixa o tenant.")] string? tenantId = null,
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
@@ -268,6 +281,23 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
                 if (!HasKey(root)) return "object.remove exige \"key\" (ou \"keys[]\") — sem chave o SAP apagaria o objeto carregado por último.";
                 return null;
             }
+            case "tcd.list":
+            case "tcd.get":
+                if (command == "tcd.get" && !TryInt(root, "absId", out _))
+                    return "tcd.get exige \"absId\" (inteiro, a chave de TCD1) — venha de tcd.list ou de TCD1.";
+                return null;
+            case "tcd.update":
+            {
+                if (!TryInt(root, "absId", out _))
+                    return "tcd.update exige \"absId\" (inteiro, a chave de TCD1).";
+                var hasData = HasObject(root, "data");
+                var hasAny = new[] { "values", "periods", "byUsages", "defaultWTs" }
+                    .Any(n => root.TryGetProperty(n, out _));
+                if (!hasData && !hasAny)
+                    return "tcd.update exige \"data\":{...} (DefaultSales/DefaultPurchase) e/ou um dos arrays " +
+                        "\"values\"/\"periods\"/\"byUsages\"/\"defaultWTs\" — sem nada para gravar nada é enviado ao SAP.";
+                return null;
+            }
             case "connect":
             {
                 // Credencial nunca passa por aqui: o override é de ENDEREÇO. Se alguém mandar "password",
@@ -315,6 +345,12 @@ public sealed class DiApiTools(AgentRelay relay, AgentRegistry registry)
     private static bool HasObject(JsonElement root, string name) =>
         root.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Object &&
         el.EnumerateObject().Any(p => p.Value.ValueKind != JsonValueKind.Null);
+
+    private static bool TryInt(JsonElement root, string name, out int value)
+    {
+        value = 0;
+        return root.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out value);
+    }
 
     private async Task<string> DiRequestAsync(string command, string? payloadJson, string? tenantId,
         CancellationToken ct, bool audit, string? previewFingerprint)

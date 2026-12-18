@@ -23,14 +23,20 @@ namespace Rnv.McpAgent.DiApi;
 /// pelo mesmo gate de prévia + confirm do brain e o SAP continua sendo quem decide — Remove() em
 /// cadastro já usado em documento devolve código e mensagem, que viram erro legível via CheckResult.
 ///
+/// `tcd.*` (determinação de código de imposto, TCD1–TCD5) está em TcdExecutor: não é objeto de negócio,
+/// vive num serviço COM próprio e por isso não passa pelo GetBusinessObject. `tcd.probe` despacha antes
+/// do EnsureConnected porque "o registro COM desta caixa tem o serviço?" tem de responder mesmo com a
+/// empresa errada na config.
+///
 /// Requisito do Leo (15/12): "passando pelo DIAPI ele vai rodar as transactions etc do sap" — quem
 /// grava é o ERP, pela DI API, nunca INSERT/UPDATE em OINV/RINVO9.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class DiApiExecutor
 {
-    public static readonly string[] ReadCommands = { "status", "connect", "query", "object.get" };
-    public static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove" };
+    public static readonly string[] ReadCommands =
+        { "status", "connect", "query", "object.get", "tcd.probe", "tcd.list", "tcd.get" };
+    public static readonly string[] WriteCommands = { "object.add", "object.update", "object.remove", "tcd.update" };
 
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}([T ].*)?$", RegexOptions.Compiled);
 
@@ -52,11 +58,17 @@ internal static class DiApiExecutor
         // chamado quando a sessão está caída (foi para isso que ele existe).
         if (name == "connect") return Connect(session, cfg, payload);
 
+        // tcd.probe pergunta se o registro COM desta caixa tem o serviço de determinação. Não passa
+        // por EnsureConnected porque "está registrado?" tem de responder mesmo com a empresa errada
+        // na config — foi assim que o -132 da Casa foi fechado sem console na máquina do cliente.
+        if (name == "tcd.probe") return TcdExecutor.Probe();
+
         var company = session.EnsureConnected();
 
         // Override de endereço é experimento vivo: gravação tem de acontecer na empresa que o
         // appsettings.json da caixa nomeia, não numa que uma chamada "connect" anterior apontou.
-        if ((name == "object.add" || name == "object.update" || name == "object.remove" || name == "remove")
+        if ((name == "object.add" || name == "object.update" || name == "object.remove" || name == "remove"
+                || name == "tcd.update")
             && session.UsingAddressOverrides)
             throw new DiApiException(0,
                 "Gravação recusada — esta sessão DI API está conectada com override de endereço vindo do comando " +
@@ -73,6 +85,9 @@ internal static class DiApiExecutor
             case "object.remove":
             case "remove":
                 return ObjectRemove(company, payload);
+            case "tcd.list": return TcdExecutor.List(ConfiguredCap(cfg));
+            case "tcd.get": return TcdExecutor.Get(company, payload);
+            case "tcd.update": return TcdExecutor.Update(company, payload);
             case "object.cancel":
             case "object.close":
             case "invoke":
