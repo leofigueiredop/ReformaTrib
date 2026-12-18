@@ -88,12 +88,35 @@ public static class Writes
     // Bloqueio/desbloqueio em lote de código de imposto. Uma statement por código: é o formato que o
     // MutationGuard do agent já aceita (UPDATE em OSTC está na whitelist desde o início).
     // `Lock` é palavra reservada em SQL Server — por isso passa por C(d,...) e sai entre colchetes.
+    // Data do bloqueio: literal do PRÓPRIO banco, não o relógio do brain — é a data que aparece na tela
+    // do ERP, e o brain roda em fuso diferente do cliente. Medido 18/12: sem o estampo, OSTC.UpdateDate
+    // fica a data antiga e quem abre o cadastro não vê que o código foi alterado.
+    // UserSign2 = "última alteração por" e casa com OUSR.USERID (medido: nas duas bases o USERID 1 é
+    // "manager", o usuário com que o agent autentica; o job código-a-código deixou exatamente 1).
     public static SqlOp UpdateTaxCodeLock(DbDialect d, string? schema)
     {
         var ostc = T(d, "OSTC", schema);
-        return new SqlOp(
-            $"UPDATE {ostc} SET {C(d, "Lock")} = {d.Param(0)} WHERE {C(d, "Code")} = {d.Param(1)}",
-            2);
+        // Ordem dos SET = ordem dos parâmetros (o placeholder do HANA é posicional): [Lock, UserSign2, Code].
+        var sets = new[]
+        {
+            $"{C(d, "Lock")} = {d.Param(0)}",
+            $"{C(d, "UpdateDate")} = {(d.Name == "hana" ? "CURRENT_DATE" : "GETDATE()")}",
+            $"{C(d, "UserSign2")} = {d.Param(1)}"
+        };
+        return new SqlOp($"UPDATE {ostc} SET {string.Join(", ", sets)} WHERE {C(d, "Code")} = {d.Param(2)}", 3);
+    }
+
+    // Quem vai aparecer na tela do ERP como autor da alteração. Aceita as duas formas de identidade do
+    // B1: USERID (número) ou USER_CODE (texto). Uma leitura antes do lote — nunca um valor chutado,
+    // porque UserSign2 apontando para usuário inexistente sai em branco na tela.
+    public static QuerySpec ResolveSign(DbDialect d, string? schema, bool byId)
+    {
+        var ousr = T(d, "OUSR", schema);
+        var col = byId ? "USERID" : "USER_CODE";
+        return new QuerySpec(
+            $"SELECT {C(d, "USERID")}, {C(d, "USER_CODE")}, {C(d, "U_NAME")} FROM {ousr} " +
+            $"WHERE {C(d, col)} = {d.Param(0)}",
+            new List<object?>());
     }
 
     // Estado atual (Code, Lock) dos códigos pedidos, lido ANTES de gravar: é o que separa "vai mudar"

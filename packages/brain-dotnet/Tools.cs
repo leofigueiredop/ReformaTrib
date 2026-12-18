@@ -339,13 +339,18 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
     [Description("Bloqueia ou libera VÁRIOS códigos de imposto numa só chamada: UPDATE OSTC.Lock em lote " +
         "(transação única quando o agent declara \"mutate_batch\"). Substitui N chamadas de sapb1_write_tax_code " +
         "para o mesmo efeito e é retomável: repita a MESMA lista e os códigos já no estado pedido são pulados. " +
-        "\"codes\" aceita array JSON ou texto separado por vírgula/ponto-e-vírgula/espaço/quebra de linha. " +
+        "Estampa o rastro que a tela do ERP mostra: UpdateDate = data do próprio banco, UserSign2 = autor " +
+        "(default \"manager\"). \"codes\" aceita array JSON (recomendado) ou texto separado por " +
+        "vírgula/ponto-e-vírgula/espaço/quebra de linha. " +
         "confirm=\"NO\" devolve a prévia (o que muda, o que já está assim, o que não existe) + previewToken; " +
         "confirm=\"YES\" executa só com esse token (uso único, 15 min). Teto de 200 códigos por lote.")]
     public async Task<string> WriteTaxCodeLock(
         [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
-        [Description("Códigos de imposto: array JSON (\"[\\\"1102083R\\\", \\\"S511205\\\"]\") ou lista em texto separada por vírgula, ponto e vírgula, espaço ou linha.")] string codes,
+        [Description("Lista de códigos de imposto. Prefira array JSON: [\"1102083R\", \"S511205\"]. " +
+            "Também aceita texto colado de planilha: \"1102083R, S511205\" ou um por linha.")] JsonElement codes,
         [Description("\"Y\" = bloqueado (o \"Bloqueado\" da tela do ERP), \"N\" = liberado.")] string value,
+        [Description("Autor registrado em OSTC.UserSign2: USERID numérico de OUSR (ex.: 1) ou USER_CODE " +
+            "(ex.: \"manager\"). Opcional: sem ele usa o USER_CODE \"manager\".")] JsonElement? userSign = null,
         [Description("ID do tenant/cliente.")] string? tenantId = null,
         [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
         CancellationToken ct = default)
@@ -371,11 +376,12 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         var (requested, malformed) = ParseCodeList(codes);
         if (malformed.Count > 0)
             throw new McpException($"Gravação recusada — {malformed.Count} trechos não parecem código de imposto " +
-                $"(mais de 40 caracteres): \"{TrimForMessage(malformed[0])}\". Envie só os códigos, separados por vírgula. " +
-                "Nenhuma operação foi enviada ao SAP.");
+                $"(mais de 40 caracteres ou com chave de JSON): \"{TrimForMessage(malformed[0])}\". " +
+                "Envie só os códigos, em array JSON ou separados por vírgula. Nenhuma operação foi enviada ao SAP.");
         if (requested.Count == 0)
-            throw new McpException("Gravação recusada — \"codes\" não contém nenhum código. Formato: array JSON ou texto " +
-                "separado por vírgula / ponto e vírgula / espaço / quebra de linha. Nenhuma operação foi enviada ao SAP.");
+            throw new McpException("Gravação recusada — \"codes\" não contém nenhum código. Formato: array JSON " +
+                "[\"1102083R\",\"S511205\"] ou texto separado por vírgula / ponto e vírgula / espaço / linha. " +
+                "Nenhuma operação foi enviada ao SAP.");
         if (requested.Count > RequestCap)
             throw new McpException($"Gravação recusada — {requested.Count} códigos acima do teto de {RequestCap} por chamada. " +
                 "Divida a lista em duas. Nenhuma operação foi enviada ao SAP.");
@@ -385,6 +391,23 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
 
         try
         {
+            // O autor é resolvido no cadastro ANTES de montar o lote: UserSign2 com USERID que não
+            // existe em OUSR sai em branco na tela do ERP, e o rastro é justamente o objetivo daqui.
+            var who = JsonPiece(userSign);
+            var whoWasDefaulted = who.Length == 0;
+            if (whoWasDefaulted) who = "manager";
+            var byId = long.TryParse(who, out var whoId);
+            var whoQ = Writes.ResolveSign(d, schema, byId);
+            var whoRows = await relay.QueryAsync(tenantId, whoQ.Sql,
+                new List<object?> { byId ? (object)whoId : who }, ct, 5);
+            var signId = whoRows.Count > 0 ? Util.AsNumber(whoRows[0], "USERID") ?? -1 : -1;
+            var signCode = whoRows.Count > 0 ? CellStr(whoRows[0], "USER_CODE") : "";
+            if (signId < 0)
+                throw new McpException($"Gravação recusada — \"{TrimForMessage(who)}\" não é usuário deste SAP (OUSR). " +
+                    "Leia os usuários com: SELECT USERID, USER_CODE, U_NAME FROM OUSR — e reenvie com userSign=<USERID>. " +
+                    "Nenhuma operação foi enviada ao SAP.");
+            var whoLabel = $"{signCode} (USERID {signId})";
+
             // Leitura do estado atual ANTES de montar o lote: sem ela a ferramenta gravaria 200 UPDATEs
             // sobre códigos que já estão bloqueados ou que não existem, e a prévia não diria o que muda.
             var current = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -430,7 +453,7 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
             foreach (var c in lot)
             {
                 sqls.Add(lockQ.Sql);
-                allParams.Add(new List<object?> { target, c });
+                allParams.Add(new List<object?> { target, signId, c });
             }
 
             // Um agent que não declara mutate_batch (build antigo) continua no laço statement-a-statement,
@@ -445,7 +468,8 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 $"  neste lote (vai mudar): {lot.Count}\n" +
                 $"  já estavam em \"{target}\" (pulados): {already.Count}\n" +
                 $"  não existem em OSTC (pulados): {missing.Count}\n" +
-                $"  restantes para a próxima chamada: {remainder}";
+                $"  restantes para a próxima chamada: {remainder}\n" +
+                $"  rastro na tela do ERP: UpdateDate = data do banco, UserSign2 = {whoLabel}";
 
             if (ConfirmationGate.IsPreview(confirm))
             {
@@ -453,8 +477,9 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
                 Audit.Log(agent.TenantId, tool, "NO", sqls, allParams.SelectMany(x => x).ToList(), null, null,
                     ConfirmationGate.Fingerprint(token));
                 return "PREVIEW (confirm=NO):\n\n" + summary + "\n\nCódigos deste lote:\n" + Join(lot, lot.Count) +
-                    $"\n\nStatement (idêntica para todos; muda só o segundo parâmetro):\n{lockQ.Sql}" +
-                    $"\n-- Params por código: [\"{target}\", \"<código>\"]\n\n" +
+                    $"\n\nStatement (idêntica para todos; muda só o último parâmetro):\n{lockQ.Sql}" +
+                    $"\n-- Params por código: [\"{target}\", {signId}, \"<código>\"]" +
+                    (whoWasDefaulted ? $"\n-- Autor não veio em \"userSign\": usando o padrão do SAP (\"{whoLabel}\")." : "") + "\n\n" +
                     (already.Count > 0 ? $"Já no estado pedido: {Join(already, 40)}\n" : "") +
                     (missing.Count > 0 ? $"Não existem no cadastro: {Join(missing, 40)}\n" : "") +
                     (remainder > 0 ? $"\nFicam para a próxima chamada: {remainder} códigos — repita a MESMA lista com os mesmos parâmetros depois de executar este lote (os já gravados serão pulados)." : "") +
@@ -527,33 +552,43 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
 
     // "codes" chega de cola de planilha ou de array JSON. Códigos medidos em OSTC usam apenas letras,
     // dígitos, ponto e hífen ("0.012500", "TRC-001", "1102083R"), então qualquer outro caractere é
-    // separador. Acima de 40 caracteres não é código — devolve como "malformed" para a tool recusar
-    // em vez de gravar um UPDATE que não casa com nada.
-    private static (List<string> Codes, List<string> Malformed) ParseCodeList(string? raw)
+    // separador. Acima de 40 caracteres, ou sobrando chave de objeto, não é código: vai para
+    // "malformed" e a tool recusa em vez de gravar um UPDATE que não casa com nada.
+    private static (List<string> Codes, List<string> Malformed) ParseCodeList(JsonElement el)
     {
-        var text = (raw ?? "").Trim();
         var pieces = new List<string>();
 
-        if (text.StartsWith("["))
+        if (el.ValueKind == JsonValueKind.Array)
         {
-            try
+            foreach (var item in el.EnumerateArray())
+                pieces.Add(item.ValueKind == JsonValueKind.String || item.ValueKind == JsonValueKind.Number
+                    ? JsonPiece(item)
+                    : item.GetRawText()); // objeto/booleano dentro da lista: cai em "malformed" e a tool recusa.
+        }
+        else
+        {
+            var text = JsonPiece(el).Trim();
+            if (text.StartsWith("["))
             {
-                using var doc = JsonDocument.Parse(text);
-                if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                try
                 {
-                    foreach (var el in doc.RootElement.EnumerateArray())
-                        pieces.Add(el.ValueKind == JsonValueKind.String ? el.GetString() ?? "" : el.ToString());
+                    using var doc = JsonDocument.Parse(text);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var item in doc.RootElement.EnumerateArray())
+                            pieces.Add(item.ValueKind == JsonValueKind.String ? item.GetString() ?? "" : item.ToString());
+                    }
+                }
+                catch (JsonException)
+                {
+                    pieces.Clear(); // cai na leitura por separadores: "['A','B']" ainda sai aproveitável.
                 }
             }
-            catch (JsonException)
-            {
-                pieces.Clear(); // cai na leitura por separadores: "['A','B']" ainda sai aproveitável.
-            }
-        }
 
-        if (pieces.Count == 0)
-            pieces.AddRange(text.Split(new[] { ',', ';', ' ', '\t', '\r', '\n', '"', '\'' },
-                StringSplitOptions.RemoveEmptyEntries));
+            if (pieces.Count == 0)
+                pieces.AddRange(text.Split(new[] { ',', ';', ' ', '\t', '\r', '\n', '"', '\'' },
+                    StringSplitOptions.RemoveEmptyEntries));
+        }
 
         var codes = new List<string>();
         var malformed = new List<string>();
@@ -562,11 +597,25 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         {
             var c = piece.Trim().Trim('[', ']', '{', '}').Trim();
             if (c.Length == 0) continue;
-            if (c.Length > 40) { malformed.Add(c); continue; }
+            if (c.Length > 40 || c.IndexOfAny(new[] { '{', '}', ':', '"' }) >= 0) { malformed.Add(c); continue; }
             if (seen.Add(c)) codes.Add(c);
         }
         return (codes, malformed);
     }
+
+    // Parâmetro declarado como JsonElement/JsonElement? = o client pode mandar número, texto ou lista
+    // sem o SDK recusar a desserialização (recusa dessa classe vem sem mensagem nenhuma para quem chama).
+    private static string JsonPiece(JsonElement el) => el.ValueKind switch
+    {
+        JsonValueKind.Undefined or JsonValueKind.Null => "",
+        JsonValueKind.String => el.GetString() ?? "",
+        JsonValueKind.Number => el.ToString(),
+        JsonValueKind.True => "true",
+        JsonValueKind.False => "false",
+        _ => el.GetRawText()
+    };
+
+    private static string JsonPiece(JsonElement? el) => el is { } v ? JsonPiece(v) : "";
 
     // Coluna de linha do relay: o nome chega com o casing do driver, então a busca é por igualdade
     // ignorando caixa, não por indexador.
