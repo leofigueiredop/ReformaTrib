@@ -82,4 +82,14 @@ public static class Determinations
             $"SELECT {string.Join(", ", select)} FROM {tcd5} WHERE {C(d, "Tcd3Id")} = {d.Param(0)}",
             new List<object?>());
     }
+
+    // Leitura de volta por chave: é o que separa "o UPDATE passou" de "a linha ficou como pedido".
+    public static QuerySpec GetTcd5ByAbsId(DbDialect d, string? schema, IReadOnlySet<string> tcd5Present)
+    {
+        var tcd5 = T(d, "TCD5", schema);
+        var select = Tcd5Columns.Where(tcd5Present.Contains).Select(c => C(d, c));
+        return new QuerySpec(
+            $"SELECT {string.Join(", ", select)} FROM {tcd5} WHERE {C(d, "AbsId")} = {d.Param(0)}",
+            new List<object?>());
+    }
 }

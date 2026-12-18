@@ -57,6 +57,32 @@ public static class Writes
             4);
     }
 
+    // TCD5 = determinação POR UTILIZAÇÃO. É onde o código de imposto mora nas bases em que
+    // TCD3.TaxCode vem vazio (medido 18/12 na ZTesteMService: TCD3.TaxCode vazio nas 792 linhas,
+    // TCD5 com 2387). Só AbsId é NOT NULL — as outras seis colunas de TCD5 são nullable (medido
+    // 18/12 em 98ONETESTE) — e PurTaxCode não existe no SQL Server da Mservice, então a projeção é
+    // montada das colunas que o banco informa, pelo mesmo motivo da leitura.
+    public static readonly string[] Tcd5UsageColumns =
+        { "UsageCode", "TaxCode", "Type", "ExpTaxCode", "PurTaxCode" };
+
+    public static SqlOp InsertDeterminationUsage(DbDialect d, string? schema, IReadOnlyList<string> cols)
+    {
+        var tcd5 = T(d, "TCD5", schema);
+        var all = new List<string> { "AbsId", "Tcd3Id" };
+        all.AddRange(cols);
+        var quoted = all.Select(c => C(d, c)).ToList();
+        var ps = Enumerable.Range(0, all.Count).Select(i => d.Param(i));
+        return new SqlOp($"INSERT INTO {tcd5} ({string.Join(", ", quoted)}) VALUES ({string.Join(", ", ps)})", all.Count);
+    }
+
+    public static SqlOp UpdateDeterminationUsage(DbDialect d, string? schema, IReadOnlyList<string> cols)
+    {
+        var tcd5 = T(d, "TCD5", schema);
+        var sets = cols.Select((c, i) => $"{C(d, c)} = {d.Param(i)}").ToList();
+        var sql = $"UPDATE {tcd5} SET {string.Join(", ", sets)} WHERE {C(d, "AbsId")} = {d.Param(cols.Count)}";
+        return new SqlOp(sql, cols.Count + 1);
+    }
+
     // STC1 = alíquota por componente DE CADA código de imposto (TFC1 dá só a estrutura da família:
     // TypeId/FmlId sem valor). Sem STC1 o código existe mas não cobra nada. Colunas medidas
     // 17/12 na ZTesteMService (SELECT * em STC1) — LogInstanc existe e vem 0 nas linhas do template.
@@ -167,6 +193,9 @@ public static class Writes
             new List<object?>());
     }
 
+    // A lista tem de casar com a whitelist do agente (MutationGuard.cs): se o brain mandar e o agente
+    // recusar, o erro aparece só depois do round-trip e sem explicar qual lado barrou.
     public static readonly string[] MutationTables =
-        { "OSTC", "OTFC", "TFC1", "OSTA", "TCD3", "AliquotaPadrao", "TributacaoCclass" };
+        { "OSTC", "OTFC", "TFC1", "OSTA", "TCD1", "TCD2", "TCD3", "TCD4", "TCD5",
+          "AliquotaPadrao", "TributacaoCclass" };
 }

@@ -1165,6 +1165,135 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
         }
     }
 
+    // Colunas que a tabela REALMENTE tem nesta base — mesma regra da leitura: TCD5 tem PurTaxCode só
+    // no HANA da Casa, então gravar por lista fixa estouraria "invalid column name" na Mservice.
+    private async Task<HashSet<string>> ColumnSet(string? tenantId, DbDialect d, string? schema, string table, CancellationToken ct)
+    {
+        var q = Schema.GetSpecificTableColumns(d, table, schema);
+        var rows = await relay.QueryAsync(tenantId, q.Sql, q.Params, ct);
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+            if (row.TryGetValue("COLUMN_NAME", out var value) && value is not null)
+                set.Add(value.ToString()!);
+        return set;
+    }
+
+    // TCD5 = determinação POR UTILIZAÇÃO. Em bases em que TCD3.TaxCode vem vazio (medido 18/12 na
+    // ZTesteMService: 792 linhas de TCD3 sem TaxCode, 2387 linhas de TCD5) é aqui que o código de
+    // imposto mora — trocar só o TCD3 não muda nada nessa base.
+    [McpServerTool(Name = "sapb1_write_determination_usage", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Grava a determinação POR UTILIZAÇÃO (TCD5): o código de imposto de cada utilização. " +
+        "É onde o código fica nas bases em que TCD3.TaxCode vem vazio. confirm=\"NO\" devolve prévia + " +
+        "previewToken; confirm=\"YES\" grava só com esse token (uso único, 15 min).")]
+    public async Task<string> WriteDeterminationUsage(
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
+        [Description("INSERT para nova utilização, UPDATE para alterar uma existente.")] string action,
+        [Description("ID do TCD3 (obrigatório no INSERT).")] long? tcd3Id = null,
+        [Description("ID da linha TCD5 (obrigatório no UPDATE; venha de sapb1_read_determination com includeDetails=true).")] long? absId = null,
+        [Description("Código de utilização (TCD5.UsageCode).")] long? usageCode = null,
+        [Description("Código de imposto desta utilização (TCD5.TaxCode).")] string? taxCode = null,
+        [Description("Tipo da utilização (TCD5.Type, 1 caractere).")] string? type = null,
+        [Description("Código de imposto esperado (TCD5.ExpTaxCode).")] string? expTaxCode = null,
+        [Description("Código de imposto de compra (TCD5.PurTaxCode). Existe só no HANA: a tool recusa se a base não tem a coluna.")] string? purTaxCode = null,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
+        CancellationToken ct = default)
+    {
+        TenantContext.AssertRouteTenant(tenantId, "sapb1_write_determination_usage");
+        ConfirmationGate.Enter(confirm, previewToken, "sapb1_write_determination_usage", TenantContext.Current ?? tenantId);
+
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        var isInsert = string.Equals(action, "INSERT", StringComparison.OrdinalIgnoreCase);
+        var isUpdate = string.Equals(action, "UPDATE", StringComparison.OrdinalIgnoreCase);
+        if (!isInsert && !isUpdate)
+            throw new McpException($"Gravação recusada — action precisa ser INSERT ou UPDATE (recebido \"{action}\"). Nenhuma operação foi enviada ao SAP.");
+        if (isInsert && (tcd3Id is null || tcd3Id == 0))
+            throw new McpException("Gravação recusada — tcd3Id é obrigatório no INSERT de TCD5. Nenhuma operação foi enviada ao SAP.");
+        if (isUpdate && (absId is null || absId == 0))
+            throw new McpException("Gravação recusada — absId é obrigatório no UPDATE de TCD5 (venha de sapb1_read_determination com includeDetails=true). Nenhuma operação foi enviada ao SAP.");
+
+        var present = await ColumnSet(tenantId, d, schema, "TCD5", ct);
+        if (!present.Contains("AbsId"))
+            throw new McpException("Gravação recusada — TCD5 não tem a coluna AbsId nesta base. Nenhuma operação foi enviada ao SAP.");
+
+        // Valor pedido numa coluna que a base não tem para aqui: o INSERT/UPDATE ia estourar
+        // "invalid column name" depois do round-trip e a mensagem não diria qual coluna era.
+        var asked = new (string Col, object? Value)[]
+        {
+            ("UsageCode", usageCode), ("TaxCode", taxCode), ("Type", type),
+            ("ExpTaxCode", expTaxCode), ("PurTaxCode", purTaxCode),
+        };
+        var cols = new List<string>();
+        var vals = new List<object?>();
+        foreach (var (col, value) in asked)
+        {
+            if (value is null) continue;
+            if (!present.Contains(col))
+                throw new McpException($"Gravação recusada — TCD5 não tem a coluna {col} nesta base. Nenhuma operação foi enviada ao SAP.");
+            cols.Add(col);
+            vals.Add(value);
+        }
+        if (cols.Count == 0)
+            throw new McpException("Gravação recusada — nada para gravar: informe ao menos um campo de utilização (usageCode/taxCode/type/expTaxCode/purTaxCode). Nenhuma operação foi enviada ao SAP.");
+
+        long newAbsId = 0;
+        if (isInsert)
+        {
+            // TCD5.AbsId é INTEGER NOT NULL sem auto: alocar max+1 antes de inserir.
+            var nextQ = Writes.NextId(d, schema, "TCD5", "AbsId");
+            var nextRows = await relay.QueryAsync(tenantId, nextQ.Sql, nextQ.Params, ct);
+            newAbsId = nextRows.Count > 0 ? Util.AsNumber(nextRows[0], "NextId") ?? 1L : 1L;
+        }
+
+        var q = isInsert
+            ? Writes.InsertDeterminationUsage(d, schema, cols)
+            : Writes.UpdateDeterminationUsage(d, schema, cols);
+        var sqlParams = isInsert
+            ? new List<object?> { newAbsId, tcd3Id }.Concat(vals).ToList()
+            : vals.Concat(new List<object?> { absId }).ToList();
+
+        if (ConfirmationGate.IsPreview(confirm))
+        {
+            var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, "sapb1_write_determination_usage", q.Sql, sqlParams);
+            Audit.Log(agent.TenantId, "sapb1_write_determination_usage", "NO", q.Sql, sqlParams, null, null,
+                ConfirmationGate.Fingerprint(token));
+            return $"PREVIEW (confirm=NO):\n\n-- Colunas usadas: {string.Join(", ", cols)}\n-- Params: {Util.CompactJson(sqlParams)}\n{q.Sql}" +
+                ConfirmationGate.PreviewInstruction(token);
+        }
+
+        ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema,
+            "sapb1_write_determination_usage", q.Sql, sqlParams);
+
+        var targetAbsId = isInsert ? newAbsId : absId!.Value;
+        try
+        {
+            var r = await relay.MutateAsync(tenantId, q.Sql, sqlParams, ct);
+
+            // Leitura de volta: updated/rowsAffected não é prova de que a linha ficou como pedido.
+            var backQ = Determinations.GetTcd5ByAbsId(d, schema, present);
+            var back = await relay.QueryAsync(tenantId, backQ.Sql, new List<object?> { targetAbsId }, ct);
+
+            Audit.Log(agent.TenantId, "sapb1_write_determination_usage", "YES", q.Sql, sqlParams,
+                new Dictionary<string, object?> { ["rowsAffected"] = r, ["absId"] = targetAbsId }, null,
+                ConfirmationGate.Fingerprint(previewToken!));
+
+            return $"{action} TCD5 executado. rowsAffected: {r}; AbsId {targetAbsId}. " +
+                $"Lido de volta do banco: {(back.Count > 0 ? Util.Json(back) : "(linha não encontrada — confira se o AbsId existe)")}";
+        }
+        catch (McpException) { throw; }
+        catch (Exception ex)
+        {
+            Audit.Log(agent.TenantId, "sapb1_write_determination_usage", "YES", q.Sql, null, null, ex.Message,
+                ConfirmationGate.Fingerprint(previewToken!));
+            throw new McpException($"{action} TCD5 não executado — {ex.Message} Confira com sapb1_read_determination antes de repetir.");
+        }
+    }
+
     [McpServerTool(Name = "sapb1_write_rate", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Insere alíquota com vigência (OSTA). confirm=\"NO\" devolve prévia + previewToken; " +
         "confirm=\"YES\" grava só com esse token (uso único).")]

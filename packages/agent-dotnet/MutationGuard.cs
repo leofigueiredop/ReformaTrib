@@ -6,9 +6,15 @@ public static class MutationGuard
     // sapb1_write_tax_code com taxCodeLines é recusado statement por statement, e o
     // código fica sem componente algum — a Mservice já tinha esta entrada; o agente da
     // Casa foi gerado antes dela (medido 17/12: "Tabela 'STC1' nao esta na whitelist").
+    //
+    // TCD1/TCD2/TCD4/TCD5 = a árvore de determinação. TCD5 é a determinação POR UTILIZAÇÃO e é
+    // onde o código de imposto mora nas bases em que TCD3.TaxCode vem vazio (medido 18/12 na
+    // ZTesteMService: TCD3.TaxCode vazio nas 792 linhas, TCD5 com 2387). Tem de casar com
+    // Writes.MutationTables no brain, senão o brain manda e o agente barra sem dizer qual lado.
     private static readonly HashSet<string> AllowedTables = new(StringComparer.OrdinalIgnoreCase)
     {
-        "OSTC", "OTFC", "TFC1", "OSTA", "TCD3", "AliquotaPadrao", "TributacaoCclass", "TributacaoCclassLinha", "STC1"
+        "OSTC", "OTFC", "TFC1", "OSTA", "TCD1", "TCD2", "TCD3", "TCD4", "TCD5",
+        "AliquotaPadrao", "TributacaoCclass", "TributacaoCclassLinha", "STC1"
     };
 
     public static (bool Ok, string? Reason) Validate(string sql)
