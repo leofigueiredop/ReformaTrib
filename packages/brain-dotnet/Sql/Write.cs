@@ -69,6 +69,42 @@ public static class Writes
         return new SqlOp($"INSERT INTO {stc1} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", ps)})", 11);
     }
 
+    // O que sapb1_write_tax_code_lines aceita trocar numa linha de STC1. Colunas e limites medidos 18/12
+    // nas duas dialecticas (HANA sapb1_inspect_schema e MSSQL sys.columns): STACode 8, CstCodeIn 20,
+    // CstSuffix 2 caracteres. TaxOnTCode/TaxOnTType ficam de fora: não há pedido nelas e o ERP as trata
+    // como "imposto sobre imposto".
+    public static readonly string[] TaxCodeLineColumns =
+        { "STACode", "STAType", "EfctivRate", "FmlId", "CstCodeIn", "CstSuffix" };
+
+    // CST do componente mora AQUI (STC1.CstCodeIn / CstSuffix). Medido 18/12: a Service Layer devolve a
+    // linha SalesTaxCodes_Lines sem nenhum campo de CST, e a DI API recusa o update do objeto de código
+    // de imposto (-5002 [OSTC.TfcId]) antes de chegar na linha. SQL é o caminho que o ERP lê de volta.
+    // SET dinâmico: só o que foi pedido, sempre por placeholder (nada de valor concatenado).
+    public static SqlOp UpdateTaxCodeLine(DbDialect d, string? schema, IReadOnlyList<string> columns)
+    {
+        var stc1 = T(d, "STC1", schema);
+        var n = columns.Count;
+        var sets = columns.Select((c, i) => $"{C(d, c)} = {d.Param(i)}");
+        return new SqlOp(
+            $"UPDATE {stc1} SET {string.Join(", ", sets)} WHERE {C(d, "STCCode")} = {d.Param(n)} AND {C(d, "Line_ID")} = {d.Param(n + 1)}",
+            n + 2);
+    }
+
+    // Rastro de quem mexeu (UpdateDate/UserSign2, como no bloqueio em lote) + Rate do cabeçalho quando
+    // a soma dos EfctivRate das linhas mudou: Rate é a soma (medido 17/12: 19,5+5+0+0,9+0,1 = 25,5 =
+    // OSTC.Rate de TESTSQL2). Linha alterada sem realinhar o cabeçalho deixa a tela do ERP discordando
+    // do cálculo — a tool oferece o Rate na mesma transação.
+    public static SqlOp UpdateTaxCodeHeader(DbDialect d, string? schema, bool withRate)
+    {
+        var ostc = T(d, "OSTC", schema);
+        var sets = new List<string>();
+        var p = 0;
+        if (withRate) sets.Add($"{C(d, "Rate")} = {d.Param(p++)}");
+        sets.Add($"{C(d, "UpdateDate")} = {(d.Name == "hana" ? "CURRENT_DATE" : "GETDATE()")}");
+        sets.Add($"{C(d, "UserSign2")} = {d.Param(p++)}");
+        return new SqlOp($"UPDATE {ostc} SET {string.Join(", ", sets)} WHERE {C(d, "Code")} = {d.Param(p)}", p + 1);
+    }
+
     public static SqlOp InsertRate(DbDialect d, string? schema)
     {
         var osta = T(d, "OSTA", schema);

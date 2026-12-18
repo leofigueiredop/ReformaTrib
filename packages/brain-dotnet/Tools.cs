@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.Json;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
@@ -548,6 +549,423 @@ public sealed class WriteTools(AgentRelay relay, AgentRegistry registry)
             throw new McpException($"Gravação não executada — {ex.Message} Nenhuma transação foi confirmada; " +
                 "confira com sapb1_read_tax_code.");
         }
+    }
+
+    // Linha de STC1 como sai da leitura (TaxCodes.GetTaxCodeComponents), na forma que a prévia mostra.
+    private sealed record Line(long LineId, string Stacode, string Statype, double EfctivRate, long FmlId,
+        string CstCodeIn, string CstSuffix);
+
+    [McpServerTool(Name = "sapb1_write_tax_code_lines", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Corrige as LINHAS de componente (STC1) de um código de imposto que já existe: código de " +
+        "alíquota (stacode), tipo (statype), alíquota efetiva (efctivRate), fórmula (fmlId) e o CST " +
+        "(cstCodeIn + cstSuffix) — o campo que a Service Layer nem projeta e a DI API nem escreve. " +
+        "Não cria código nem linha: para isso use sapb1_write_tax_code (com taxCodeLines). " +
+        "Cada objeto de \"lines\" precisa de um seletor: \"lineId\" (o Line_ID lido com sapb1_read_tax_code) " +
+        "ou \"stacode\" (quando stacode é o seletor, ele identifica a linha; para TROCAR o código de alíquota " +
+        "selecione por lineId). Campo ausente fica como está; string vazia limpa o CST. Campo que já vale o " +
+        "pedido é pulado, então a mesma chamada pode ser reenviada. " +
+        "Estampa UpdateDate/UserSign2 no cabeçalho (rastro na tela do ERP) e, com \"rate\", realinha OSTC.Rate " +
+        "com a soma das linhas. confirm=\"NO\" devolve a prévia antes→depois + previewToken; confirm=\"YES\" " +
+        "executa só com esse token (uso único, 15 min). Teto de 200 linhas por chamada.")]
+    public async Task<string> WriteTaxCodeLines(
+        [Description("Exatamente \"NO\" (prévia, não grava nada) ou \"YES\" (grava; exige previewToken).")] string confirm,
+        [Description("Código de imposto já existente em OSTC (ex.: \"1102A001\").")] string code,
+        [Description("Array JSON de linhas. Ex.: [{\"lineId\":0,\"cstCodeIn\":\"000000000000004900\",\"cstSuffix\":\"00\"}," +
+            "{\"stacode\":\"ST1950\",\"efctivRate\":19.5}]")] JsonElement lines,
+        [Description("Novo OSTC.Rate do cabeçalho. Use quando a soma dos efctivRate mudar — a prévia calcula a " +
+            "soma projetada e avisa. Omitido = Rate intocado.")] JsonElement? rate = null,
+        [Description("Autor em OSTC.UserSign2: USERID (ex.: 1) ou USER_CODE (ex.: \"manager\"). Default \"manager\".")] JsonElement? userSign = null,
+        [Description("ID do tenant/cliente.")] string? tenantId = null,
+        [Description("previewToken devolvido pela prévia (confirm=\"NO\"). Obrigatório para confirm=\"YES\".")] string? previewToken = null,
+        CancellationToken ct = default)
+    {
+        const string tool = "sapb1_write_tax_code_lines";
+        const int LotCap = 200;
+
+        // Recusa ANTES de qualquer round-trip: o tenant pedido tem de ser o da rota.
+        TenantContext.AssertRouteTenant(tenantId, tool);
+        ConfirmationGate.Enter(confirm, previewToken, tool, TenantContext.Current ?? tenantId);
+
+        var agent = registry.Resolve(tenantId);
+        if (agent is null) throw new McpException($"Gravação recusada — {registry.UnreachableMessage(tenantId)}. Nenhuma operação foi enviada ao SAP.");
+
+        var target = (code ?? "").Trim();
+        if (target.Length == 0 || target.Length > 40)
+            throw new McpException($"Gravação recusada — \"code\" deve ser um código de imposto existente em OSTC " +
+                $"(1 a 40 caracteres). Recebido: \"{TrimForMessage(code)}\". Nenhuma operação foi enviada ao SAP.");
+
+        var d = DbDialect.Get(agent.DbType.ToString());
+        var schema = agent.Schema;
+
+        try
+        {
+            var headQ = TaxCodes.GetTaxCode(d, schema);
+            var headRows = await relay.QueryAsync(tenantId, headQ.Sql, new List<object?> { target }, ct, 5);
+            if (headRows.Count == 0)
+                throw new McpException($"Gravação recusada — \"{target}\" não existe em OSTC no schema {schema ?? "(padrão)"}. " +
+                    "Código novo se cria com sapb1_write_tax_code. Nenhuma operação foi enviada ao SAP.");
+            var dbRate = NumberCell(headRows[0], "Rate");
+
+            var compQ = TaxCodes.GetTaxCodeComponents(d, schema);
+            var rows = await relay.QueryAsync(tenantId, compQ.Sql, new List<object?> { target }, ct, QueryGuard.MaxRows);
+            if (rows.Count == 0)
+                throw new McpException($"Gravação recusada — \"{target}\" não tem nenhuma linha em STC1. Código sem " +
+                    "componente não calcula imposto nenhum, e esta tool só corrige linha que já existe: crie as linhas " +
+                    "com sapb1_write_tax_code (parâmetro taxCodeLines). Nenhuma operação foi enviada ao SAP.");
+
+            var existing = rows.Select(r => new Line(
+                (long)NumberCell(r, "Line_ID"),
+                CellStr(r, "STACode"),
+                CellStr(r, "STAType"),
+                NumberCell(r, "EfctivRate"),
+                (long)NumberCell(r, "FmlId"),
+                CellStr(r, "CstCodeIn"),
+                CellStr(r, "CstSuffix"))).ToList();
+
+            List<JsonElement> asked;
+            if (lines.ValueKind == JsonValueKind.Array)
+            {
+                asked = lines.EnumerateArray().Select(x => x.Clone()).ToList();
+            }
+            else
+            {
+                var text = JsonPiece(lines).Trim();
+                if (text.Length == 0)
+                    throw new McpException($"Gravação recusada — \"lines\" veio vazio. Formato: " +
+                        "[{\"lineId\":0,\"cstCodeIn\":\"...4900\",\"cstSuffix\":\"00\"}]. Nenhuma operação foi enviada ao SAP.");
+                try
+                {
+                    using var doc = JsonDocument.Parse(text);
+                    if (doc.RootElement.ValueKind != JsonValueKind.Array) throw new JsonException();
+                    asked = doc.RootElement.EnumerateArray().Select(x => x.Clone()).ToList();
+                }
+                catch (JsonException)
+                {
+                    throw new McpException($"Gravação recusada — \"lines\" não é um array JSON válido. Formato: " +
+                        "[{\"lineId\":0,\"stacode\":\"ST1950\",\"efctivRate\":19.5}]. Nenhuma operação foi enviada ao SAP.");
+                }
+            }
+            if (asked.Count == 0)
+                throw new McpException("Gravação recusada — \"lines\" é um array sem nenhum objeto de linha. " +
+                    "Nenhuma operação foi enviada ao SAP.");
+            if (asked.Count > LotCap)
+                throw new McpException($"Gravação recusada — {asked.Count} linhas acima do teto de {LotCap} statements por lote. " +
+                    "Divida em duas prévias. Nenhuma operação foi enviada ao SAP.");
+
+            var camel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["STACode"] = "stacode", ["STAType"] = "statype", ["EfctivRate"] = "efctivRate",
+                ["FmlId"] = "fmlId", ["CstCodeIn"] = "cstCodeIn", ["CstSuffix"] = "cstSuffix"
+            };
+            var caps = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["STACode"] = 8, ["CstCodeIn"] = 20, ["CstSuffix"] = 2
+            };
+
+            var sqls = new List<string>();
+            var allParams = new List<List<object?>>();
+            var edits = new List<string>();
+            var noops = new List<string>();
+            var projected = existing.ToDictionary(l => l.LineId, l => l.EfctivRate);
+            var touched = new HashSet<long>();
+
+            for (var i = 0; i < asked.Count; i++)
+            {
+                var el = asked[i];
+                if (el.ValueKind != JsonValueKind.Object)
+                    throw new McpException($"Gravação recusada — item {i + 1} de \"lines\" não é objeto. Formato: " +
+                        "{\"lineId\":0,\"cstCodeIn\":\"...\"}. Nenhuma operação foi enviada ao SAP.");
+
+                var allowed = new HashSet<string>(camel.Values, StringComparer.OrdinalIgnoreCase) { "lineId" };
+                string? badKey = null;
+                foreach (var p in el.EnumerateObject())
+                    if (!allowed.Contains(p.Name)) { badKey = p.Name; break; }
+                if (badKey is not null)
+                    throw new McpException($"Gravação recusada — item {i + 1} de \"lines\" traz \"{badKey}\", que não é " +
+                        $"campo de STC1. Aceitos: lineId (seletor), {string.Join(", ", camel.Values)} " +
+                        "(\"stacode\" como seletor apenas identifica a linha). Nenhuma operação foi enviada ao SAP.");
+
+                var hasLineId = TryNumValue(el, "lineId", out var lineIdRaw);
+                var hasStacode = TryTextValue(el, "stacode", out var selector);
+                if (!hasLineId && !hasStacode)
+                    throw new McpException($"Gravação recusada — item {i + 1} de \"lines\" não diz qual linha mudar. " +
+                        $"Informe \"lineId\" ou \"stacode\". Linhas de \"{target}\": {Legend(existing)}. " +
+                        "Nenhuma operação foi enviada ao SAP.");
+
+                var match = hasLineId
+                    ? existing.Where(l => l.LineId == (long)lineIdRaw).ToList()
+                    : existing.Where(l => string.Equals(l.Stacode, selector.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+                if (match.Count == 0)
+                    throw new McpException($"Gravação recusada — {target} não tem linha com " +
+                        (hasLineId ? $"lineId {(long)lineIdRaw}" : $"stacode \"{selector.Trim()}\"") + $". " +
+                        $"Linhas existentes: {Legend(existing)}. Nenhuma operação foi enviada ao SAP.");
+                if (match.Count > 1)
+                    throw new McpException($"Gravação recusada — o stacode \"{selector.Trim()}\" aparece em {match.Count} " +
+                        $"linhas de {target} (lineId {Join(match.ConvertAll(l => l.LineId.ToString()), 20)}). " +
+                        "Selecione por lineId para não gravar na linha errada. Nenhuma operação foi enviada ao SAP.");
+
+                var row = match[0];
+                if (!touched.Add(row.LineId))
+                    throw new McpException($"Gravação recusada — a linha {row.LineId} aparece mais de uma vez em \"lines\". " +
+                        "Una os campos num só objeto. Nenhuma operação foi enviada ao SAP.");
+
+                var cols = new List<string>();
+                var ps = new List<object?>();
+                var changes = new List<string>();
+                foreach (var col in Writes.TaxCodeLineColumns)
+                {
+                    // stacode escolhido como seletor é identidade da linha, não mudança pedida.
+                    if (col == "STACode" && !hasLineId) continue;
+                    var key = camel[col];
+                    if (!el.TryGetProperty(key, out var pv)) continue;
+
+                    if (col is "STAType" or "FmlId" or "EfctivRate")
+                    {
+                        if (!TryNumValue(pv, out var num))
+                            throw new McpException($"Gravação recusada — item {i + 1}: \"{key}\" = " +
+                                $"\"{TrimForMessage(pv.GetRawText())}\" não é número. Nenhuma operação foi enviada ao SAP.");
+                        if (num < 0)
+                            throw new McpException($"Gravação recusada — item {i + 1}: \"{key}\" = {Fmt(num)} é negativo. " +
+                                "Zerar um componente se faz com 0. Nenhuma operação foi enviada ao SAP.");
+                        var beforeNum = col == "STAType" ? ParseOrZero(row.Statype)
+                            : col == "FmlId" ? row.FmlId : row.EfctivRate;
+                        if (Math.Abs(beforeNum - num) < 0.0000001) continue;
+                        cols.Add(col);
+                        ps.Add(col == "EfctivRate" ? num : (long)num);
+                        changes.Add($"{key}: {Fmt(beforeNum)} → {Fmt(num)}");
+                        if (col == "EfctivRate") projected[row.LineId] = num;
+                        continue;
+                    }
+
+                    if (!TryTextValue(pv, out var txt))
+                        throw new McpException($"Gravação recusada — item {i + 1}: \"{key}\" não é texto nem número. " +
+                            "Nenhuma operação foi enviada ao SAP.");
+                    txt = txt.Trim();
+                    if (txt.Length > caps[col])
+                        throw new McpException($"Gravação recusada — item {i + 1}: \"{key}\" tem {txt.Length} caracteres, " +
+                            $"acima dos {caps[col]} de STC1.{col} (medido no HANA e no SQL Server). Gravar truncado " +
+                            "deixaria um CST errado no cadastro. Nenhuma operação foi enviada ao SAP.");
+                    if (col == "STACode" && txt.Length == 0)
+                        throw new McpException("Gravação recusada — \"stacode\" vazio deixaria a linha sem código de " +
+                            "alíquota. Para limpar CST use cstCodeIn/cstSuffix com \"\". Nenhuma operação foi enviada ao SAP.");
+                    var before = col == "STACode" ? row.Stacode : col == "CstCodeIn" ? row.CstCodeIn : row.CstSuffix;
+                    if (string.Equals(before, txt, StringComparison.Ordinal)) continue;
+                    cols.Add(col);
+                    ps.Add(txt);
+                    changes.Add($"{key}: \"{before}\" → \"{(txt.Length == 0 ? "(vazio)" : txt)}\"");
+                }
+
+                if (cols.Count == 0)
+                {
+                    noops.Add($"linha {row.LineId} ({row.Stacode})");
+                    continue;
+                }
+
+                sqls.Add(Writes.UpdateTaxCodeLine(d, schema, cols).Sql);
+                ps.Add(target);
+                ps.Add(row.LineId);
+                allParams.Add(ps);
+                edits.Add($"  linha {row.LineId} ({row.Stacode}): {string.Join(" · ", changes)}");
+            }
+
+            if (sqls.Count == 0)
+            {
+                Audit.Log(agent.TenantId, tool, confirm, new List<string>(), null,
+                    new Dictionary<string, object?> { ["alterar"] = 0, ["jaAssim"] = noops.Count }, null,
+                    previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
+                return $"Nada a gravar — as {noops.Count} linha(s) de \"{target}\" já têm exatamente os valores pedidos" +
+                    (noops.Count > 0 ? $": {Join(noops, 20)}" : "") + ". Nenhuma operação foi enviada ao SAP.";
+            }
+
+            var who = JsonPiece(userSign);
+            var whoWasDefaulted = who.Length == 0;
+            if (whoWasDefaulted) who = "manager";
+            var byId = long.TryParse(who, out var whoId);
+            var whoQ = Writes.ResolveSign(d, schema, byId);
+            var whoRows = await relay.QueryAsync(tenantId, whoQ.Sql, new List<object?> { byId ? (object)whoId : who }, ct, 5);
+            var signId = whoRows.Count > 0 ? Util.AsNumber(whoRows[0], "USERID") ?? -1 : -1;
+            var signCode = whoRows.Count > 0 ? CellStr(whoRows[0], "USER_CODE") : "";
+            if (signId < 0)
+                throw new McpException($"Gravação recusada — \"{TrimForMessage(who)}\" não é usuário deste SAP (OUSR). " +
+                    "Leia os usuários com: SELECT USERID, USER_CODE, U_NAME FROM OUSR — e reenvie com userSign=<USERID>. " +
+                    "Nenhuma operação foi enviada ao SAP.");
+            var whoLabel = $"{signCode} (USERID {signId})";
+
+            double? headerRate = null;
+            if (rate is { } rv && rv.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined))
+            {
+                if (!TryNumValue(rv, out var r) || r < 0)
+                    throw new McpException($"Gravação recusada — \"rate\" deve ser um número ≥ 0 (a alíquota do cabeçalho). " +
+                        $"Recebido: \"{TrimForMessage(rv.GetRawText())}\". Nenhuma operação foi enviada ao SAP.");
+                headerRate = r;
+            }
+
+            var sumBefore = existing.Sum(l => l.EfctivRate);
+            var sumAfter = projected.Values.Sum();
+            var rateNote = headerRate is null
+                ? Math.Abs(sumAfter - dbRate) > 0.0001
+                    ? $"  ⚠ OSTC.Rate é {Fmt(dbRate)} e a soma das linhas depois da mudança fica {Fmt(sumAfter)}. " +
+                      $"Reenvie a prévia com rate={Fmt(sumAfter)} para o cabeçalho bater com as linhas."
+                    : $"  OSTC.Rate ({Fmt(dbRate)}) continua igual à soma das linhas ({Fmt(sumAfter)})."
+                : Math.Abs(headerRate.Value - sumAfter) > 0.0001
+                    ? $"  ⚠ rate={Fmt(headerRate.Value)} informado difere da soma projetada das linhas ({Fmt(sumAfter)}). " +
+                      "O cabeçalho é o que a tela mostra como alíquota do código — confira antes de executar."
+                    : $"  OSTC.Rate → {Fmt(headerRate.Value)} = soma das linhas ({Fmt(sumAfter)}).";
+
+            var headerOp = Writes.UpdateTaxCodeHeader(d, schema, headerRate is not null);
+            var headerPs = new List<object?>();
+            if (headerRate is not null) headerPs.Add(headerRate.Value);
+            headerPs.Add(signId);
+            headerPs.Add(target);
+            sqls.Add(headerOp.Sql);
+            allParams.Add(headerPs);
+
+            var atomic = agent.Capabilities?.Contains("mutate_batch", StringComparer.OrdinalIgnoreCase) == true;
+            var mode = atomic
+                ? $"Modo de execução: LOTE ATÔMICO — {sqls.Count} statements numa transação só; se um falhar, nenhum fica."
+                : $"Modo de execução: FALLBACK — {sqls.Count} chamadas separadas, sem rollback. O agent conectado não declara \"mutate_batch\"; reinstale para ter escrita atômica.";
+
+            var summary = $"STC1 de \"{target}\" no tenant \"{agent.TenantId}\" (database/schema: {schema ?? "(padrão)"}, {d.Name})\n" +
+                $"  cabeçalho: {CellStr(headRows[0], "Name")} · Rate {Fmt(dbRate)} · TfcId {(long)NumberCell(headRows[0], "TfcId")}\n" +
+                $"  linhas do código: {existing.Count} · linhas a mudar: {sqls.Count - 1}\n" +
+                (noops.Count > 0 ? $"  já no valor pedido (puladas): {Join(noops, 20)}\n" : "") +
+                $"  soma dos EfctivRate: {Fmt(sumBefore)} → {Fmt(sumAfter)}\n" + rateNote + "\n" +
+                $"  rastro na tela do ERP: UpdateDate = data do banco, UserSign2 = {whoLabel}";
+
+            if (ConfirmationGate.IsPreview(confirm))
+            {
+                var token = ConfirmationGate.Issue(agent.TenantId, agent.Schema, tool, sqls, allParams);
+                Audit.Log(agent.TenantId, tool, "NO", sqls, allParams.SelectMany(x => x).ToList(), null, null,
+                    ConfirmationGate.Fingerprint(token));
+                return "PREVIEW (confirm=NO):\n\n" + summary + "\n\nMudanças por linha:\n" + Join(edits, edits.Count) +
+                    "\n\nStatements:\n" + string.Join("\n", sqls.Select((s, k) => $"-- Step {k + 1}\n-- Params: {Util.CompactJson(allParams[k])}\n{s}")) +
+                    (whoWasDefaulted ? $"\n-- Autor não veio em \"userSign\": usando o padrão do SAP (\"{whoLabel}\")." : "") +
+                    $"\n{mode}{ConfirmationGate.PreviewInstruction(token)}";
+            }
+
+            ConfirmationGate.RequirePreviewToken(previewToken, agent.TenantId, agent.Schema, tool, sqls, allParams);
+
+            var anomalies = new List<Dictionary<string, object?>>();
+            var done = 0;
+            try
+            {
+                if (atomic)
+                {
+                    var (affected, _) = await relay.MutateBatchAsync(tenantId,
+                        Enumerable.Range(0, sqls.Count).Select(k => (sqls[k], (IReadOnlyList<object?>)allParams[k])).ToList(), ct);
+                    for (var k = 0; k < sqls.Count; k++)
+                    {
+                        var r = k < affected.Length ? affected[k] : -1;
+                        if (r == 1) done++;
+                        else anomalies.Add(new Dictionary<string, object?> { ["step"] = k + 1, ["sql"] = sqls[k], ["rowsAffected"] = r });
+                    }
+                }
+                else
+                {
+                    for (var k = 0; k < sqls.Count; k++)
+                    {
+                        var r = await relay.MutateAsync(tenantId, sqls[k], allParams[k], ct);
+                        if (r == 1) done++;
+                        else anomalies.Add(new Dictionary<string, object?> { ["step"] = k + 1, ["sql"] = sqls[k], ["rowsAffected"] = r });
+                    }
+                }
+
+                Audit.Log(agent.TenantId, tool, "YES", sqls, allParams.SelectMany(x => x).ToList(),
+                    new Dictionary<string, object?> { ["statements"] = sqls.Count, ["afetadas1Linha"] = done,
+                        ["anomalias"] = anomalies.Count, ["puladas"] = noops.Count },
+                    null, ConfirmationGate.Fingerprint(previewToken!));
+
+                return $"LINHAS ATUALIZADAS ({(atomic ? "transação única" : $"{sqls.Count} chamadas separadas, sem rollback")}): " +
+                    $"{done}/{sqls.Count} statements alteraram exatamente 1 linha em \"{target}\".\n" +
+                    "  mudanças: " + Join(edits, edits.Count).Replace("\n", " ").Trim() + "\n" +
+                    (anomalies.Count > 0 ? $"  ATENÇÃO — {anomalies.Count} statements fora de 1 linha:\n{Util.Json(anomalies)}\n" : "") +
+                    "  Confira com sapb1_read_tax_code(code=\"" + target + "\") e, se a caixa tiver DI API, " +
+                    "leia as linhas por lá para ver o que o ERP enxerga.";
+            }
+            catch (McpException) { throw; }
+            catch (Exception ex)
+            {
+                Audit.Log(agent.TenantId, tool, "YES", sqls, null, null, ex.Message, ConfirmationGate.Fingerprint(previewToken!));
+                throw new McpException(atomic
+                    ? $"Gravação não confirmada — {ex.Message} Em lote atômico o agent desfaz tudo; confira com sapb1_read_tax_code antes de repetir."
+                    : $"Gravação interrompida — {ex.Message} ATENÇÃO: este agent grava statement por statement, sem rollback — " +
+                      "parte das linhas pode ter ficado gravada. A chamada é retomável: repita e o que já está no valor pedido é pulado.");
+            }
+        }
+        catch (McpException) { throw; }
+        catch (Exception ex)
+        {
+            Audit.Log(agent.TenantId, tool, confirm, null, null, null, ex.Message,
+                previewToken is null ? null : ConfirmationGate.Fingerprint(previewToken));
+            throw new McpException($"Gravação não executada — {ex.Message} Nenhuma transação foi confirmada; " +
+                "confira com sapb1_read_tax_code.");
+        }
+    }
+
+    private static string Legend(List<Line> lines) => string.Join(" · ", lines.Select(l =>
+        $"lineId {l.LineId}={l.Stacode}/{Fmt(l.EfctivRate)}/CST \"{l.CstCodeIn}\"+\"{l.CstSuffix}\""));
+
+    private static string Fmt(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+
+    private static double ParseOrZero(string s) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
+
+    // Util.AsNumber truncaria decimal para inteiro (19,5 virava 19) e busca a chave com o casing exato do
+    // driver, então a leitura de valor numérico do relay tem o seu próprio conversor.
+    private static double NumberCell(Dictionary<string, object?> row, string key)
+    {
+        object? v = null;
+        foreach (var kv in row)
+            if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase)) { v = kv.Value; break; }
+        return v switch
+        {
+            null => 0,
+            decimal m => (double)m,
+            double dd => dd,
+            float ff => ff,
+            long l => l,
+            int i => i,
+            JsonElement je when je.ValueKind == JsonValueKind.Number => je.GetDouble(),
+            string s => ParseOrZero(s.Replace(',', '.')),
+            _ => 0
+        };
+    }
+
+    // Chave ausente ≠ chave vazia: aqui a diferença é a própria operação (não mexer vs. limpar o CST),
+    // por isso a leitura é por TryGetProperty e não pelo JsonStr, que devolve "" nos dois casos.
+    private static bool TryTextValue(JsonElement el, string name, out string value)
+    {
+        value = "";
+        return el.TryGetProperty(name, out var p) && TryTextValue(p, out value);
+    }
+
+    private static bool TryTextValue(JsonElement p, out string value)
+    {
+        value = p.ValueKind switch
+        {
+            JsonValueKind.String => p.GetString() ?? "",
+            JsonValueKind.Number => p.ToString(),
+            JsonValueKind.True or JsonValueKind.False => p.ToString(),
+            JsonValueKind.Null or JsonValueKind.Undefined => "",
+            _ => p.GetRawText()
+        };
+        return p.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array or JsonValueKind.Null);
+    }
+
+    private static bool TryNumValue(JsonElement el, string name, out double value)
+    {
+        value = 0;
+        return el.TryGetProperty(name, out var p) && TryNumValue(p, out value);
+    }
+
+    private static bool TryNumValue(JsonElement p, out double value)
+    {
+        value = 0;
+        if (p.ValueKind == JsonValueKind.Number) { value = p.GetDouble(); return true; }
+        if (p.ValueKind != JsonValueKind.String) return false;
+        var s = (p.GetString() ?? "").Trim();
+        if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return true;
+        // 19,5 colado do Excel: a vírgula decimal brasileira precisa ser aceita, o ERP é BR.
+        return double.TryParse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
 
     // "codes" chega de cola de planilha ou de array JSON. Códigos medidos em OSTC usam apenas letras,
